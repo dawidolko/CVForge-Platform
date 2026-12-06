@@ -1,0 +1,32 @@
+{
+  "id": "/pl/",
+  "name": "CVForge",
+  "short_name": "CVForge",
+  "description": "Kreator CV działający w przeglądarce, który mieści się na jednej stronie A4.",
+  "lang": "pl",
+  "start_url": "/pl/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#171310",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

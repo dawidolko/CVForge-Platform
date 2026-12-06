@@ -1,8 +1,9 @@
 import type { Content } from './content';
+import SupportLinks from './support/SupportLinks';
 
 export function SiteFooter({ content }: { content: Content }) {
   return (
-    <footer className="no-print border-t border-line bg-ink py-10 text-surface-2">
+    <footer className="site-footer-clear no-print border-t border-line bg-ink py-10 text-surface-2">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="font-display text-lg font-extrabold tracking-tight text-paper">CVForge</p>
@@ -32,6 +33,9 @@ export function SiteFooter({ content }: { content: Content }) {
             </a>
           </li>
         </ul>
+      </div>
+      <div className="site-support mx-auto max-w-7xl px-4 sm:px-6">
+        <SupportLinks text={content.support} />
       </div>
       <p className="mx-auto mt-6 max-w-7xl px-4 text-xs text-surface-2/75 sm:px-6">
         &copy; {new Date().getFullYear()} Dawid Olko. {content.footer.rights}

@@ -13,6 +13,7 @@ export type Content = {
   path: string;
   otherLocale: { code: string; label: string; path: string };
   nav: { builder: string; templates: string; ats: string; faq: string };
+  support: { label: string; lead: string; install: string; newTab: string; hint: string; gh: string; bc: string };
   theme: { toLight: string; toDark: string; label: string };
   hero: { heading: string; lead: string; cta: string; ctaSecondary: string; badges: string[] };
   benefits: { title: string; body: string }[];
@@ -90,6 +91,7 @@ const PL: Content = {
   path: '/pl/',
   otherLocale: { code: 'en', label: 'English', path: '/' },
   nav: { builder: 'Kreator', templates: 'Szablony', ats: 'Test ATS', faq: 'FAQ' },
+  support: { label: 'Wesprzyj', lead: 'Podoba Ci się? Wesprzyj rozwój', install: 'Zainstaluj aplikację', newTab: '(otwiera się w nowej karcie)', hint: 'Na iPhonie lub iPadzie stuknij Udostępnij, a potem „Do ekranu początkowego”.', gh: 'co miesiąc lub jednorazowo', bc: 'jednorazowo, BLIK lub kartą' },
   theme: { toLight: 'Włącz tryb jasny', toDark: 'Włącz tryb ciemny', label: 'Motyw' },
   hero: {
     heading: 'CV, które przejdzie przez robota i zainteresuje człowieka',
@@ -357,6 +359,7 @@ const EN: Content = {
   path: '/',
   otherLocale: { code: 'pl', label: 'Polski', path: '/pl/' },
   nav: { builder: 'Builder', templates: 'Templates', ats: 'ATS check', faq: 'FAQ' },
+  support: { label: 'Support', lead: 'Like it? Support development', install: 'Install app', newTab: '(opens in a new tab)', hint: 'On iPhone or iPad, tap Share, then Add to Home Screen.', gh: 'monthly or one-time', bc: 'one-time tip in PLN' },
   theme: { toLight: 'Switch to light mode', toDark: 'Switch to dark mode', label: 'Theme' },
   hero: {
     heading: 'A CV that gets past the robot and interests the human',
