@@ -1,3 +1,4 @@
+/* Tailwind 4 runs as a PostCSS plugin. */
 const config = {
   plugins: {
     '@tailwindcss/postcss': {},

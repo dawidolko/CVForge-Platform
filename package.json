@@ -12,9 +12,10 @@
     "serve": "npx --yes serve out",
     "lint": "eslint src tests scripts",
     "typecheck": "tsc --noEmit",
-    "verify": "npm run typecheck && npm run lint && npm test && npm run build",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run build && npm run test:export",
     "test": "node --import ./tests/register.mjs --test \"tests/*.test.ts\"",
-    "images": "node scripts/render-images.mjs"
+    "images": "node scripts/render-images.mjs",
+    "test:export": "node tests/export-check.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

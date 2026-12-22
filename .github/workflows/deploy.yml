@@ -40,6 +40,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check SEO and links of the export
+        run: npm run test:export
+
       - name: Verify export
         run: |
           test -f out/index.html || { echo "missing out/index.html"; exit 1; }

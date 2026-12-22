@@ -4,7 +4,7 @@
   "short_name": "CVForge",
   "description": "CV builder in the browser with a live A4 preview, a parser view, PDF and DOCX.",
   "lang": "en",
-  "start_url": "/",
+  "start_url": "/builder/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#141110",
@@ -27,12 +27,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "CV builder",
-      "url": "/builder/"
     }
   ]
 }
