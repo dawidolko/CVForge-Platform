@@ -1,56 +1,7 @@
-/*
- * Keeping work in the browser.
- *
- * CVForge has no backend — the document never leaves the device. It lives in
- * localStorage and can be exported to a JSON file, which is how a CV moves to
- * another computer without an account.
- */
+/* File names, downloads and reading a JSON backup. Saving itself lives in lib/library.ts. */
 
-import type { Resume, Settings } from './resume';
-
-const RESUME_KEY = 'cvforge:resume';
-const SETTINGS_KEY = 'cvforge:settings';
-
-/*
- * localStorage throws in private mode and when site data is blocked. The
- * builder has to keep working in that case — just without remembering.
- */
-function safely<T>(operation: () => T, fallback: T): T {
-  try {
-    return operation();
-  } catch {
-    return fallback;
-  }
-}
-
-export function saveResume(resume: Resume): void {
-  safely(() => localStorage.setItem(RESUME_KEY, JSON.stringify(resume)), undefined);
-}
-
-export function loadResume(): Resume | null {
-  return safely(() => {
-    const raw = localStorage.getItem(RESUME_KEY);
-    return raw ? (JSON.parse(raw) as Resume) : null;
-  }, null);
-}
-
-export function saveSettings(settings: Settings): void {
-  safely(() => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)), undefined);
-}
-
-export function loadSettings(): Settings | null {
-  return safely(() => {
-    const raw = localStorage.getItem(SETTINGS_KEY);
-    return raw ? (JSON.parse(raw) as Settings) : null;
-  }, null);
-}
-
-export function clearStorage(): void {
-  safely(() => {
-    localStorage.removeItem(RESUME_KEY);
-    localStorage.removeItem(SETTINGS_KEY);
-  }, undefined);
-}
+import type { Resume, Settings } from '@/lib/model';
+import { normaliseResume } from '@/lib/model';
 
 /** A file name derived from the person's name, safe for any file system. */
 export function fileName(fullName: string): string {
@@ -63,13 +14,11 @@ export function fileName(fullName: string): string {
   return base ? `cv-${base}` : 'cv';
 }
 
-export function exportJson(resume: Resume, settings: Settings): void {
-  const content = JSON.stringify({ version: 1, resume, settings }, null, 2);
-  const blob = new Blob([content], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
+export function download(content: BlobPart, name: string, type: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${fileName(resume.contact.fullName)}.json`;
+  link.download = name;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -89,7 +38,7 @@ export async function importJson(file: File): Promise<ImportResult> {
     if (!resume || typeof resume !== 'object' || !resume.contact || !Array.isArray(resume.experience)) {
       return { ok: false };
     }
-    return { ok: true, resume, settings: raw.settings ?? null };
+    return { ok: true, resume: normaliseResume(resume), settings: raw.settings ?? null };
   } catch {
     return { ok: false };
   }

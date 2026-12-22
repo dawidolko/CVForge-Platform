@@ -6,17 +6,14 @@
  * fills in the fields that can be recognised without guessing: e-mail, phone,
  * links and the name printed at the top.
  *
- * What it deliberately does not do is invent structure. Splitting arbitrary
- * prose into positions and dates is guesswork, and a wrong guess in a CV is
- * worse than no guess - so the rest of the text is shown for you to move over
- * yourself.
+ * Sections are recognised separately in lib/parseCv.ts and always shown for review.
  *
  * pdf.js is copied into public/ at build time and loaded only when somebody
  * actually imports a PDF, so it never weighs down the first visit and the site
  * talks to no third party.
  */
 
-import type { Contact } from './resume';
+import type { Contact } from '@/lib/model';
 
 const PDFJS_URL = '/vendor/pdfjs/pdf.min.mjs';
 const WORKER_URL = '/vendor/pdfjs/pdf.worker.min.mjs';
