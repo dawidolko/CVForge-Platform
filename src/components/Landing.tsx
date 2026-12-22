@@ -109,20 +109,20 @@ export function Landing({ lang }: { lang: Locale }) {
 
       <section className="wrap py-16 sm:py-24">
         <h2 className="h-display title-lg">{t.tools.h}</h2>
-        <dl className="mt-8 grid gap-x-12 md:grid-cols-2">
+        <ul className="mt-8 grid gap-x-12 md:grid-cols-2">
           {t.tools.items.map(([name, body], i) => (
-            <div key={name} className="flex gap-4 border-t-2 border-ink py-6">
+            <li key={name} className="flex gap-4 border-t-2 border-ink py-6">
               {/* Proof-reader marks in the margin. */}
               <svg viewBox="0 0 40 40" className="mt-1 size-9 shrink-0 text-proof" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
                 <path d={['M6 32 20 10l14 22', 'M6 20h28M20 6v28', 'M8 12h24M8 20h24M8 28h14', 'M10 8c22 2 22 24 2 24m0 0 6-6m-6 6 6 5', 'M6 22l9 10L35 8', 'M8 20c6-14 18-14 24 0-6 14-18 14-24 0Z'][i]} />
               </svg>
               <div>
-                <dt className="font-display text-2xl font-extrabold text-ink">{name}</dt>
-                <dd className="mt-2 leading-relaxed text-ink-3">{body}</dd>
+                <h3 className="font-display text-2xl font-extrabold text-ink">{name}</h3>
+                <p className="mt-2 leading-relaxed text-ink-3">{body}</p>
               </div>
-            </div>
+            </li>
           ))}
-        </dl>
+        </ul>
       </section>
 
       <section className="border-y border-line bg-paper py-16 sm:py-20">

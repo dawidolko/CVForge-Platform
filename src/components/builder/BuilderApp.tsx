@@ -306,10 +306,10 @@ export function BuilderApp({ lang }: { lang: Locale }) {
 
       {saved === 'failed' && <p className="bg-saffron-soft px-3 py-1 text-xs text-ink md:hidden">{s.notSaved}</p>}
       {isSample && (
-        <p className="no-print flex flex-wrap items-center justify-center gap-x-3 bg-saffron-soft px-3 text-sm text-ink">
+        <aside className="no-print flex flex-wrap items-center justify-center gap-x-3 bg-saffron-soft px-3 text-sm text-ink">
           {s.sampleNotice}
           <button type="button" className="min-h-9 font-semibold underline underline-offset-4 pointer-coarse:min-h-11" onClick={() => { change((d) => ({ ...d, name: s.emptyName, resume: emptyResume() }), false); openPanel('contact'); }}>{s.startEmpty}</button>
-        </p>
+        </aside>
       )}
 
       <main id="main-content" className="flex min-h-0 flex-1 flex-col lg:flex-row">

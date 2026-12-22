@@ -152,6 +152,9 @@ body {
   .forge-sparks, .scan { display: none; }
 }
 
+/* The footer is soot in both themes, so the shared support block reads the light tokens there. */
+.site-footer-clear { --color-paper: #ffffff; --color-ink: #141110; --color-ink-3: #514c47; --color-line: #6b5d50; --color-surface-2: #dcded9; --color-saffron: #a93c07; }
+
 /* The two floating helpers must not cover the builder's thumb bar or the end of a pane. */
 body:has(.builder-app) .a11yp, body:has(.builder-app) .supb { bottom: 66px; }
 body:has(.builder-app) .supb { left: 68px; }
