@@ -14,12 +14,13 @@
  */
 
 import type { Contact } from '@/lib/model';
+import { pdfLines } from '@/lib/pdfLines';
 
 const PDFJS_URL = '/vendor/pdfjs/pdf.min.mjs';
 const WORKER_URL = '/vendor/pdfjs/pdf.worker.min.mjs';
 
-type PdfTextItem = { str?: string; transform?: number[] };
-type PdfPage = { getTextContent: () => Promise<{ items: PdfTextItem[] }> };
+type PdfTextItem = { str?: string; transform?: number[]; width?: number };
+type PdfPage = { getTextContent: () => Promise<{ items: PdfTextItem[] }>; view: number[] };
 type PdfDocument = { numPages: number; getPage: (n: number) => Promise<PdfPage> };
 type PdfLib = {
   GlobalWorkerOptions: { workerSrc: string };
@@ -90,27 +91,11 @@ export async function readPdf(file: File): Promise<PdfImport> {
     const page = await document.getPage(number);
     const content = await page.getTextContent();
 
-    /*
-     * pdf.js returns positioned fragments, not lines. Joining them all with
-     * spaces turns a page into one long run, which then makes it impossible to
-     * tell where the name ends and the job title begins. Grouping by the Y
-     * coordinate (transform[5]) rebuilds the real lines.
-     */
-    const byLine = new Map<number, string[]>();
-    for (const item of content.items) {
-      const textPart = item.str ?? '';
-      if (!textPart.trim()) continue;
-      // Round to a point, so fragments a hair apart still land on one line.
-      const y = Math.round(item.transform?.[5] ?? 0);
-      const key = [...byLine.keys()].find((existing) => Math.abs(existing - y) <= 2) ?? y;
-      byLine.set(key, [...(byLine.get(key) ?? []), textPart]);
-    }
-
     pages.push(
-      [...byLine.entries()]
-        .sort((a, b) => b[0] - a[0]) // PDF counts upwards from the bottom
-        .map(([, parts]) => parts.join(' ').replace(/\s+/g, ' ').trim())
-        .join('\n'),
+      pdfLines(
+        content.items.map((item) => ({ str: item.str ?? '', x: item.transform?.[4] ?? 0, y: Math.round(item.transform?.[5] ?? 0), width: item.width ?? 0 })),
+        page.view[2],
+      ).join('\n'),
     );
   }
 

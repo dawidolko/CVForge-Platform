@@ -14,6 +14,7 @@ import { matchAdvert } from '@/lib/match';
 import { DEFAULT_SETTINGS, emptyResume, normaliseResume, normaliseSettings, sectionOrder, TEMPLATE_IDS } from '@/lib/model';
 import { pageCount, pageSpacers } from '@/lib/paginate';
 import { parseCvText } from '@/lib/parseCv';
+import { pdfLines } from '@/lib/pdfLines';
 import { plainText, robotView } from '@/lib/robot';
 import { TEMPLATES } from '@/lib/templates';
 
@@ -147,4 +148,14 @@ test('PDF text is split into experience, education, skills and languages', () =>
   assert.equal(parsed.education[0].from, '2014');
   assert.deepEqual(parsed.skills.map((s) => s.name), ['Excel', 'Skaner RF']);
   assert.deepEqual([parsed.languages[0].name, parsed.languages[0].level], ['Angielski', 'B2']);
+});
+
+test('two PDF columns are read one after the other, right-aligned dates are not a column', () => {
+  const row = (str: string, x: number, y: number, width: number) => ({ str, x, y, width });
+  const two = Array.from({ length: 8 }, (_, i) => [row(`side${i}`, 20, 700 - i * 20, 100), row(`main${i}`, 220, 700 - i * 20, 300)]).flat();
+  const read = pdfLines(two, 595);
+  assert.equal(read[0], 'side0');
+  assert.equal(read[8], 'main0');
+  const dated = Array.from({ length: 8 }, (_, i) => [row(`role${i}`, 40, 700 - i * 20, 100), row('2019 – 2021', 480, 700 - i * 20, 60)]).flat();
+  assert.equal(pdfLines(dated, 595)[0], 'role0 2019 – 2021');
 });
