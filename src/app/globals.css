@@ -1,3 +1,4 @@
+/* Global styles: theme tokens, shared components, the A4 paper, printing and the animated hero. */
 @import 'tailwindcss';
 @import './fonts.css';
 @import '../components/cv/cv.css';

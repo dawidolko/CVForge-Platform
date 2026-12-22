@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CvDoc, Locale, Resume, SectionKey } from '@/lib/model';
 import { emptyResume, newId, normaliseSettings, sectionOrder, TEMPLATE_IDS, type TemplateId } from '@/lib/model';
-import { addDoc, deleteDoc, duplicateDoc, loadLibrary, makeDoc, renameDoc, saveLibrary, updateDoc, type Library } from '@/lib/library';
+import { addDoc, deleteDoc, duplicateDoc, LIBRARY_KEY, loadLibrary, makeDoc, parseLibrary, renameDoc, saveLibrary, updateDoc, type Library } from '@/lib/library';
 import { move, push, redo, startHistory, undo, type History } from '@/lib/history';
 import { plainText, robotView } from '@/lib/robot';
 import { fromJsonResume, isJsonResume, toJsonResume } from '@/lib/jsonresume';
@@ -50,6 +50,7 @@ export function BuilderApp({ lang }: { lang: Locale }) {
   const jsonInput = useRef<HTMLInputElement>(null);
   const pdfInput = useRef<HTMLInputElement>(null);
   const printSource = useRef<HTMLDivElement>(null);
+  const fromOtherTab = useRef<Library | null>(null);
 
   // Saved work and the query string are only known in the browser.
   useEffect(() => {
@@ -80,16 +81,38 @@ export function BuilderApp({ lang }: { lang: Locale }) {
   const doc = library?.docs.find((d) => d.id === library.activeId);
 
   useEffect(() => {
-    if (!library) return;
+    // What another tab saved is already stored; writing it back would start a loop between tabs.
+    if (!library || library === fromOtherTab.current) return;
     setSaved('saving');
-    const save = () => setSaved(saveLibrary(library) ? 'saved' : 'failed');
+    let pending = true;
+    const save = () => {
+      if (!pending) return;
+      pending = false;
+      setSaved(saveLibrary(library) ? 'saved' : 'failed');
+    };
     const timer = setTimeout(save, 400);
+    // Only an unsaved change is flushed, so an idle tab cannot overwrite newer work on closing.
     window.addEventListener('pagehide', save);
     return () => {
       clearTimeout(timer);
       window.removeEventListener('pagehide', save);
     };
   }, [library]);
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      const next = event.key === LIBRARY_KEY ? parseLibrary(event.newValue) : null;
+      if (!next) return;
+      setHistory((h) => {
+        if (!h) return h;
+        const activeId = next.docs.some((d) => d.id === h.present.activeId) ? h.present.activeId : next.activeId;
+        fromOtherTab.current = { ...next, activeId };
+        return startHistory(fromOtherTab.current);
+      });
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const announce = useCallback((text: string) => {
     setMessage(text);
@@ -214,7 +237,9 @@ export function BuilderApp({ lang }: { lang: Locale }) {
       if (isJsonResume(raw)) return newVersion(file.name.replace(/\.json$/i, ''), fromJsonResume(raw), s.imported);
       const result = await importJson(file);
       if (!result.ok) return announce(s.importFailed);
-      commit((l) => addDoc(l, { ...makeDoc(file.name.replace(/\.json$/i, ''), result.resume), settings: normaliseSettings(result.settings ?? {}) }));
+      const extra = raw as Partial<Pick<CvDoc, 'letter' | 'advert'>>;
+      const base_ = makeDoc(file.name.replace(/\.json$/i, ''), result.resume, normaliseSettings(result.settings ?? {}));
+      commit((l) => addDoc(l, { ...base_, letter: { ...base_.letter, ...(extra.letter ?? {}) }, advert: typeof extra.advert === 'string' ? extra.advert : '' }));
       setDialog(null);
       announce(s.imported);
     } catch {
@@ -259,7 +284,7 @@ export function BuilderApp({ lang }: { lang: Locale }) {
       } else if (kind === 'jsonResume') {
         download(JSON.stringify(toJsonResume(resume), null, 2), `${base}.resume.json`, 'application/json');
       } else if (kind === 'backup') {
-        download(JSON.stringify({ version: 2, resume: current_.resume, settings: current_.settings }, null, 2), `${base}.json`, 'application/json');
+        download(JSON.stringify({ version: 2, resume: current_.resume, settings: current_.settings, letter: current_.letter, advert: current_.advert }, null, 2), `${base}.json`, 'application/json');
       } else {
         const node = printNode();
         if (!node || !openPreviewWindow(node, base, { title: s.preview, print: s.pvPrint, downloadHtml: s.pvDownload, close: s.close, hint: s.pvHint })) announce(s.blocked);

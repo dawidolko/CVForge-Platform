@@ -27,15 +27,18 @@ export function paginate(root: HTMLElement): number {
   const margin = (PAGE_HEIGHT * 13) / 297;
   // A heading travels with the first block of its section.
   const targets: HTMLElement[] = [];
-  const blocks = [...root.querySelectorAll<HTMLElement>('[data-block]')].map((el) => {
+  const all = [...root.querySelectorAll<HTMLElement>('[data-block]')];
+  const blocks = all.map((el, i) => {
     const section = el.closest<HTMLElement>('.cv-sec');
     const first = section && section.querySelector('[data-block]') === el;
     const target = first ? section : el;
     targets.push(target);
     const top = offsetWithin(target, root);
+    // A job title must not be left alone at the foot of a page: it is measured with what follows.
+    const last = el.dataset.keep !== undefined ? (all[i + 1] ?? el) : el;
     return {
       top,
-      height: offsetWithin(el, root) + el.offsetHeight - top,
+      height: offsetWithin(last, root) + last.offsetHeight - top,
       column: Number(el.closest<HTMLElement>('[data-column]')?.dataset.column ?? 0),
     };
   });

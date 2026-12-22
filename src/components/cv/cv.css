@@ -108,7 +108,7 @@
 /* modern */
 .cv-t-modern { padding-top: 0; }
 .cv-t-modern .cv-header { margin: 0 calc(-1 * var(--pad-x)) 8mm; padding: 13mm var(--pad-x) 10mm; background: var(--cv-accent); align-items: center; }
-.cv-t-modern .cv-header :is(.cv-name, .cv-title) { color: #fff; }
+.cv-t-modern .cv-header :is(.cv-name, .cv-title, .cv-contacts) { color: #fff; }
 .cv-t-modern .cv-name { font-size: 3em; }
 .cv-t-modern .cv-h { border: 0; font-size: 1.25em; }
 

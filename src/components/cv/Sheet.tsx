@@ -60,7 +60,7 @@ function renderSection(key: SectionKey, resume: Resume, settings: Settings, lang
     return lines.length > 0 ? (
       <ul className="cv-bullets">
         {lines.map((line, i) => (
-          <li key={i}>{line}</li>
+          <li key={i} data-block>{line}</li>
         ))}
       </ul>
     ) : null;
@@ -77,12 +77,14 @@ function renderSection(key: SectionKey, resume: Resume, settings: Settings, lang
       return (
         <Section key={key} id={key} title={labels.experience}>
           {resume.experience.filter((e) => e.role || e.company || e.description).map((e) => (
-            <div key={e.id} className="cv-entry" data-block>
-              <div className="cv-row">
-                <p className="cv-role">{e.role}</p>
-                <p className="cv-date">{dateRange(e.from, e.to, e.current, labels.present)}</p>
+            <div key={e.id} className="cv-entry">
+              <div data-block data-keep={descriptionLines(e.description).length > 0 || undefined}>
+                <div className="cv-row">
+                  <p className="cv-role">{e.role}</p>
+                  <p className="cv-date">{dateRange(e.from, e.to, e.current, labels.present)}</p>
+                </div>
+                {e.company && <p className="cv-org">{e.company}</p>}
               </div>
-              {e.company && <p className="cv-org">{e.company}</p>}
               {bullets(e.description)}
             </div>
           ))}
@@ -107,8 +109,8 @@ function renderSection(key: SectionKey, resume: Resume, settings: Settings, lang
       return (
         <Section key={key} id={key} title={labels.projects}>
           {resume.projects.filter((e) => e.name || e.description).map((e) => (
-            <div key={e.id} className="cv-entry" data-block>
-              <p className="cv-role">
+            <div key={e.id} className="cv-entry">
+              <p className="cv-role" data-block data-keep={descriptionLines(e.description).length > 0 || undefined}>
                 {e.name} {e.link && <span className="cv-link">{e.link}</span>}
               </p>
               {bullets(e.description)}
@@ -151,7 +153,7 @@ function renderSection(key: SectionKey, resume: Resume, settings: Settings, lang
       const section = resume.custom.find((c) => `custom:${c.id}` === key)!;
       return (
         <Section key={key} id={key} title={section.title}>
-          <div data-block>{bullets(section.body)}</div>
+          {bullets(section.body)}
         </Section>
       );
     }
