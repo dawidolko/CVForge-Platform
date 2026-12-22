@@ -9,7 +9,8 @@ import { plainText, robotView } from '@/lib/robot';
 import { fromJsonResume, isJsonResume, toJsonResume } from '@/lib/jsonresume';
 import { parseCvText, type ParsedCv } from '@/lib/parseCv';
 import { otherLang, ROUTES } from '@/lib/routes';
-import { builderStrings, fill } from '@/content/builder';
+import { BUILDER_META, builderStrings, fill } from '@/content/builder';
+import { PAGE_COPY } from '@/content/pages';
 import { EXAMPLES, templateSettings } from '@/content/examples';
 import { toResume } from '@/content/person';
 import { LABELS } from '@/lib/labels';
@@ -144,8 +145,14 @@ export function BuilderApp({ lang }: { lang: Locale }) {
 
   if (!history || !library || !doc) {
     return (
-      <main className="builder-app grid min-h-dvh place-items-center">
+      <main id="main-content" className="builder-app flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
         <h1 className="h-display title-lg">{s.h1}</h1>
+        <p className="max-w-md">{BUILDER_META[lang].description}</p>
+        <nav aria-label={s.sections} className="flex flex-wrap justify-center gap-2">
+          {(['home', 'templates', 'examples', 'guides'] as const).map((key) => (
+            <a key={key} href={ROUTES[key][lang]} className="btn">{key === 'home' ? s.home : PAGE_COPY[lang][key].name}</a>
+          ))}
+        </nav>
       </main>
     );
   }

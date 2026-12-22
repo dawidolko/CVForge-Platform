@@ -9,7 +9,7 @@ import { findExample, templateSettings } from '@/content/examples';
 import { toResume } from '@/content/person';
 import { SITE_COPY } from '@/content/site';
 import { Sheet } from './cv/Sheet';
-import { PAGE_HEIGHT, PAGE_WIDTH } from './cv/Paper';
+import { PAGE_WIDTH } from './cv/Paper';
 
 const TEMPLATE_CYCLE: TemplateId[] = ['classic', 'sidebar', 'foundry', 'modern', 'ledger', 'gazette'];
 const FILL = 4;
@@ -26,10 +26,11 @@ function stage(full: Resume, step: number): Resume {
   };
 }
 
-function Scaled({ children, width }: { children: React.ReactNode; width: number }) {
+/* The box is sized by CSS, so nothing moves when the script works out the exact scale. */
+function Scaled({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ width, height: (width * PAGE_HEIGHT) / PAGE_WIDTH, overflow: 'hidden' }}>
-      <div className="sheet" style={{ transform: `scale(${width / PAGE_WIDTH})` }}>{children}</div>
+    <div className="scene-paper">
+      <div className="sheet">{children}</div>
     </div>
   );
 }
@@ -38,7 +39,6 @@ export function Forge({ lang }: { lang: Locale }) {
   const t = SITE_COPY[lang].hero;
   const full = useMemo(() => toResume(findExample(lang, lang === 'pl' ? 'programista' : 'software-developer')![lang].person, lang), [lang]);
   const box = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(360);
   const [tick, setTick] = useState(FILL);
   const [running, setRunning] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -46,7 +46,10 @@ export function Forge({ lang }: { lang: Locale }) {
   useEffect(() => {
     const element = box.current;
     if (!element) return;
-    const size = () => setWidth(Math.min(420, Math.round(element.clientWidth * 0.74)));
+    const size = () => {
+      const paper = element.querySelector<HTMLElement>('.scene-paper');
+      if (paper) element.style.setProperty('--s', String(paper.clientWidth / PAGE_WIDTH));
+    };
     size();
     const observer = new ResizeObserver(size);
     observer.observe(element);
@@ -88,15 +91,15 @@ export function Forge({ lang }: { lang: Locale }) {
   return (
     <div ref={box} className={`min-w-0 ${paused ? 'forge-still' : ''}`}>
       <div className="scene relative flex justify-center pt-4 pb-10" onPointerMove={tilt} role="img" aria-label={t.scene}>
-        <div className="scene-stack" aria-hidden="true" style={{ width }}>
+        <div className="scene-stack" aria-hidden="true" >
           <div className="scene-back scene-back-2">
-            <Scaled width={width}><Sheet resume={full} settings={templateSettings('monogram')} lang={lang} /></Scaled>
+            <Scaled><Sheet resume={full} settings={templateSettings('monogram')} lang={lang} /></Scaled>
           </div>
           <div className="scene-back scene-back-1">
-            <Scaled width={width}><Sheet resume={full} settings={templateSettings('timeline')} lang={lang} /></Scaled>
+            <Scaled><Sheet resume={full} settings={templateSettings('timeline')} lang={lang} /></Scaled>
           </div>
           <div className="scene-front">
-            <Scaled width={width}><Sheet key={template} resume={resume} settings={settings} lang={lang} /></Scaled>
+            <Scaled><Sheet key={template} resume={resume} settings={settings} lang={lang} /></Scaled>
             <span className="scan" />
           </div>
           <div className="absolute -right-[12%] top-[52%] w-[66%] rounded-sm border border-ember/50 bg-[#0d0a08] p-3 font-mono text-[10px] leading-relaxed text-[#ffd9b8] shadow-2xl sm:text-[11px]" style={{ transform: 'translateZ(90px)' }}>

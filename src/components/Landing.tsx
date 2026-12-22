@@ -65,7 +65,7 @@ export function Landing({ lang }: { lang: Locale }) {
         <div className="forge-sparks" aria-hidden="true">
           {SPARKS.map((style, i) => <i key={i} style={style as React.CSSProperties} />)}
         </div>
-        <div className="wrap relative grid items-center gap-8 py-10 sm:py-14 lg:grid-cols-[1fr_1fr] lg:gap-14">
+        <div className="forge-hero wrap relative grid items-center gap-8 py-10 sm:py-14 lg:grid-cols-[1fr_1fr] lg:gap-14">
           <div>
             <h1 className="h-display text-[clamp(3rem,8.4vw,6.4rem)] !text-[#fbf5ee]">
               {t.hero.h1.map((word, i) => (

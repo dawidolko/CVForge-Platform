@@ -128,12 +128,16 @@ body {
 }
 .forge-word { display: inline-block; animation: cool 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes cool {
-  0% { color: #ffd9a0; text-shadow: 0 0 34px #ff7a30, 0 0 8px #ffb347; transform: translateY(0.18em) scaleY(1.18); font-weight: 400; opacity: 0; }
-  25% { opacity: 1; }
+  0% { color: #ffd9a0; text-shadow: 0 0 34px #ff7a30, 0 0 8px #ffb347; transform: translateY(0.14em) scaleY(1.14); }
   60% { color: #ff9a4d; text-shadow: 0 0 22px rgb(255 122 48 / 0.7); transform: none; }
-  100% { color: #fbf5ee; text-shadow: none; font-weight: 850; }
+  100% { color: #fbf5ee; text-shadow: none; }
 }
 .scene { perspective: 1400px; }
+.scene-stack { --w: min(420px, 70vw); --s: 0.34; width: var(--w); }
+.scene-paper { width: var(--w); height: calc(var(--w) * 1.4143); overflow: hidden; }
+.scene-paper .sheet { transform: scale(var(--s)); }
+@media (min-width: 40rem) { .scene-stack { --s: 0.52; } }
+@media (min-width: 64rem) { .scene-stack { --w: min(420px, 34vw); --s: 0.5; } }
 .scene-stack { position: relative; transform-style: preserve-3d; transform: rotateX(var(--rx, 3deg)) rotateY(var(--ry, -11deg)); transition: transform 0.35s ease-out; }
 .scene-back { position: absolute; inset: 0; pointer-events: none; filter: brightness(0.62); box-shadow: 0 30px 60px -20px #000; }
 .scene-back-1 { transform: translate3d(13%, -3%, -110px) rotateZ(4deg); }
@@ -162,3 +166,6 @@ body:has(.builder-app) .supb { left: 68px; }
   body:has(.builder-app) .a11yp { bottom: 12px; }
   body:has(.builder-app) .supb { bottom: 12px; left: 68px; }
 }
+
+/* Keeps the floating helpers in the margin, clear of the hero buttons on narrow desktops. */
+@media (min-width: 64rem) and (max-width: 90rem) { .forge-hero.wrap { padding-left: 5.25rem; } }

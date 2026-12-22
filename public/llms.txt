@@ -1,11 +1,23 @@
 # CVForge
 
-> CVForge is a free CV builder that runs entirely in the browser. Fill in a form, pick one of six templates, check the document against applicant tracking systems and print one A4 page. There is no account and nothing is uploaded.
+> CVForge is a free CV builder that runs entirely in the browser: a live A4 preview, ten templates, a view of the text an applicant tracking system reads, job advert matching, a cover letter, and PDF, DOCX, text and JSON Resume export. There is no account and nothing is uploaded.
 
-## Pages
+## Main pages
 
-- [Home and builder (English)](https://cvforge.dawidolko.pl/): the CV builder, template gallery and FAQ
-- [Home and builder (Polish)](https://cvforge.dawidolko.pl/pl/): the same page in Polish
+- [Home (English)](https://cvforge.dawidolko.pl/)
+- [CV builder (English)](https://cvforge.dawidolko.pl/builder/)
+- [CV templates](https://cvforge.dawidolko.pl/templates/): ten templates, each marked as single-column (reads cleanly) or made for human readers
+- [CV examples by job](https://cvforge.dawidolko.pl/examples/): twelve made-up example CVs with advice
+- [Guides](https://cvforge.dawidolko.pl/guides/): how to write a CV, CV for ATS, cover letter, the Polish consent clause
+
+## Polish
+
+- [Strona główna](https://cvforge.dawidolko.pl/pl/)
+- [Kreator CV](https://cvforge.dawidolko.pl/pl/kreator/)
+- [Szablony CV](https://cvforge.dawidolko.pl/pl/szablony/)
+- [Przykłady CV](https://cvforge.dawidolko.pl/pl/przyklady-cv/)
+- [Poradniki](https://cvforge.dawidolko.pl/pl/poradniki/)
+- [Klauzula do CV](https://cvforge.dawidolko.pl/pl/poradniki/klauzula-do-cv/)
 
 ## Author
 
