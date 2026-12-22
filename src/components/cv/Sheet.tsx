@@ -37,7 +37,6 @@ export function CvHeader({ resume, settings, lang, withContacts }: { resume: Res
         )}
       </div>
       {resume.photo && (
-        // eslint-disable-next-line @next/next/no-img-element
         <img className="cv-photo" src={resume.photo} alt={LABELS[lang].photo} width={400} height={400} />
       )}
     </div>

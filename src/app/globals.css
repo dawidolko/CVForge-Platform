@@ -63,9 +63,9 @@ body {
 
 @layer components {
   .h-display { font-family: var(--font-display); font-weight: 850; line-height: 0.95; letter-spacing: 0.002em; color: var(--color-ink); text-wrap: balance; }
-  .h-1 { font-size: clamp(2.9rem, 7.5vw, 5.6rem); }
-  .h-2 { font-size: clamp(2.2rem, 5vw, 3.8rem); }
-  .h-3 { font-size: clamp(1.45rem, 2.6vw, 1.9rem); line-height: 1.05; }
+  .title-xl { font-size: clamp(2.9rem, 7.5vw, 5.6rem); }
+  .title-lg { font-size: clamp(2.2rem, 5vw, 3.8rem); }
+  .title-md { font-size: clamp(1.45rem, 2.6vw, 1.9rem); line-height: 1.05; }
   .wrap { max-width: 80rem; margin-inline: auto; padding-inline: 1rem; }
   @media (min-width: 40rem) { .wrap { padding-inline: 1.75rem; } }
 

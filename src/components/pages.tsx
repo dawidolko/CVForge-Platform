@@ -25,7 +25,7 @@ function Head({ lang, trail, h1, lead, children }: { lang: Locale; trail: [strin
   return (
     <header className="wrap pt-6 pb-8">
       <Crumbs lang={lang} trail={trail} />
-      <h1 className="h-display h-1 mt-4 max-w-4xl">{h1}</h1>
+      <h1 className="h-display title-xl mt-4 max-w-4xl">{h1}</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-3">{lead}</p>
       {children}
     </header>
@@ -65,18 +65,18 @@ export function TemplatePage({ lang, id }: { lang: Locale; id: TemplateId }) {
         <img className="shot max-w-xl" src={`/renders/${id}-${lang}.webp`} width={600} height={849} fetchPriority="high" alt={t.alt.replace(':name', info.name[lang])} />
         <div className="prose-cv">
           <a href={`${ROUTES.builder[lang]}?template=${id}`} className="btn btn-hot !min-h-13 !text-base">{t.use}</a>
-          <h2 className="h-display h-3">{t.parser}</h2>
+          <h2 className="h-display title-md">{t.parser}</h2>
           <p>{info.safe ? t.safe : t.styled}</p>
-          <h2 className="h-display h-3">{t.best}</h2>
+          <h2 className="h-display title-md">{t.best}</h2>
           <p>{info.bestFor[lang]}</p>
-          <h2 className="h-display h-3">{t.get}</h2>
+          <h2 className="h-display title-md">{t.get}</h2>
           <ul>{t.getList.map((x) => <li key={x}>{x}</li>)}</ul>
           <p><a href={`${ROUTES.guides[lang]}${findGuide(lang, lang === 'pl' ? 'cv-pod-ats' : 'cv-for-ats')![lang].slug}/`}>{t.guide}</a></p>
         </div>
       </div>
       <section className="border-t border-line bg-paper py-14">
         <div className="wrap">
-          <h2 className="h-display h-2">{t.others}</h2>
+          <h2 className="h-display title-lg">{t.others}</h2>
           <ul className="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-4">
             {others.map((x) => <li key={x.id}><TemplateCard lang={lang} id={x.id} /></li>)}
           </ul>
@@ -127,22 +127,22 @@ export function ExamplePage({ lang, slug }: { lang: Locale; slug: string }) {
       <div className="wrap grid items-start gap-10 pb-16 lg:grid-cols-[1.15fr_1fr]">
         <img className="shot" src={`/renders/example-${example.id}-${lang}.webp`} width={600} height={849} fetchPriority="high" alt={t.alt.replace(':job', text.job).replace(':name', text.person.name)} />
         <div className="prose-cv">
-          <h2 className="h-display h-3 !mt-0">{t.advice.replace(':job', text.job)}</h2>
+          <h2 className="h-display title-md !mt-0">{t.advice.replace(':job', text.job)}</h2>
           <ul>{text.advice.map((a) => <li key={a}>{a}</li>)}</ul>
-          <h2 className="h-display h-3">{t.text}</h2>
+          <h2 className="h-display title-md">{t.text}</h2>
           <p><strong>{resume.contact.fullName}</strong>, {resume.contact.jobTitle}. {resume.contact.location}</p>
-          <h2 className="h-display h-3">{labels.summary}</h2>
+          <h2 className="h-display title-md">{labels.summary}</h2>
           <p>{resume.summary}</p>
-          <h2 className="h-display h-3">{labels.experience}</h2>
+          <h2 className="h-display title-md">{labels.experience}</h2>
           {resume.experience.map((e) => (
             <div key={e.id}>
               <p><strong>{e.role}</strong>, {e.company} ({dateRange(e.from, e.to, e.current, labels.present)})</p>
               <ul>{descriptionLines(e.description).map((l) => <li key={l}>{l}</li>)}</ul>
             </div>
           ))}
-          <h2 className="h-display h-3">{labels.education}</h2>
+          <h2 className="h-display title-md">{labels.education}</h2>
           <ul>{resume.education.map((e) => <li key={e.id}>{e.course}, {e.school} ({dateRange(e.from, e.to, false, labels.present)})</li>)}</ul>
-          <h2 className="h-display h-3">{labels.skills}</h2>
+          <h2 className="h-display title-md">{labels.skills}</h2>
           <p>{resume.skills.map((s) => s.name).join(', ')}</p>
           <p><a href={`${ROUTES.templates[lang]}${templateSlug(lang, example.template)}/`}>{t.template.replace(':name', templateInfo(example.template).name[lang])}</a></p>
           <p><a href={guidePaths('write')[lang]}>{GUIDES[0][lang].name}</a></p>
@@ -150,7 +150,7 @@ export function ExamplePage({ lang, slug }: { lang: Locale; slug: string }) {
       </div>
       <section className="border-t border-line bg-paper py-14">
         <div className="wrap">
-          <h2 className="h-display h-2">{t.others}</h2>
+          <h2 className="h-display title-lg">{t.others}</h2>
           <ul className="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-4">
             {others.map((x) => (
               <li key={x.id}>
@@ -178,7 +178,7 @@ export function GuidesIndex({ lang }: { lang: Locale }) {
         {GUIDES.map((g) => (
           <li key={g.id}>
             <a href={guidePaths(g.id)[lang]} className="card block h-full border-t-4 !border-t-saffron p-6">
-              <span className="h-display h-3 block">{g[lang].name}</span>
+              <span className="h-display title-md block">{g[lang].name}</span>
               <span className="mt-2 block text-ink-3">{g[lang].description}</span>
             </a>
           </li>
@@ -202,7 +202,7 @@ export function GuidePage({ lang, slug }: { lang: Locale; slug: string }) {
       <article className="prose-cv mx-auto max-w-3xl px-4 pb-20 sm:px-7">
         {g.sections.map((s) => (
           <section key={s.h}>
-            <h2 className="h-display h-3">{s.h}</h2>
+            <h2 className="h-display title-md">{s.h}</h2>
             {s.p?.map((p) => <p key={p}>{p}</p>)}
             {s.list && <ul>{s.list.map((x) => <li key={x}>{x}</li>)}</ul>}
             {s.quote && <blockquote lang={guide.id === 'clause' ? 'pl' : undefined} className="card mt-4 select-all whitespace-pre-line border-l-4 !border-l-saffron p-5 leading-relaxed text-ink">{s.quote}</blockquote>}
@@ -210,12 +210,12 @@ export function GuidePage({ lang, slug }: { lang: Locale; slug: string }) {
         ))}
         {g.sources && (
           <section>
-            <h2 className="h-display h-3">{t.sources}</h2>
+            <h2 className="h-display title-md">{t.sources}</h2>
             <ul>{g.sources.map(([name, url]) => <li key={url + name}><a href={url} rel="noopener noreferrer">{name}</a></li>)}</ul>
           </section>
         )}
         <p className="!mt-10"><a href={ROUTES.builder[lang]} className="btn btn-hot !no-underline !text-on-saffron">{t.cta}</a></p>
-        <h2 className="h-display h-3">{t.more}</h2>
+        <h2 className="h-display title-md">{t.more}</h2>
         <ul>
           {GUIDES.filter((x) => x.id !== guide.id).map((x) => <li key={x.id}><a href={guidePaths(x.id)[lang]}>{x[lang].name}</a></li>)}
           <li><a href={ROUTES.examples[lang]}>{PAGE_COPY[lang].examples.h1}</a></li>

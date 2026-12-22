@@ -87,7 +87,7 @@ export function Landing({ lang }: { lang: Locale }) {
 
       <section id="templates" className="scroll-mt-16 py-16 sm:py-24">
         <div className="wrap">
-          <h2 className="h-display h-2">{t.rack.h}</h2>
+          <h2 className="h-display title-lg">{t.rack.h}</h2>
           <p className="mt-3 max-w-2xl text-lg text-ink-3">{t.rack.lead}</p>
           <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-5">
             {TEMPLATES.map((info) => <li key={info.id}><TemplateCard lang={lang} id={info.id} /></li>)}
@@ -99,7 +99,7 @@ export function Landing({ lang }: { lang: Locale }) {
       <section className="on-soot forge py-16 sm:py-24">
         <div className="wrap grid items-center gap-10 lg:grid-cols-2">
           <div>
-            <h2 className="h-display h-2 !text-[#fbf5ee]">{t.robot.h}</h2>
+            <h2 className="h-display title-lg !text-[#fbf5ee]">{t.robot.h}</h2>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#e4d8cb]">{t.robot.lead}</p>
             <a href={ROUTES.builder[lang]} className="btn mt-7 !border-ember !bg-ember !text-[#170d06]">{t.robot.cta}</a>
           </div>
@@ -108,7 +108,7 @@ export function Landing({ lang }: { lang: Locale }) {
       </section>
 
       <section className="wrap py-16 sm:py-24">
-        <h2 className="h-display h-2">{t.tools.h}</h2>
+        <h2 className="h-display title-lg">{t.tools.h}</h2>
         <dl className="mt-8 grid gap-x-12 md:grid-cols-2">
           {t.tools.items.map(([name, body], i) => (
             <div key={name} className="flex gap-4 border-t-2 border-ink py-6">
@@ -127,7 +127,7 @@ export function Landing({ lang }: { lang: Locale }) {
 
       <section className="border-y border-line bg-paper py-16 sm:py-20">
         <div className="wrap">
-          <h2 className="h-display h-2">{t.jobs.h}</h2>
+          <h2 className="h-display title-lg">{t.jobs.h}</h2>
           <p className="mt-3 max-w-2xl text-lg text-ink-3">{t.jobs.lead}</p>
           <ul className="mt-8 flex flex-wrap gap-x-7 gap-y-1">
             {EXAMPLES.map((example) => (
@@ -143,7 +143,7 @@ export function Landing({ lang }: { lang: Locale }) {
 
       <section className="wrap grid gap-12 py-16 sm:py-24 lg:grid-cols-[1fr_1.4fr]">
         <div>
-          <h2 className="h-display h-2">{t.guidesH}</h2>
+          <h2 className="h-display title-lg">{t.guidesH}</h2>
           <ul className="mt-6">
             {GUIDES.map((guide) => (
               <li key={guide.id} className="border-b border-line">
@@ -156,7 +156,7 @@ export function Landing({ lang }: { lang: Locale }) {
           </ul>
         </div>
         <div>
-          <h2 className="h-display h-2">{t.faq.h}</h2>
+          <h2 className="h-display title-lg">{t.faq.h}</h2>
           <div className="mt-6">
             {t.faq.items.map(([q, a]) => (
               <details key={q} className="border-b border-line">
@@ -170,7 +170,7 @@ export function Landing({ lang }: { lang: Locale }) {
 
       <section className="forge on-soot py-20 text-center">
         <div className="wrap">
-          <h2 className="h-display h-1 !text-[#fbf5ee]">{t.closing.h}</h2>
+          <h2 className="h-display title-xl !text-[#fbf5ee]">{t.closing.h}</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-[#e4d8cb]">{t.closing.lead}</p>
           <a href={ROUTES.builder[lang]} className="btn mt-7 !min-h-13 !border-ember !bg-ember !px-8 !text-base !text-[#170d06]">{t.open}</a>
         </div>

@@ -20,7 +20,7 @@ export default function GlobalNotFound() {
       </head>
       <body>
         <main id="main-content" className="forge on-soot flex min-h-dvh flex-col items-center justify-center px-4 py-16 text-center">
-          <h1 className="h-display h-1 !text-[#fbf5ee]">Page not found</h1>
+          <h1 className="h-display title-xl !text-[#fbf5ee]">Page not found</h1>
           <p className="mt-4 max-w-md text-lg">The address may be mistyped, or the page may have moved.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a href="/" className="btn !border-ember !bg-ember !text-[#170d06]">Home page</a>

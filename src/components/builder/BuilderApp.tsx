@@ -145,7 +145,7 @@ export function BuilderApp({ lang }: { lang: Locale }) {
   if (!history || !library || !doc) {
     return (
       <main className="builder-app grid min-h-dvh place-items-center">
-        <h1 className="h-display h-2">{s.h1}</h1>
+        <h1 className="h-display title-lg">{s.h1}</h1>
       </main>
     );
   }
@@ -270,7 +270,7 @@ export function BuilderApp({ lang }: { lang: Locale }) {
 
   const rail = (key: Panel, extra?: React.ReactNode) => (
     <button type="button" onClick={() => openPanel(key)} aria-current={current === key ? 'page' : undefined}
-      className="min-h-11 min-w-0 flex-1 truncate rounded-sm px-2 text-left text-sm font-semibold text-ink-2 hover:bg-surface-2 aria-[current=page]:bg-ink aria-[current=page]:text-surface">
+      className="min-h-11 min-w-0 flex-1 rounded-sm px-2 py-1 text-left text-sm font-semibold leading-tight text-ink-2 hover:bg-surface-2 aria-[current=page]:bg-ink aria-[current=page]:text-surface">
       {sectionName(key)}{extra}
     </button>
   );
@@ -430,13 +430,14 @@ export function BuilderApp({ lang }: { lang: Locale }) {
           </div>
         </Dialog>
       )}
-      {dialog === 'manage' && <ManageDialog library={library} doc={doc} s={s} commit={commit} onClose={() => setDialog(null)} onNew={(withSample) => newVersion(withSample ? s.sampleName : s.emptyName, withSample ? sample(lang) : emptyResume())} />}
+      {dialog === 'manage' && <ManageDialog library={library} doc={doc} s={s} lang={lang} commit={commit} onClose={() => setDialog(null)} onNew={(withSample) => newVersion(withSample ? s.sampleName : s.emptyName, withSample ? sample(lang) : emptyResume())} />}
       {pdf && <ImportReview data={pdf.data} parsed={pdf.parsed} s={s} onClose={() => setPdf(null)} onCreate={(data) => { newVersion(s.importedName, data, s.imported); setPdf(null); openPanel('contact'); }} />}
     </div>
   );
 }
 
-function ManageDialog({ library, doc, s, commit, onClose, onNew }: {
+function ManageDialog({ library, doc, s, lang, commit, onClose, onNew }: {
+  lang: Locale;
   library: Library;
   doc: CvDoc;
   s: ReturnType<typeof builderStrings>;
@@ -457,6 +458,10 @@ function ManageDialog({ library, doc, s, commit, onClose, onNew }: {
         <button type="button" className="btn" disabled={library.docs.length < 2} onClick={() => setAsking(true)}>{s.del}</button>
         <button type="button" className="btn" onClick={() => onNew(false)}>{s.newCv}</button>
         <button type="button" className="btn" onClick={() => onNew(true)}>{s.newSample}</button>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+        <a href={ROUTES.builder[otherLang(lang)]} hrefLang={otherLang(lang)} lang={otherLang(lang)} className="btn btn-sm">{s.other}</a>
+        <ThemeToggle toDark={s.toDark} toLight={s.toLight} />
       </div>
       {asking && (
         <div role="alert" className="mt-3 border-l-4 border-proof bg-saffron-soft p-3">

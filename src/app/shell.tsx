@@ -25,8 +25,11 @@ export function Document({ lang, children }: { lang: Locale; children: React.Rea
         <link rel="preload" href={`/fonts/shoulders-${ext}.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href={`/fonts/archivo-${ext}.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
         {lang === 'pl' && <link rel="preload" href="/fonts/shoulders-latin-ext.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />}
+        {/* Plain files from public/, shared with other sites; linked so their scripts do not add them late. */}
+        {/* eslint-disable @next/next/no-css-tags */}
         <link rel="stylesheet" href="/support/support-button.css" />
         <link rel="stylesheet" href="/a11y/a11y-panel.css" />
+        {/* eslint-enable @next/next/no-css-tags */}
         <script src="/a11y/a11y-panel.js" data-accent="#a93c07" defer></script>
         <link rel="manifest" href={lang === 'pl' ? '/pl/site.webmanifest' : '/site.webmanifest'} />
         <script src="/pwa.js" defer></script>

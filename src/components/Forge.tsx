@@ -107,7 +107,7 @@ export function Forge({ lang }: { lang: Locale }) {
               ))}
             </div>
           </div>
-          <div className="absolute -left-[13%] top-[9%] rounded-sm bg-[#fbf5ee] px-3 py-2 text-[#141110] shadow-2xl" style={{ transform: 'translateZ(120px)' }}>
+          <div className="absolute -left-[13%] -top-[5%] rounded-sm sm:top-[9%] bg-[#fbf5ee] px-3 py-2 text-[#141110] shadow-2xl" style={{ transform: 'translateZ(120px)' }}>
             <p className="font-display text-5xl font-black leading-none tabular-nums">{score}<span className="text-xl">/100</span></p>
             <p className="text-[11px] font-semibold">{t.score}</p>
           </div>

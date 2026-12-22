@@ -30,10 +30,10 @@ let pdfLib: PdfLib | null = null;
 
 async function loadPdfLib(): Promise<PdfLib> {
   if (pdfLib) return pdfLib;
-  const module = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ PDFJS_URL)) as unknown as PdfLib;
-  module.GlobalWorkerOptions.workerSrc = WORKER_URL;
-  pdfLib = module;
-  return module;
+  const loaded = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ PDFJS_URL)) as unknown as PdfLib;
+  loaded.GlobalWorkerOptions.workerSrc = WORKER_URL;
+  pdfLib = loaded;
+  return loaded;
 }
 
 export type PdfImport = {
