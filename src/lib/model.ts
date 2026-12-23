@@ -1,247 +1,243 @@
-/* The CV data model shared by the builder, the templates, exports and the static pages. */
+/* The CV data model shared by the editor, the templates, the check, exports and the static pages. */
 
 export type Locale = 'pl' | 'en';
 
-export type Contact = {
-  fullName: string;
-  jobTitle: string;
-  email: string;
-  phone: string;
-  location: string;
-  website: string;
-  linkedin: string;
-  github: string;
+export const KINDS = [
+  'summary', 'experience', 'education', 'skills', 'languages', 'projects', 'certificates', 'courses', 'awards', 'publications',
+  'volunteering', 'references', 'interests', 'licences', 'links', 'qr', 'signature', 'list', 'timeline', 'text', 'tags',
+] as const;
+export type Kind = (typeof KINDS)[number];
+/** What a section is made of; sections of one shape can trade entries. */
+export type Shape = 'text' | 'timeline' | 'tags' | 'levels' | 'links' | 'qr' | 'signature';
+
+export const SHAPE: Record<Kind, Shape> = {
+  summary: 'text', text: 'text', experience: 'timeline', education: 'timeline', projects: 'timeline', certificates: 'timeline',
+  courses: 'timeline', awards: 'timeline', publications: 'timeline', volunteering: 'timeline', references: 'timeline', timeline: 'timeline',
+  skills: 'tags', interests: 'tags', licences: 'tags', tags: 'tags', languages: 'levels', links: 'links', list: 'text', qr: 'qr', signature: 'signature',
+};
+/** Text of these is a list of points, one per line. */
+export const BULLETED: Kind[] = ['experience', 'projects', 'volunteering', 'timeline', 'list'];
+/** Sections that go to the narrow column of a two-column layout unless the writer moved them. */
+export const SIDE_KINDS: Kind[] = ['skills', 'languages', 'interests', 'licences', 'links', 'qr', 'tags', 'certificates'];
+
+export type Entry = {
+  id: string; title: string; org: string; city: string; link: string; from: string; to: string; current: boolean; text: string;
+  /** Skill 1 to 5; for languages the CEFR step 1 (A1) to 6 (C2), 7 native, 0 not set. */
+  level: number; hidden: boolean;
+};
+export type Section = {
+  id: string; kind: Kind; title: string; text: string; entries: Entry[]; hidden: boolean;
+  col: 'auto' | 'main' | 'side'; newPage: boolean;
 };
 
-export type ExperienceEntry = {
-  id: string;
-  role: string;
-  company: string;
-  from: string;
-  to: string;
-  current: boolean;
-  description: string;
-};
-export type EducationEntry = { id: string; course: string; school: string; from: string; to: string; description: string };
-export type ProjectEntry = { id: string; name: string; link: string; description: string };
-export type SkillEntry = { id: string; name: string; level: number };
-export type LanguageEntry = { id: string; name: string; level: string };
-export type CustomSection = { id: string; title: string; body: string };
+export const CONTACT_KEYS = ['email', 'phone', 'location', 'website', 'linkedin', 'github'] as const;
+export type ContactKey = (typeof CONTACT_KEYS)[number];
+export type Contact = { fullName: string; jobTitle: string; order: ContactKey[] } & Record<ContactKey, string>;
 
-export type Resume = {
-  contact: Contact;
-  summary: string;
-  experience: ExperienceEntry[];
-  education: EducationEntry[];
-  projects: ProjectEntry[];
-  skills: SkillEntry[];
-  languages: LanguageEntry[];
-  custom: CustomSection[];
-  clause: string;
-  /** A small JPEG data URL; empty means no photo. */
-  photo: string;
+export type Photo = {
+  /** Cropped JPEG data URL drawn on the sheet; empty means no photo. */
+  src: string;
+  /** The picture before cropping, already re-encoded without metadata. */
+  original: string;
+  zoom: number; x: number; y: number; rotate: number; brightness: number;
+  shape: 'auto' | 'circle' | 'rounded' | 'square' | 'portrait';
+  size: number; border: number; place: 'auto' | 'left' | 'right' | 'side'; hidden: boolean;
 };
 
-export type BuiltInSection = 'summary' | 'experience' | 'education' | 'projects' | 'skills' | 'languages';
-export type SectionKey = BuiltInSection | `custom:${string}`;
-export const BUILT_IN_SECTIONS: BuiltInSection[] = ['summary', 'experience', 'education', 'projects', 'skills', 'languages'];
+export type Resume = { contact: Contact; photo: Photo; sections: Section[]; clause: string };
 
 export const TEMPLATE_IDS = [
-  'classic', 'sidebar', 'minimal', 'timeline', 'compact', 'modern', 'gazette', 'ledger', 'monogram', 'foundry',
+  'classic', 'minimal', 'executive', 'gazette', 'modern', 'timeline', 'ledger', 'slate', 'portrait', 'passport', 'profile', 'gallery',
+  'sidebar', 'atlas', 'nordic', 'quarter', 'monogram', 'foundry', 'signal', 'frame', 'scholar', 'faculty', 'compact', 'plain', 'office',
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
-export const FONT_PAIRS = ['grotesk', 'book', 'editorial', 'press'] as const;
-export type FontPair = (typeof FONT_PAIRS)[number];
-export const DENSITIES = ['compact', 'normal', 'airy'] as const;
-export type Density = (typeof DENSITIES)[number];
+export const FONTS = {
+  instrument: ['Instrument Sans', 'sans-serif'], source: ['Source Sans 3', 'sans-serif'], inter: ['Inter', 'sans-serif'], figtree: ['Figtree', 'sans-serif'],
+  manrope: ['Manrope', 'sans-serif'], public: ['Public Sans', 'sans-serif'], archivo: ['Archivo', 'sans-serif'], serif: ['Source Serif 4', 'serif'],
+  garamond: ['EB Garamond', 'serif'], lora: ['Lora', 'serif'], bitter: ['Bitter', 'serif'], literata: ['Literata', 'serif'],
+} as const;
+export type FontId = keyof typeof FONTS;
+export const FONT_IDS = Object.keys(FONTS) as FontId[];
+
+export const HEADINGS = ['auto', 'rule', 'over', 'plain', 'caps', 'bar', 'block', 'lines', 'short'] as const;
+export const BULLETS = ['dot', 'dash', 'square', 'ring', 'none'] as const;
+export const DATES = ['typed', 'MM.YYYY', 'MMM YYYY', 'YYYY'] as const;
+export const LEVELS = ['text', 'dots', 'bar'] as const;
+export const TAG_LOOKS = ['auto', 'inline', 'chips', 'list'] as const;
+export const PAPERS = ['#ffffff', '#fbfaf6', '#f6f7f9'] as const;
 
 export type Settings = {
-  template: TemplateId;
-  accent: string;
-  fontScale: number;
-  showSkillLevels: boolean;
-  fontPair: FontPair;
-  density: Density;
-  /** How many pages the writer is aiming for. */
-  pages: 1 | 2;
-  order: SectionKey[];
-  hidden: SectionKey[];
+  template: TemplateId; accent: string; text: string; font: FontId; headFont: FontId; size: number; leading: number; margin: number; gap: number; side: number;
+  heading: (typeof HEADINGS)[number]; bullets: (typeof BULLETS)[number]; dates: (typeof DATES)[number]; levels: (typeof LEVELS)[number]; tags: (typeof TAG_LOOKS)[number];
+  icons: boolean; logos: boolean; paper: string; format: 'a4' | 'letter'; numbers: boolean;
 };
 
-export type Letter = {
-  city: string;
-  date: string;
-  recipient: string;
-  company: string;
-  subject: string;
-  greeting: string;
-  body: string;
-  closing: string;
-};
-
+export type Letter = { city: string; date: string; recipient: string; company: string; subject: string; greeting: string; body: string; closing: string };
+export type Version = { id: string; name: string; at: number; resume: Resume; settings: Settings };
 export type CvDoc = {
-  id: string;
-  name: string;
-  resume: Resume;
-  settings: Settings;
-  letter: Letter;
+  id: string; name: string; lang: Locale; resume: Resume; settings: Settings; letter: Letter;
   /** The job advert this version is written for. */
   advert: string;
-  updatedAt: number;
+  /** Findings of the check the writer chose to ignore. */
+  ignored: string[]; versions: Version[]; updatedAt: number;
 };
-
-export const ACCENTS = [
-  { id: 'ink', value: '#171411' },
-  { id: 'ember', value: '#a93c07' },
-  { id: 'verdigris', value: '#1d6b5c' },
-  { id: 'ocean', value: '#155e75' },
-  { id: 'navy', value: '#1e3a5f' },
-  { id: 'berry', value: '#9f1239' },
-  { id: 'moss', value: '#3f6212' },
-  { id: 'brass', value: '#7c5a10' },
-] as const;
 
 export const DEFAULT_SETTINGS: Settings = {
-  template: 'classic',
-  accent: '#171411',
-  fontScale: 1,
-  showSkillLevels: false,
-  fontPair: 'grotesk',
-  density: 'normal',
-  pages: 1,
-  order: [...BUILT_IN_SECTIONS],
-  hidden: [],
+  template: 'classic', accent: '#0e6b54', text: '#1b1f26', font: 'source', headFont: 'source', size: 10, leading: 1.42, margin: 15, gap: 1, side: 32,
+  heading: 'auto', bullets: 'dot', dates: 'typed', levels: 'text', tags: 'auto', icons: false, logos: false, paper: '#ffffff', format: 'a4', numbers: false,
 };
 
-export function newId(): string {
-  return Math.random().toString(36).slice(2, 10);
-}
+export const newId = () => Math.random().toString(36).slice(2, 10);
 
-export const emptyExperience = (): ExperienceEntry => ({ id: newId(), role: '', company: '', from: '', to: '', current: false, description: '' });
-export const emptyEducation = (): EducationEntry => ({ id: newId(), course: '', school: '', from: '', to: '', description: '' });
-export const emptyProject = (): ProjectEntry => ({ id: newId(), name: '', link: '', description: '' });
-export const emptySkill = (): SkillEntry => ({ id: newId(), name: '', level: 3 });
-export const emptyLanguage = (): LanguageEntry => ({ id: newId(), name: '', level: '' });
-
-export function emptyContact(): Contact {
-  return { fullName: '', jobTitle: '', email: '', phone: '', location: '', website: '', linkedin: '', github: '' };
-}
+export const emptyEntry = (over: Partial<Entry> = {}): Entry => ({
+  id: newId(), title: '', org: '', city: '', link: '', from: '', to: '', current: false, text: '', level: 0, hidden: false, ...over,
+});
+export const makeSection = (kind: Kind, over: Partial<Section> = {}): Section => ({
+  id: newId(), kind, title: '', text: '', entries: [], hidden: false, col: 'auto', newPage: false, ...over,
+});
+export const emptyContact = (): Contact => ({
+  fullName: '', jobTitle: '', email: '', phone: '', location: '', website: '', linkedin: '', github: '', order: [...CONTACT_KEYS],
+});
+export const emptyPhoto = (): Photo => ({
+  src: '', original: '', zoom: 1, x: 0, y: 0, rotate: 0, brightness: 1, shape: 'auto', size: 100, border: 0, place: 'auto', hidden: false,
+});
+export const emptyLetter = (): Letter => ({ city: '', date: '', recipient: '', company: '', subject: '', greeting: '', body: '', closing: '' });
 
 export function emptyResume(): Resume {
   return {
-    contact: emptyContact(),
-    summary: '',
-    experience: [emptyExperience()],
-    education: [emptyEducation()],
-    projects: [],
-    skills: [emptySkill()],
-    languages: [emptyLanguage()],
-    custom: [],
-    clause: '',
-    photo: '',
+    contact: emptyContact(), photo: emptyPhoto(), clause: '',
+    sections: [
+      makeSection('summary'), makeSection('experience', { entries: [emptyEntry()] }), makeSection('education', { entries: [emptyEntry()] }),
+      makeSection('skills'), makeSection('languages'),
+    ],
   };
 }
 
-export function emptyLetter(): Letter {
-  return { city: '', date: '', recipient: '', company: '', subject: '', greeting: '', body: '', closing: '' };
-}
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+type Raw = Record<string, unknown>;
+const isObject = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** Copies only the keys of `base`, keeping a value when its type matches. */
 function shape<T extends object>(base: T, value: unknown): T {
-  const out = { ...base } as Record<string, unknown>;
-  if (isObject(value)) {
-    for (const key of Object.keys(out)) {
-      if (typeof value[key] === typeof out[key]) out[key] = value[key];
-    }
-  }
+  const out = { ...base } as Raw;
+  if (isObject(value)) for (const key of Object.keys(out)) if (typeof value[key] === typeof out[key] && Array.isArray(value[key]) === Array.isArray(out[key])) out[key] = value[key];
   return out as T;
 }
+const objects = (v: unknown): Raw[] => (Array.isArray(v) ? v.filter(isObject) : []);
+const str = (v: unknown) => (typeof v === 'string' ? v : '');
+const image = (v: unknown) => (/^\/portraits\/\w+\.jpg$|^data:image\/(jpeg|png|webp);base64,/.test(str(v)) ? str(v) : '');
+const pick = <T,>(options: readonly T[], value: unknown, fallback: T): T => (options.includes(value as T) ? (value as T) : fallback);
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
-function list<T extends { id: string }>(value: unknown, make: () => T): T[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter(isObject).map((item) => {
-    const entry = shape(make(), item);
-    if (typeof item.id === 'string' && item.id) entry.id = item.id;
-    return entry;
-  });
+/** The language step written as text (B2, native) as a number. */
+export function languageLevel(text: string): number {
+  const step = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].findIndex((l) => text.toUpperCase().includes(l));
+  if (step >= 0) return step + 1;
+  return /native|mother|ojczyst|rodzim/i.test(text) ? 7 : /biegł|fluent|full prof/i.test(text) ? 6 : /komunik|professional working/i.test(text) ? 4 : /podstaw|elementary|basic/i.test(text) ? 2 : 0;
+}
+
+/** The format of CVForge 1.x, with one list per kind of section. */
+function migrate(raw: Raw, order: string[], hidden: string[]): Section[] {
+  const entries = (list: unknown, map: (e: Raw) => Partial<Entry>) => objects(list).map((e) => emptyEntry({ id: str(e.id) || newId(), ...map(e) }));
+  const made: Record<string, Section> = {
+    summary: makeSection('summary', { text: str(raw.summary) }),
+    experience: makeSection('experience', { entries: entries(raw.experience, (e) => ({ title: str(e.role), org: str(e.company), from: str(e.from), to: str(e.to), current: e.current === true, text: str(e.description) })) }),
+    education: makeSection('education', { entries: entries(raw.education, (e) => ({ title: str(e.course), org: str(e.school), from: str(e.from), to: str(e.to), text: str(e.description) })) }),
+    projects: makeSection('projects', { entries: entries(raw.projects, (e) => ({ title: str(e.name), link: str(e.link), text: str(e.description) })) }),
+    skills: makeSection('skills', { entries: entries(raw.skills, (e) => ({ title: str(e.name), level: Number(e.level) || 0 })) }),
+    languages: makeSection('languages', { entries: entries(raw.languages, (e) => ({ title: str(e.name), level: languageLevel(str(e.level)) })) }),
+  };
+  for (const c of objects(raw.custom)) made[`custom:${str(c.id)}`] = makeSection('list', { title: str(c.title), text: str(c.body) });
+  const keys = [...order.filter((k) => made[k]), ...Object.keys(made).filter((k) => !order.includes(k))];
+  return keys.map((k) => ({ ...made[k], hidden: hidden.includes(k) })).filter((s) => s.kind !== 'projects' || s.entries.length);
 }
 
 /** Turns anything read from storage or a file into a complete resume. */
-export function normaliseResume(value: unknown): Resume {
+export function normaliseResume(value: unknown, oldSettings?: unknown): Resume {
   const raw = isObject(value) ? value : {};
-  const photo = typeof raw.photo === 'string' && raw.photo.startsWith('data:image/') ? raw.photo : '';
-  return {
-    contact: shape(emptyContact(), raw.contact),
-    summary: typeof raw.summary === 'string' ? raw.summary : '',
-    experience: list(raw.experience, emptyExperience),
-    education: list(raw.education, emptyEducation),
-    projects: list(raw.projects, emptyProject),
-    skills: list(raw.skills, emptySkill),
-    languages: list(raw.languages, emptyLanguage),
-    custom: list(raw.custom, () => ({ id: newId(), title: '', body: '' })),
-    clause: typeof raw.clause === 'string' ? raw.clause : '',
-    photo,
-  };
+  const old = isObject(oldSettings) ? oldSettings : {};
+  const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+  const contact = shape(emptyContact(), raw.contact);
+  contact.order = [...new Set([...contact.order.filter((k) => CONTACT_KEYS.includes(k)), ...CONTACT_KEYS])];
+  const photo = isObject(raw.photo) ? shape(emptyPhoto(), raw.photo) : { ...emptyPhoto(), src: image(raw.photo), original: image(raw.photo) };
+  photo.src = image(photo.src);
+  photo.original = image(photo.original);
+  const sections = Array.isArray(raw.sections)
+    ? objects(raw.sections).filter((s) => KINDS.includes(s.kind as Kind)).map((s) => {
+        const section = shape(makeSection(s.kind as Kind), s);
+        section.entries = objects(s.entries).map((e) => shape(emptyEntry(), e));
+        section.col = pick(['auto', 'main', 'side'] as const, s.col, 'auto');
+        return section;
+      })
+    : migrate(raw, strings(old.order), strings(old.hidden));
+  return { contact, photo, sections, clause: str(raw.clause) };
 }
 
 export function normaliseSettings(value: unknown): Settings {
-  const raw = isObject(value) ? value : {};
-  const settings = shape(DEFAULT_SETTINGS, raw);
-  if (!TEMPLATE_IDS.includes(settings.template)) settings.template = 'classic';
-  if (!FONT_PAIRS.includes(settings.fontPair)) settings.fontPair = 'grotesk';
-  if (!DENSITIES.includes(settings.density)) settings.density = 'normal';
-  if (!/^#[0-9a-f]{6}$/i.test(settings.accent)) settings.accent = DEFAULT_SETTINGS.accent;
-  settings.fontScale = Math.min(1.1, Math.max(0.85, settings.fontScale));
-  settings.pages = settings.pages === 2 ? 2 : 1;
-  const keys = (input: unknown) => (Array.isArray(input) ? input.filter((k): k is SectionKey => typeof k === 'string') : []);
-  settings.order = Array.isArray(raw.order) ? keys(raw.order) : [...BUILT_IN_SECTIONS];
-  settings.hidden = keys(raw.hidden);
-  return settings;
+  const s = shape(DEFAULT_SETTINGS, value);
+  const d = DEFAULT_SETTINGS;
+  const hex = (v: string, f: string) => (/^#[0-9a-f]{6}$/i.test(v) ? v : f);
+  return {
+    ...s,
+    template: pick(TEMPLATE_IDS, s.template, d.template), font: pick(FONT_IDS, s.font, d.font), headFont: pick(FONT_IDS, s.headFont, d.headFont),
+    accent: hex(s.accent, d.accent), text: hex(s.text, d.text), paper: hex(s.paper, d.paper),
+    size: clamp(s.size, 7.5, 13), leading: clamp(s.leading, 1.15, 1.8), margin: clamp(s.margin, 8, 28), gap: clamp(s.gap, 0.4, 2), side: clamp(s.side, 22, 45),
+    heading: pick(HEADINGS, s.heading, 'auto'), bullets: pick(BULLETS, s.bullets, 'dot'), dates: pick(DATES, s.dates, 'typed'),
+    levels: pick(LEVELS, s.levels, 'text'), tags: pick(TAG_LOOKS, s.tags, 'auto'), format: pick(['a4', 'letter'] as const, s.format, 'a4'),
+  };
 }
 
-/** Every section of this CV in the chosen order; new ones are appended. */
-export function sectionOrder(resume: Resume, settings: Settings): SectionKey[] {
-  const known: SectionKey[] = [...BUILT_IN_SECTIONS, ...resume.custom.map((c): SectionKey => `custom:${c.id}`)];
-  const ordered = settings.order.filter((key, i) => known.includes(key) && settings.order.indexOf(key) === i);
-  return [...ordered, ...known.filter((key) => !ordered.includes(key))];
-}
+const filled = (...values: string[]) => values.some((v) => v.trim() !== '');
+export const entryHasContent = (e: Entry) => filled(e.title, e.org, e.text, e.link);
 
-export function sectionHasContent(resume: Resume, key: SectionKey): boolean {
-  const filled = (...values: string[]) => values.some((v) => v.trim() !== '');
-  switch (key) {
-    case 'summary': return filled(resume.summary);
-    case 'experience': return resume.experience.some((e) => filled(e.role, e.company, e.description));
-    case 'education': return resume.education.some((e) => filled(e.course, e.school));
-    case 'projects': return resume.projects.some((e) => filled(e.name, e.description));
-    case 'skills': return resume.skills.some((e) => filled(e.name));
-    case 'languages': return resume.languages.some((e) => filled(e.name));
-    default: {
-      const section = resume.custom.find((c) => `custom:${c.id}` === key);
-      return !!section && filled(section.body);
-    }
-  }
+export function sectionHasContent(s: Section): boolean {
+  if (SHAPE[s.kind] === 'signature') return true;
+  return filled(s.text) || s.entries.some((e) => !e.hidden && entryHasContent(e));
 }
+export const visibleSections = (resume: Resume) => resume.sections.filter((s) => !s.hidden && sectionHasContent(s));
+export const inSide = (s: Section) => s.col === 'side' || (s.col === 'auto' && SIDE_KINDS.includes(s.kind));
 
-export function dateRange(from: string, to: string, current: boolean, presentLabel: string): string {
-  const start = from.trim();
-  const end = current ? presentLabel : to.trim();
-  if (start && end) return `${start} – ${end}`;
-  return start || end;
+const MONTHS: Record<Locale, string[]> = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  pl: ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'],
+};
+/** Reads 03.2022, 2022-03, 3/2022, March 2022, marzec 2022 or 2022. Month 0 means only the year is known. */
+export function parseDate(text: string): { year: number; month: number } | null {
+  const t = text.trim().toLowerCase();
+  const year = t.match(/\b(19|20)\d{2}\b/);
+  if (!year) return null;
+  const rest = t.replace(year[0], ' ');
+  const number = rest.match(/\b(0?[1-9]|1[0-2])\b/);
+  let month = number ? Number(number[1]) : 0;
+  if (!month) for (const names of Object.values(MONTHS)) names.forEach((n, i) => { if (rest.includes(n.toLowerCase()) || (n === 'maj' && rest.includes('maja'))) month = i + 1; });
+  return { year: Number(year[0]), month };
+}
+export function formatDate(text: string, format: Settings['dates'], lang: Locale): string {
+  const d = format === 'typed' ? null : parseDate(text);
+  if (!d) return text.trim();
+  if (format === 'YYYY' || !d.month) return String(d.year);
+  return format === 'MM.YYYY' ? `${String(d.month).padStart(2, '0')}.${d.year}` : `${MONTHS[lang][d.month - 1]} ${d.year}`;
+}
+export function dateRange(e: Pick<Entry, 'from' | 'to' | 'current'>, present: string, format: Settings['dates'] = 'typed', lang: Locale = 'en'): string {
+  const start = formatDate(e.from, format, lang);
+  const end = e.current ? present : formatDate(e.to, format, lang);
+  return start && end ? `${start} – ${end}` : start || end;
 }
 
 /** One bullet per non-empty line, with any typed bullet characters removed. */
-export function descriptionLines(description: string): string[] {
-  return description
-    .split('\n')
-    .map((line) => line.replace(/^\s*[-•*·]\s*/, '').trim())
-    .filter(Boolean);
-}
+export const lines = (text: string) => text.split('\n').map((l) => l.replace(/^\s*[-•·▪]\s+/, '').trim()).filter(Boolean);
+/** Text without the light markup for bold, italic and links. */
+export const plain = (text: string) => text.replace(/\[([^\]\n]+)\]\((?:https?:|mailto:|tel:)[^)\s]+\)/g, '$1').replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1$2');
 
-export function contactRows(resume: Resume): { key: keyof Contact; value: string }[] {
-  const keys: (keyof Contact)[] = ['email', 'phone', 'location', 'website', 'linkedin', 'github'];
-  return keys.map((key) => ({ key, value: resume.contact[key].trim() })).filter((row) => row.value);
+export function contactRows(contact: Contact): { key: ContactKey; value: string }[] {
+  return contact.order.map((key) => ({ key, value: contact[key].trim() })).filter((r) => r.value);
+}
+/** A working address for a contact item or a typed link; empty when there is none. */
+export function href(value: string, key?: ContactKey): string {
+  const v = value.trim();
+  if (key === 'email' || /^[^\s@/]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) return `mailto:${v}`;
+  if (key === 'phone') return `tel:${v.replace(/[^\d+]/g, '')}`;
+  if (key === 'location') return '';
+  if (/^https?:\/\//i.test(v)) return v;
+  return /^[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(v) ? `https://${v}` : '';
 }

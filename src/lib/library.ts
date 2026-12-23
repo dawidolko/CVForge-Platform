@@ -1,93 +1,70 @@
-/* Several CV versions side by side, saved on this device, with migration from the single-CV format. */
-import type { CvDoc, Locale, Resume, Settings } from './model';
+/* Several CV versions side by side, saved on this device, with migration from the older formats. */
+import type { CvDoc, Locale, Resume, Settings, Version } from './model';
 import { DEFAULT_SETTINGS, emptyLetter, emptyResume, newId, normaliseResume, normaliseSettings } from './model';
 
 export type Library = { activeId: string; docs: CvDoc[] };
-
 export const LIBRARY_KEY = 'cvforge:library';
 
-export function makeDoc(name: string, resume: Resume = emptyResume(), settings: Settings = DEFAULT_SETTINGS): CvDoc {
-  return { id: newId(), name, resume, settings, letter: emptyLetter(), advert: '', updatedAt: Date.now() };
+export function makeDoc(name: string, lang: Locale, resume: Resume = emptyResume(), settings: Settings = DEFAULT_SETTINGS): CvDoc {
+  return { id: newId(), name, lang, resume, settings, letter: emptyLetter(), advert: '', ignored: [], versions: [], updatedAt: Date.now() };
 }
-
-export function addDoc(library: Library, doc: CvDoc): Library {
-  return { activeId: doc.id, docs: [...library.docs, doc] };
-}
-
-export function duplicateDoc(library: Library, id: string, suffix: string): Library {
+export const addDoc = (library: Library, doc: CvDoc): Library => ({ activeId: doc.id, docs: [...library.docs, doc] });
+export function duplicateDoc(library: Library, id: string, name: string): Library {
   const source = library.docs.find((d) => d.id === id);
-  if (!source) return library;
-  const copy: CvDoc = { ...structuredClone(source), id: newId(), name: `${source.name} ${suffix}`, updatedAt: Date.now() };
-  return addDoc(library, copy);
+  return source ? addDoc(library, { ...structuredClone(source), id: newId(), name, versions: [], updatedAt: Date.now() }) : library;
 }
-
-export function renameDoc(library: Library, id: string, name: string): Library {
-  return { ...library, docs: library.docs.map((d) => (d.id === id ? { ...d, name: name.trim() || d.name } : d)) };
-}
-
 /** The last document cannot be removed; there is always something to edit. */
 export function deleteDoc(library: Library, id: string): Library {
   if (library.docs.length < 2) return library;
   const docs = library.docs.filter((d) => d.id !== id);
   return { activeId: library.activeId === id ? docs[0].id : library.activeId, docs };
 }
+export const updateDoc = (library: Library, id: string, change: (doc: CvDoc) => CvDoc): Library => ({
+  ...library, docs: library.docs.map((d) => { if (d.id !== id) return d; const next = change(d); return next === d ? d : { ...next, updatedAt: Date.now() }; }),
+});
+export const addVersion = (doc: CvDoc, name: string): CvDoc => ({ ...doc, versions: [{ id: newId(), name, at: Date.now(), resume: doc.resume, settings: doc.settings }, ...doc.versions].slice(0, 30) });
+export const restoreVersion = (doc: CvDoc, id: string): CvDoc => { const v = doc.versions.find((x) => x.id === id); return v ? { ...doc, resume: v.resume, settings: v.settings } : doc; };
 
-export function updateDoc(library: Library, id: string, change: (doc: CvDoc) => CvDoc): Library {
-  return { ...library, docs: library.docs.map((d) => (d.id === id ? { ...change(d), updatedAt: Date.now() } : d)) };
+export function parseDoc(d: Partial<CvDoc>, lang: Locale): CvDoc {
+  return {
+    id: typeof d.id === 'string' ? d.id : newId(), name: typeof d.name === 'string' ? d.name : 'CV', lang: d.lang === 'pl' || d.lang === 'en' ? d.lang : lang,
+    resume: normaliseResume(d.resume, d.settings), settings: normaliseSettings(d.settings), letter: { ...emptyLetter(), ...(d.letter ?? {}) }, advert: typeof d.advert === 'string' ? d.advert : '',
+    ignored: Array.isArray(d.ignored) ? d.ignored.filter((x) => typeof x === 'string') : [],
+    versions: Array.isArray(d.versions) ? d.versions.map((v): Version => ({ id: String(v.id), name: String(v.name), at: Number(v.at) || 0, resume: normaliseResume(v.resume), settings: normaliseSettings(v.settings) })) : [],
+    updatedAt: Number(d.updatedAt) || 0,
+  };
 }
-
-export function parseLibrary(raw: string | null): Library | null {
+export function parseLibrary(raw: string | null, lang: Locale): Library | null {
   if (!raw) return null;
   try {
     const data = JSON.parse(raw) as Partial<Library>;
     if (!Array.isArray(data.docs) || !data.docs.length) return null;
-    const docs = data.docs.map((d): CvDoc => ({
-      id: typeof d.id === 'string' ? d.id : newId(),
-      name: typeof d.name === 'string' ? d.name : 'CV',
-      resume: normaliseResume(d.resume),
-      settings: normaliseSettings(d.settings),
-      letter: { ...emptyLetter(), ...(d.letter ?? {}) },
-      advert: typeof d.advert === 'string' ? d.advert : '',
-      updatedAt: Number(d.updatedAt) || 0,
-    }));
+    const docs = data.docs.map((d) => parseDoc(d, lang));
     return { docs, activeId: docs.some((d) => d.id === data.activeId) ? data.activeId! : docs[0].id };
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
 /* localStorage throws in private mode or when site data is blocked. */
 function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
+  try { return localStorage.getItem(key); } catch { return null; }
 }
-
-export function loadLibrary(lang: Locale, fallback: Resume): Library {
-  const saved = parseLibrary(read(LIBRARY_KEY));
-  if (saved) return saved;
-  const name = lang === 'pl' ? 'Moje CV' : 'My CV';
-  let doc = makeDoc(name, fallback);
+export const docName = (lang: Locale) => (lang === 'pl' ? 'Moje CV' : 'My CV');
+/** `fresh` is true when nothing was saved here before. */
+export function loadLibrary(lang: Locale, sample: () => CvDoc): { library: Library; fresh: boolean } {
+  const saved = parseLibrary(read(LIBRARY_KEY), lang);
+  if (saved) return { library: saved, fresh: false };
   try {
     const resume = read('cvforge:resume');
     if (resume) {
-      const settings = read('cvforge:settings');
-      doc = makeDoc(name, normaliseResume(JSON.parse(resume)), normaliseSettings(settings ? JSON.parse(settings) : {}));
+      const settings = JSON.parse(read('cvforge:settings') ?? '{}') as unknown;
+      const doc = makeDoc(docName(lang), lang, normaliseResume(JSON.parse(resume), settings), normaliseSettings(settings));
+      return { library: { activeId: doc.id, docs: [doc] }, fresh: false };
     }
-  } catch {
-    /* A damaged old save is left where it is. */
-  }
-  return { activeId: doc.id, docs: [doc] };
+  } catch { /* A damaged old save is left where it is. */ }
+  const doc = sample();
+  return { library: { activeId: doc.id, docs: [doc] }, fresh: true };
 }
-
 /** Returns false when the browser refused to store it. */
 export function saveLibrary(library: Library): boolean {
-  try {
-    localStorage.setItem(LIBRARY_KEY, JSON.stringify(library));
-    return true;
-  } catch {
-    return false;
-  }
+  try { localStorage.setItem(LIBRARY_KEY, JSON.stringify(library)); return true; } catch { return false; }
 }

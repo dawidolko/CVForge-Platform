@@ -1,5 +1,5 @@
 /* The builder app (pl). */
-import { BuilderApp } from '@/components/builder/BuilderApp';
+import { EditorApp } from '@/components/editor/EditorApp';
 import { BUILDER_META } from '@/content/builder';
 import { pageMeta } from '@/lib/meta';
 import { JsonLd } from '@/components/Page';
@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'CVForge', url: SITE + '/pl/kreator/', applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: 'pl', offers: { '@type': 'Offer', price: '0', priceCurrency: 'PLN' } }} />
-      <BuilderApp lang="pl" />
+      <EditorApp lang="pl" />
     </>
   );
 }

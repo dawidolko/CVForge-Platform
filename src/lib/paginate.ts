@@ -1,6 +1,6 @@
 /* Decides which blocks of a sheet move to the next page, so preview and print break in the same places. */
 
-export type Block = { top: number; height: number; column: number };
+export type Block = { top: number; height: number; column: number; force?: boolean };
 
 /**
  * Returns the extra space to put above each block. Blocks must be listed in
@@ -14,7 +14,9 @@ export function pageSpacers(blocks: Block[], pageHeight: number, marginTop: numb
     const page = Math.floor(top / pageHeight);
     const limit = (page + 1) * pageHeight - marginBottom;
     let push = 0;
-    if (top + block.height > limit && block.height <= pageHeight - marginTop - marginBottom) {
+    if (block.force && top - page * pageHeight > marginTop + 2) {
+      push = (page + 1) * pageHeight + marginTop - top;
+    } else if (top + block.height > limit && block.height <= pageHeight - marginTop - marginBottom) {
       push = (page + 1) * pageHeight + marginTop - top;
     } else if (page > 0 && top - page * pageHeight < marginTop) {
       push = page * pageHeight + marginTop - top;

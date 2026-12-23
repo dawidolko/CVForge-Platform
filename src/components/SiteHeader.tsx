@@ -1,77 +1,85 @@
 'use client';
-/* Top bar of the content pages; stays one row on a phone. */
-import { useEffect, useState } from 'react';
+/* Navigation of the content pages: wide menus on a computer, a full-height sheet on a phone. */
+import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/lib/model';
-import { otherLang, ROUTES } from '@/lib/routes';
+import { otherLang } from '@/lib/routes';
 import { SITE_COPY } from '@/content/site';
 import { LogoMark } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
-import NavSupport, { NavSupportMenu } from './support/NavSupport';
+import { Icon } from './ui/icons';
 
-export function SiteHeader({ lang, otherPath }: { lang: Locale; otherPath: string }) {
+export type NavLink = { href: string; label: string; hint?: string; img?: string };
+export type NavGroup = { id: string; label: string; href: string; all: string; wide?: boolean; links: NavLink[] };
+
+export function SiteHeader({ lang, otherPath, path, groups, direct, builder }: { lang: Locale; otherPath: string; path: string; groups: NavGroup[]; direct: NavLink[]; builder: string }) {
   const t = SITE_COPY[lang];
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const [sheet, setSheet] = useState(false);
+  const [stuck, setStuck] = useState(false);
+  const bar = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
+    const scroll = () => setStuck(scrollY > 4);
+    scroll();
+    addEventListener('scroll', scroll, { passive: true });
+    return () => removeEventListener('scroll', scroll);
+  }, []);
+  useEffect(() => {
+    if (!open && !sheet) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { if (open) document.getElementById(`nav-${open}`)?.focus(); if (sheet) toggle.current?.focus(); setOpen(null); setSheet(false); }
+      if (e.key === 'Tab' && sheet) {
+        const all = [...bar.current!.querySelectorAll<HTMLElement>('a,button')].filter((x) => x.offsetParent);
+        const [first, last] = [all[0], all[all.length - 1]];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    const down = (e: PointerEvent) => { if (!bar.current?.contains(e.target as Node)) setOpen(null); };
+    document.addEventListener('keydown', key);
+    document.addEventListener('pointerdown', down);
+    document.documentElement.classList.toggle('nav-open', sheet);
+    return () => { document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', down); document.documentElement.classList.remove('nav-open'); };
+  }, [open, sheet]);
 
-  const links = [
-    { href: ROUTES.templates[lang], label: t.templates },
-    { href: ROUTES.examples[lang], label: t.examples },
-    { href: ROUTES.guides[lang], label: t.guides },
-  ];
-  const other = (
-    <a href={otherPath} hrefLang={otherLang(lang)} lang={otherLang(lang)} className="btn btn-sm">
-      {t.other}
-    </a>
-  );
-
+  const here = (href: string) => (path === href ? 'page' as const : path.startsWith(href) && href !== '/' && href !== '/pl/' ? 'true' as const : undefined);
+  const language = <a href={otherPath} hrefLang={otherLang(lang)} lang={otherLang(lang)} className="navlink lang"><Icon name="globe" />{t.other}</a>;
   return (
-    <header className="no-print sticky top-0 z-50 border-b border-line bg-surface">
-      <div className="wrap flex items-center gap-2 py-2">
-        <a href={ROUTES.home[lang]} className="mr-auto flex min-h-11 items-center gap-2">
-          <LogoMark />
-          <span className="font-display text-2xl font-black tracking-wide text-ink max-[359px]:sr-only">CVForge</span>
-        </a>
-        <nav className="hidden items-center gap-1 lg:flex" aria-label={t.nav}>
-          {links.map((link) => (
-            <a key={link.href} href={link.href} className="rounded-sm px-3 py-2 text-sm font-semibold text-ink-2 hover:bg-surface-2">
-              {link.label}
-            </a>
-          ))}
-          <NavSupport text={t.support} />
-          {other}
-        </nav>
-        <a href={ROUTES.builder[lang]} className="btn btn-hot btn-sm whitespace-nowrap">
-          {t.open}
-        </a>
-        <ThemeToggle toDark={t.toDark} toLight={t.toLight} />
-        <button type="button" className="btn btn-sm btn-icon lg:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((v) => !v)}>
-          <span className="sr-only">{open ? t.close : t.menu}</span>
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className="size-5" aria-hidden="true">
-            <path d={open ? 'M5 5l10 10M15 5 5 15' : 'M3 5h14M3 10h14M3 15h14'} />
-          </svg>
-        </button>
-      </div>
-      {open && (
-        <nav id="mobile-menu" className="border-t border-line px-4 py-3 lg:hidden" aria-label={t.nav}>
+    <header ref={bar} className={`nav no-print ${stuck ? 'stuck' : ''}`} onBlur={(e) => { if (open && !e.currentTarget.contains(e.relatedTarget)) setOpen(null); }}>
+      <div className="wrap navrow">
+        <a href={lang === 'pl' ? '/pl/' : '/'} className="brand"><LogoMark /><span>CVForge</span></a>
+        <nav aria-label={t.nav} className="navmain">
           <ul>
-            {links.map((link) => (
-              <li key={link.href}>
-                <a href={link.href} className="flex min-h-11 items-center text-base font-semibold text-ink">
-                  {link.label}
-                </a>
+            {groups.map((g) => (
+              <li key={g.id} className={g.wide ? 'wide' : ''}>
+                <button id={`nav-${g.id}`} type="button" className="navlink" aria-expanded={open === g.id} aria-controls={`menu-${g.id}`} data-here={here(g.href)} onClick={() => setOpen(open === g.id ? null : g.id)}>{g.label}<Icon name="down" /></button>
+                <div id={`menu-${g.id}`} className={`mega ${g.wide ? 'wide' : ''}`} hidden={open !== g.id}>
+                  <ul className={g.links.some((l) => l.img) ? 'pics' : ''}>{g.links.map((l) => <li key={l.href}><a href={l.href} aria-current={here(l.href)}>{l.img && open === g.id && <img src={l.img} alt="" width={56} height={79} />}<span><b>{l.label}</b>{l.hint && <small>{l.hint}</small>}</span></a></li>)}</ul>
+                  <a className="megaall" href={g.href}>{g.all}<Icon name="right" /></a>
+                </div>
               </li>
             ))}
+            {direct.map((l) => <li key={l.href}><a className="navlink" href={l.href} aria-current={here(l.href)}>{l.label}</a></li>)}
           </ul>
-          <div className="my-2">{other}</div>
-          <NavSupportMenu text={t.support} />
         </nav>
-      )}
+        <div className="navend">
+          <span className="navwide">{language}</span>
+          <ThemeToggle toDark={t.toDark} toLight={t.toLight} />
+          <a href={builder} className="btn primary s40">{t.open}</a>
+          <button ref={toggle} type="button" className="btn quiet s40 icon navtoggle" aria-expanded={sheet} aria-controls="mobile-menu" aria-label={sheet ? t.close : t.menu} onClick={() => setSheet((v) => !v)}><Icon name={sheet ? 'close' : 'menu'} /></button>
+        </div>
+      </div>
+      <nav id="mobile-menu" className="navsheet" hidden={!sheet} aria-label={t.nav}>
+        {direct.map((l) => <a key={l.href} href={l.href} className="big" aria-current={here(l.href)}>{l.label}<Icon name="right" /></a>)}
+        {groups.map((g) => (
+          <details key={g.id}><summary>{g.label}<Icon name="down" /></summary>
+            <ul>{g.links.map((l) => <li key={l.href}><a href={l.href} aria-current={here(l.href)}>{l.label}</a></li>)}<li><a href={g.href}><b>{g.all}</b></a></li></ul></details>
+        ))}
+        {language}
+        <p className="navsup">{t.support.lead}</p>
+        <a className="navlink" href="https://github.com/sponsors/dawidolko" target="_blank" rel="noopener noreferrer"><Icon name="heart" />GitHub Sponsors<span className="sr-only"> {t.support.newTab}</span></a>
+        <a className="navlink" href="https://buycoffee.to/dawidolko" target="_blank" rel="noopener noreferrer"><Icon name="heart" />buycoffee.to<span className="sr-only"> {t.support.newTab}</span></a>
+      </nav>
     </header>
   );
 }

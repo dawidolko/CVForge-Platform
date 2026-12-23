@@ -1,15 +1,28 @@
-/* Words printed on the CV sheet itself, in both languages. */
-import type { Locale } from './model';
+/* Section names and small words printed on the sheet. */
+import type { ContactKey, Kind, Locale, Section } from './model';
 
-export const LABELS = {
+type Labels = { sections: Record<Kind, string>; contact: string; present: string; photo: string; native: string; fields: Record<ContactKey, string>; page: string };
+
+export const LABELS: Record<Locale, Labels> = {
   en: {
-    contact: 'Contact', summary: 'Profile', experience: 'Work experience', education: 'Education',
-    projects: 'Projects', skills: 'Skills', languages: 'Languages', present: 'present', subject: 'Subject',
-    photo: 'Photo',
+    sections: {
+      summary: 'Profile', experience: 'Work experience', education: 'Education', skills: 'Skills', languages: 'Languages', projects: 'Projects', certificates: 'Certificates',
+      courses: 'Courses', awards: 'Awards', publications: 'Publications', volunteering: 'Volunteering', references: 'References', interests: 'Interests', licences: 'Driving licence',
+      links: 'Links', qr: 'QR code', signature: 'Signature', list: 'Additional information', timeline: 'Other experience', text: 'About', tags: 'Keywords',
+    },
+    contact: 'Contact', present: 'present', photo: 'Photo', native: 'native', page: 'Page',
+    fields: { email: 'E-mail', phone: 'Phone', location: 'Town', website: 'Website', linkedin: 'LinkedIn', github: 'GitHub' },
   },
   pl: {
-    contact: 'Kontakt', summary: 'Podsumowanie zawodowe', experience: 'Doświadczenie zawodowe', education: 'Wykształcenie',
-    projects: 'Projekty', skills: 'Umiejętności', languages: 'Języki', present: 'obecnie', subject: 'Dotyczy',
-    photo: 'Zdjęcie',
+    sections: {
+      summary: 'Podsumowanie', experience: 'Doświadczenie zawodowe', education: 'Wykształcenie', skills: 'Umiejętności', languages: 'Języki', projects: 'Projekty', certificates: 'Certyfikaty',
+      courses: 'Kursy i szkolenia', awards: 'Nagrody', publications: 'Publikacje', volunteering: 'Wolontariat', references: 'Referencje', interests: 'Zainteresowania', licences: 'Prawo jazdy',
+      links: 'Linki', qr: 'Kod QR', signature: 'Podpis', list: 'Informacje dodatkowe', timeline: 'Inne doświadczenie', text: 'O mnie', tags: 'Słowa kluczowe',
+    },
+    contact: 'Kontakt', present: 'obecnie', photo: 'Zdjęcie', native: 'ojczysty', page: 'Strona',
+    fields: { email: 'E-mail', phone: 'Telefon', location: 'Miejscowość', website: 'Strona WWW', linkedin: 'LinkedIn', github: 'GitHub' },
   },
-} satisfies Record<Locale, Record<string, string>>;
+};
+
+export const sectionTitle = (s: Section, lang: Locale) => s.title.trim() || LABELS[lang].sections[s.kind];
+export const levelText = (level: number, lang: Locale) => (level === 7 ? LABELS[lang].native : ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'][level] ?? '');

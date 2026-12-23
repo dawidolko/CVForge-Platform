@@ -1,14 +1,14 @@
 /* A small, plain Word document built from the robot-view lines: one column, real headings and bullets. */
 import { strToU8, zipSync } from 'fflate';
-import type { RobotLine } from './robot';
+import type { Line } from './text';
 
 const escape = (text: string) =>
   text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export type DocxLine = Pick<RobotLine, 'text' | 'kind'>;
+export type DocxLine = Line;
 
 export function documentXml(lines: DocxLine[]): string {
-  const style = { name: 'Title', heading: 'Heading1', bullet: 'ListBullet', line: '', note: '' };
+  const style = { name: 'Title', heading: 'Heading1', role: 'Heading2', bullet: 'ListBullet', line: '' };
   const body = lines
     .filter((line) => line.text)
     .map((line) => {

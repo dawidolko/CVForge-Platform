@@ -1,14 +1,8 @@
 /* Recognises experience, education, skills and languages in the text of an existing CV. Always shown for review. */
-import type { EducationEntry, ExperienceEntry, LanguageEntry, SkillEntry } from './model';
-import { emptyEducation, emptyExperience, emptyLanguage, emptySkill } from './model';
+import type { Entry } from './model';
+import { emptyEntry, languageLevel } from './model';
 
-export type ParsedCv = {
-  summary: string;
-  experience: ExperienceEntry[];
-  education: EducationEntry[];
-  skills: SkillEntry[];
-  languages: LanguageEntry[];
-};
+export type ParsedCv = { summary: string; experience: Entry[]; education: Entry[]; skills: Entry[]; languages: Entry[] };
 
 type Block = 'summary' | 'experience' | 'education' | 'skills' | 'languages' | 'other';
 
@@ -76,15 +70,15 @@ export function parseCvText(text: string): ParsedCv {
   return {
     summary: blocks.summary.join(' '),
     experience: entries(blocks.experience).map((e) => ({
-      ...emptyExperience(), role: e.first, company: e.second, from: e.from, to: e.to, current: e.current, description: e.body,
+      ...emptyEntry(), title: e.first, org: e.second, from: e.from, to: e.to, current: e.current, text: e.body,
     })),
     education: entries(blocks.education).map((e) => ({
-      ...emptyEducation(), course: e.first, school: e.second, from: e.from, to: e.to || (e.current ? '…' : ''), description: e.body.replace(/\n/g, ' '),
+      ...emptyEntry(), title: e.first, org: e.second, from: e.from, to: e.to, current: e.current, text: e.body.replace(/\n/g, ' '),
     })),
-    skills: [...new Set(split(blocks.skills))].slice(0, 30).map((name) => ({ ...emptySkill(), name })),
+    skills: [...new Set(split(blocks.skills))].slice(0, 30).map((name) => emptyEntry({ title: name })),
     languages: blocks.languages.flatMap((l) => l.split(/[,;|]/)).map((l) => l.trim()).filter(Boolean).slice(0, 8).map((l) => {
       const [name, ...level] = l.replace(BULLET, '').split(/\s*(?:[-–—:(])\s*|\s+(?=[ABC][12]\b)/);
-      return { ...emptyLanguage(), name, level: level.join(' ').replace(/\)$/, '').trim() };
+      return emptyEntry({ title: name, level: languageLevel(level.join(' ')) });
     }),
   };
 }
