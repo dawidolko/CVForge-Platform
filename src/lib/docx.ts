@@ -13,7 +13,7 @@ const run = (text: string, props = '') => (text ? `<w:r>${props && `<w:rPr>${pro
 /** Runs of a text with the light markup of the editor; addresses are collected for the relationships part. */
 export function runs(text: string, links: string[], props = ''): string {
   return text.split(/(\[[^\]\n]+\]\((?:https?:|mailto:|tel:)[^)\s]+\)|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/).map((part) => {
-    const link = part.match(/^\[([^\]\n]+)\]\(([^)\s]+)\)$/);
+    const link = part.match(/^\[([^\]\n]+)\]\(((?:https?:|mailto:|tel:)[^)\s]+)\)$/);
     if (link) {
       links.push(link[2]);
       return `<w:hyperlink r:id="rIdL${links.length}" w:history="1">${run(link[1], props)}</w:hyperlink>`;

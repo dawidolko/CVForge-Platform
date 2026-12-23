@@ -159,3 +159,16 @@ test('templates, examples and guides are complete and their addresses unique', (
     for (const g of GUIDES) assert.ok(g[lang].title.length < 60 && g[lang].description.length < 155, `${g.id} ${lang} ${g[lang].title.length} ${g[lang].description.length}`);
   }
 });
+
+test('a DOCX link leads only to a web, mail or phone address', async () => {
+  const { runs } = await import('../src/lib/docx');
+  for (const address of ['file://host/a', 'javascript:alert(1)', 'smb://host/share']) {
+    const links: string[] = [];
+    const xml = runs(`[name](${address})`, links);
+    assert.deepEqual(links, []);
+    assert.ok(!xml.includes('w:hyperlink'));
+  }
+  const links: string[] = [];
+  runs('[site](https://example.com)', links);
+  assert.deepEqual(links, ['https://example.com']);
+});
