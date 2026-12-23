@@ -1,5 +1,26 @@
 # Changelog
 
+## 3.0.0 (unreleased)
+
+### Added
+- Editing on the sheet itself, with a toolbar for each part, dragging of sections, entries, points, skills and contact items, and keyboard moves.
+- Photo window with crop, zoom, turn, brightness, four shapes, size, border and place; metadata is removed.
+- Sections for certificates, courses, awards, publications, volunteering, references, interests, driving licences, links, QR code, signature and four free kinds.
+- 25 templates in seven groups, 12 document fonts, free colours with a contrast warning, side column by dragging, US Letter, page numbers and fit on one page.
+- CV check with 84 rules, reasons, places on the sheet, corrections and ignore; pages `/cv-checker/` and `/pl/sprawdz-cv/` for PDF and DOCX files.
+- Advert match by requirement, with musts, extras and the lines that prove them.
+- Named versions, import from DOCX and LinkedIn, export to PNG.
+- Twelve more example CVs, six more guides, wide navigation menus, `docs/seo.md`.
+
+### Changed
+- The whole look: light workspace, one green, Instrument Sans, one set of controls. The forge, embers and score are gone.
+- The document model is generic; CVs saved by earlier versions are converted when opened.
+
+### Fixed
+- A Polish CV starts with a Polish name and clause, an English one without a clause.
+- Fonts are one file per family, so Polish words stay whole in the PDF and in recruiting software.
+- PDF import joins runs that touch and recognises the consent clause.
+
 ## 2.0.0 (unreleased)
 
 ### Added

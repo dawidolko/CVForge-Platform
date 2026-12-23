@@ -11,7 +11,11 @@ function lines(items: Fragment[]): string[] {
   // PDF counts upwards from the bottom of the page.
   return rows
     .sort((a, b) => b.y - a.y)
-    .map((r) => r.parts.sort((a, b) => a.x - b.x).map((p) => p.str).join(' ').replace(/\s+/g, ' ').trim())
+    .map((r) => r.parts.sort((a, b) => a.x - b.x).reduce((text, p, i, all) => {
+      // Runs that touch belong to one word: files with several fonts split words at accented letters.
+      const gap = i ? p.x - all[i - 1].x - all[i - 1].width : 0;
+      return text + (i && gap > 1.2 ? ' ' : '') + p.str;
+    }, '').replace(/\s+/g, ' ').trim())
     .filter(Boolean);
 }
 

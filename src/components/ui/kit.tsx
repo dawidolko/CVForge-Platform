@@ -86,7 +86,7 @@ export function Select<T extends string>({ label, value, options, onChange, hide
         <ul ref={pop} id={`${id}p`} role="listbox" aria-labelledby={`${id}l`} className="pop">
           {options.map((o, i) => (
             <li key={o.value} id={`${id}o${i}`} role="option" aria-selected={o.value === value} className={`opt ${i === act ? 'act' : ''} ${o.value === value ? 'sel' : ''}`} style={{ ...o.style, cursor: 'pointer' }}
-              onPointerMove={() => setAct(i)} onClick={() => choose(i)}>{o.label}{o.value === value && <Icon name="check" className="tick" />}</li>
+              onPointerMove={(e) => { if (e.movementX || e.movementY) setAct(i); }} onClick={() => choose(i)}>{o.label}{o.value === value && <Icon name="check" className="tick" />}</li>
           ))}
         </ul>
       )}

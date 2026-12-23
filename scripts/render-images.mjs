@@ -64,12 +64,12 @@ if (only !== 'shots') {
   }
 
   /* Share pictures: the page heading beside the real sheet it shows. */
-  const face = (f, range) => `@font-face{font-family:U;font-weight:400 700;src:url(data:font/woff2;base64,${readFileSync(`public/fonts/instrument-sans-${f}.woff2`).toString('base64')});unicode-range:${range}}`;
+  const face = `@font-face{font-family:U;font-weight:400 700;src:url(data:font/woff2;base64,${readFileSync('public/fonts/instrument-sans.woff2').toString('base64')})}`;
   const mark = readFileSync('public/favicon.svg', 'utf8');
   const card = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   for (const { file, title, sheets } of pages) {
     const img = sheets.slice(0, 2).reverse().map((s, i, all) => `<img src="data:image/webp;base64,${pictures[s].toString('base64')}" style="left:${all.length === 1 ? 700 : i ? 660 : 880}px;top:${all.length === 1 ? 56 : i ? 56 : 116}px">`).join('');
-    await card.setContent(`<style>${face('latin', 'U+0-FF,U+2000-206F')}${face('latin-ext', 'U+100-2AF')}body{margin:0;width:1200px;height:630px;overflow:hidden;background:#eef0f3;color:#15181e;font-family:U}h1{position:absolute;left:64px;top:210px;width:540px;margin:0;font-size:${title.length > 44 ? 52 : 62}px;line-height:1.08;letter-spacing:-.03em;font-weight:660;text-wrap:balance}b{position:absolute;left:64px;top:64px;display:flex;align-items:center;gap:14px;font-size:32px;letter-spacing:-.02em}svg{width:44px;height:44px}p{position:absolute;left:64px;bottom:52px;margin:0;font-size:23px;color:#5b6472}img{position:absolute;width:440px;border-radius:4px;box-shadow:0 0 0 1px #dadee5,0 20px 50px #15181e2e}</style>${img}<b>${mark}CVForge</b><h1>${title}</h1><p>cvforge.dawidolko.pl</p>`);
+    await card.setContent(`<style>${face}body{margin:0;width:1200px;height:630px;overflow:hidden;background:#eef0f3;color:#15181e;font-family:U}h1{position:absolute;left:64px;top:210px;width:540px;margin:0;font-size:${title.length > 44 ? 52 : 62}px;line-height:1.08;letter-spacing:-.03em;font-weight:660;text-wrap:balance}b{position:absolute;left:64px;top:64px;display:flex;align-items:center;gap:14px;font-size:32px;letter-spacing:-.02em}svg{width:44px;height:44px}p{position:absolute;left:64px;bottom:52px;margin:0;font-size:23px;color:#5b6472}img{position:absolute;width:440px;border-radius:4px;box-shadow:0 0 0 1px #dadee5,0 20px 50px #15181e2e}</style>${img}<b>${mark}CVForge</b><h1>${title}</h1><p>cvforge.dawidolko.pl</p>`);
     await card.evaluate(() => document.fonts.ready);
     await card.screenshot({ path: `public/og/${file}.jpg`, type: 'jpeg', quality: 80 });
   }

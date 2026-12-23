@@ -2,13 +2,13 @@
   "id": "/pl/",
   "name": "CVForge",
   "short_name": "CVForge",
-  "description": "Kreator CV w przeglądarce: podgląd A4, widok ATS, PDF i DOCX.",
+  "description": "Kreator CV, w którym piszesz wprost na kartce: edycja, przeciąganie, zdjęcie, sprawdzanie, PDF i DOCX.",
   "lang": "pl",
   "start_url": "/pl/kreator/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#141110",
-  "theme_color": "#141110",
+  "background_color": "#eef0f3",
+  "theme_color": "#0e6b54",
   "icons": [
     {
       "src": "/icon-192.png",

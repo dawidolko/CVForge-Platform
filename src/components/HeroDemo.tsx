@@ -22,7 +22,7 @@ export function HeroDemo({ lang, picks, t }: { lang: Locale; picks: { id: Templa
         <div className="demotabs" role="radiogroup" aria-label={t.template}>{picks.map((p) => <button key={p.id} type="button" role="radio" aria-checked={id === p.id} onClick={() => setId(p.id)}>{p.name}</button>)}</div>
         <div className="swatches" role="radiogroup" aria-label={t.colour}>{COLOURS.map(([c, en, pl]) => <button key={c} type="button" role="radio" aria-checked={accent === c} aria-label={lang === 'pl' ? pl : en} className="swatch" style={{ '--sw': c } as React.CSSProperties} onClick={() => setAccent(c)} />)}</div>
       </div>
-      <div className="demosheet" role="img" aria-label={t.sheet}><div className="thumb"><Sheet resume={resume} settings={{ ...templateSettings(id), accent }} lang={lang} /></div></div>
+      <div className="demosheet" role="group" aria-label={t.sheet}><div className="thumb" inert><Sheet resume={resume} settings={{ ...templateSettings(id), accent }} lang={lang} /></div></div>
       <div className="demofoot">
         <label className="field"><span className="lab">{t.name}</span><input className="input" value={name} placeholder={base.contact.fullName} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="off" /></label>
         <label className="switch"><span>{t.photo}</span><input type="checkbox" role="switch" checked={photo} onChange={(e) => setPhoto(e.target.checked)} /></label>

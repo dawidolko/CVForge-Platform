@@ -76,7 +76,7 @@ export function parseCvText(text: string): ParsedCv {
       ...emptyEntry(), title: e.first, org: e.second, from: e.from, to: e.to, current: e.current, text: e.body.replace(/\n/g, ' '),
     })),
     skills: [...new Set(split(blocks.skills))].slice(0, 30).map((name) => emptyEntry({ title: name })),
-    languages: blocks.languages.flatMap((l) => l.split(/[,;|]/)).map((l) => l.trim()).filter(Boolean).slice(0, 8).map((l) => {
+    languages: blocks.languages.flatMap((l) => l.split(/[,;|·]|(?<=\b[ABC][12])\s+(?=\p{Lu})/u)).map((l) => l.trim()).filter(Boolean).slice(0, 8).map((l) => {
       const [name, ...level] = l.replace(BULLET, '').split(/\s*(?:[-–—:(])\s*|\s+(?=[ABC][12]\b)/);
       return emptyEntry({ title: name, level: languageLevel(level.join(' ')) });
     }),

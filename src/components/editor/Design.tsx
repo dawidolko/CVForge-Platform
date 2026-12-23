@@ -28,7 +28,7 @@ export function TemplatePicker({ onPick }: { onPick?: () => void }) {
       <div className="tpls" role="radiogroup" aria-label={t('Template', 'Szablon')}>
         {shown.map((x) => (
           <button key={x.id} type="button" role="radio" aria-checked={doc.settings.template === x.id} className="tpl" onClick={() => { set(templateSettings(x.id, doc.settings)); onPick?.(); }}>
-            <span className="thumb" aria-hidden="true"><Sheet resume={resume} settings={templateSettings(x.id, doc.settings)} lang={lang} /></span>
+            <span className="thumb" aria-hidden="true" inert><Sheet resume={resume} settings={templateSettings(x.id, doc.settings)} lang={lang} /></span>
             <span className="tname">{x.name[uiLang]}{isSafe(x) && <small title={t('One text column, read in order by parsers', 'Jedna kolumna tekstu, czytana po kolei przez systemy')}>ATS</small>}</span>
           </button>
         ))}

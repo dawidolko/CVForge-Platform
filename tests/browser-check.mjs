@@ -10,10 +10,10 @@ const dir = mkdtempSync(join(tmpdir(), 'cvforge-'));
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 const problems = [];
 let failed = 0;
-const step = async (name, run) => { try { await run(); console.log('ok  ', name); } catch (e) { failed++; console.log('FAIL', name, '\n    ', String(e.message).split('\n').slice(0, 4).join(' ')); } };
+const step = async (name, run) => { try { await run(); console.log('ok  ', name); } catch (e) { failed++; console.log('FAIL', name, '\n    ', String(e.message).split('\n').slice(0, 7).join(' ')); } };
 async function open(path, width = 1440, height = 900, theme = 'light') {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 800, isMobile: width < 800, acceptDownloads: true, reducedMotion: 'reduce' });
-  await context.addInitScript((t) => { localStorage.setItem('cvforge:theme', t); window.print = () => { window.printed = document.querySelector('#print-root')?.innerText; setTimeout(() => dispatchEvent(new Event('afterprint')), 50); }; }, theme);
+  await context.addInitScript((t) => { localStorage.setItem('cvforge:theme', t); window.print = () => { window.printed = document.querySelector('#print-root')?.textContent; setTimeout(() => dispatchEvent(new Event('afterprint')), 50); }; }, theme);
   const page = await context.newPage();
   page.on('console', (m) => m.type() === 'error' && problems.push(`${path}: ${m.text()}`));
   page.on('pageerror', (e) => problems.push(`${path}: ${e}`));
@@ -21,6 +21,8 @@ async function open(path, width = 1440, height = 900, theme = 'light') {
   return page;
 }
 const at = (p, path) => p.locator(`#live-sheet [data-path="${path}"]`);
+/** The End key only scrolls on a Mac. */
+const toEnd = async (p) => { await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.press('ArrowRight'); };
 const doc = (p) => p.evaluate(async () => { await new Promise((r) => setTimeout(r, 450)); const l = JSON.parse(localStorage.getItem('cvforge:library')); return l.docs.find((d) => d.id === l.activeId); });
 const entry = (d, id) => d.resume.sections.flatMap((s) => s.entries).find((e) => e.id === id);
 async function dragTo(p, from, to, dy = -3) {
@@ -39,7 +41,7 @@ await p.locator('.starts button').nth(2).click();
 await step('typing on the sheet reaches the form', async () => { await at(p, 'c:jobTitle').click(); await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.type('Kierowniczka transportu'); await p.locator('.ed-left .row.first').first().click(); assert.equal(await p.getByLabel('Stanowisko', { exact: true }).first().inputValue(), 'Kierowniczka transportu'); });
 await step('typing in the form reaches the sheet', async () => { await p.locator('.ed-left').getByLabel('Miejscowość').fill('Krosno'); assert.equal(await at(p, 'c:location').innerText(), 'Krosno'); });
 await step('undo and redo', async () => { await p.keyboard.press('ControlOrMeta+z'); assert.equal(await at(p, 'c:location').innerText(), 'Rzeszów'); await p.keyboard.press('ControlOrMeta+Shift+z'); assert.equal(await at(p, 'c:location').innerText(), 'Krosno'); });
-await step('Enter splits a point, Backspace joins it', async () => { await at(p, 'b:x1:0').click(); await p.keyboard.press('End'); await p.keyboard.press('Enter'); await p.keyboard.type('Nowy punkt'); assert.match(entry(await doc(p), 'x1').text, /tygodniowo\nNowy punkt\n/); await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.press('Backspace'); await p.keyboard.press('Backspace'); assert.equal(entry(await doc(p), 'x1').text.split('\n').length, 2); });
+await step('Enter splits a point, Backspace joins it', async () => { await at(p, 'b:x1:0').click(); await toEnd(p); await p.keyboard.press('Enter'); await p.keyboard.type('Nowy punkt'); assert.match(entry(await doc(p), 'x1').text, /tygodniowo\nNowy punkt\n/); await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.press('Backspace'); await p.keyboard.press('Backspace'); assert.equal(entry(await doc(p), 'x1').text.split('\n').length, 2); });
 await step('bold is stored', async () => { await at(p, 'b:x0:0').click(); await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.press('ControlOrMeta+b'); assert.match(entry(await doc(p), 'x0').text, /^\*\*Planuję/); await p.keyboard.press('ControlOrMeta+z'); });
 await step('drag a point into another job', async () => { await dragTo(p, at(p, 'b:x0:2'), at(p, 'b:x1:0')); assert.match(entry(await doc(p), 'x1').text, /^Wdrożyłam/); });
 await step('drag an entry', async () => { await dragTo(p, at(p, 'e:x1:title'), at(p, 'e:x0:title')); assert.equal((await doc(p)).resume.sections.find((s) => s.kind === 'experience').entries[0].id, 'x1'); });
@@ -48,15 +50,15 @@ await step('drag a skill', async () => { await dragTo(p, at(p, 'e:s5:title'), at
 await step('drag a contact item', async () => { await dragTo(p, p.locator('#live-sheet [data-contact=location]'), p.locator('#live-sheet [data-contact=email]'), 4); assert.notDeepEqual((await doc(p)).resume.contact.order.slice(0, 2), ['email', 'phone']); });
 await step('move a section into the side column', async () => { await p.mouse.click(700, 60); await p.locator('.ed-right .tpl').nth(12).click(); await dragTo(p, at(p, 's:edu:title'), at(p, 's:ski:title')); assert.equal((await doc(p)).resume.sections.find((s) => s.id === 'edu').col, 'side'); });
 await step('keyboard move', async () => { await at(p, 'b:x0:1').click(); await p.keyboard.press('Alt+ArrowUp'); assert.match(entry(await doc(p), 'x0').text, /^Skróciłam/); });
-await step('photo: file, crop, no metadata', async () => { await p.locator('.photocard').click(); await p.locator('.dlg input[type=file]').setInputFiles('public/portraits/c.jpg'); await p.waitForTimeout(500); await p.locator('.dlg footer .primary').click(); const ph = (await doc(p)).resume.photo; assert.match(ph.src, /^data:image\/jpeg/); assert.ok(!Buffer.from(ph.src.split(',')[1], 'base64').includes('Exif')); });
-await step('select control by keyboard', async () => { await p.locator('.ed-right [role=tab]').nth(2).click().catch(async () => { await p.locator('.ed-desk').click({ position: { x: 5, y: 5 } }); await p.locator('.ed-right [role=tab]').nth(2).click(); }); await p.locator('.ed-right [role=combobox]').first().focus(); await p.keyboard.press('ArrowDown'); await p.keyboard.press('End'); await p.keyboard.press('Enter'); assert.equal((await doc(p)).settings.font, 'literata'); });
+await step('photo: file, crop, no metadata', async () => { await p.locator('.formhead .btn').first().click(); await p.locator('.photocard').click(); await p.locator('.dlg input[type=file]').setInputFiles('public/portraits/c.jpg'); await p.waitForTimeout(500); await p.locator('.dlg footer .primary').click(); const ph = (await doc(p)).resume.photo; assert.match(ph.src, /^data:image\/jpeg/); assert.ok(!Buffer.from(ph.src.split(',')[1], 'base64').includes('Exif')); });
+await step('select control by keyboard', async () => { await p.locator('.ed-right [role=tab]').nth(2).click().catch(async () => { await p.locator('.ed-desk').click({ position: { x: 5, y: 5 } }); await p.locator('.ed-right [role=tab]').nth(2).click(); }); await p.locator('.ed-right [role=combobox]').first().focus(); await p.keyboard.press('ArrowDown'); await toEnd(p); await p.keyboard.press('Enter'); assert.equal((await doc(p)).settings.font, 'literata'); });
 await step('exports', async () => { for (const [label, test] of [['DOCX', (b) => b.subarray(0, 2).toString() === 'PK'], ['TXT', (b) => b.toString().includes('DOŚWIADCZENIE')], ['PNG', (b) => b.length > 40000], ['JSON', (b) => JSON.parse(b).resume.sections.length > 4]]) { if (!(await p.locator('.exlist').count())) await p.locator('.ed-export').click(); await p.waitForTimeout(400); const [d] = await Promise.all([p.waitForEvent('download'), p.locator('.exlist button', { hasText: label }).first().click()]); const f = join(dir, d.suggestedFilename()); await d.saveAs(f); assert.ok(test(readFileSync(f)), label); } });
 await step('print sheet', async () => { await p.locator('.exmain').click(); await p.waitForFunction(() => window.printed); assert.match(await p.evaluate(() => window.printed), /Krosno/); });
 await step('real PDF with text and links', async () => { const q = await open('/pl/kreator/'); await q.locator('.starts button').nth(2).click(); await q.evaluate(() => { window.print = () => {}; }); await q.locator('.ed-export').click(); await q.locator('.exmain').click(); await q.waitForTimeout(900); const pdf = await q.pdf({ preferCSSPageSize: true, printBackground: true }); writeFileSync(join(dir, 'cv.pdf'), pdf); assert.equal((pdf.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length, 1); assert.match(pdf.toString('latin1'), /mailto:/); await q.close(); });
 await step('import the PDF back', async () => { await p.locator('input[type=file][accept*=".pdf"]').setInputFiles(join(dir, 'cv.pdf')); await p.waitForTimeout(2500); const d = await doc(p); assert.equal(d.resume.contact.fullName, 'Alicja Wrzosek'); assert.equal(d.resume.sections.find((s) => s.kind === 'experience')?.entries.length, 2); });
-await step('check finds, corrects and undoes', async () => { await at(p, 'b:' + (await doc(p)).resume.sections.find((s) => s.kind === 'experience').entries[0].id + ':0').click(); await p.keyboard.press('End'); await p.keyboard.type(' na na codzień'); await p.locator('.ed-modes button').nth(1).click(); const f = p.locator('.find', { hasText: 'na codzień' }).first(); await f.locator('.fhead').click(); await f.locator('.primary').click(); assert.match(JSON.stringify((await doc(p)).resume), /na co dzień/); });
+await step('check finds, corrects and undoes', async () => { await at(p, 'b:' + (await doc(p)).resume.sections.find((s) => s.kind === 'experience').entries[0].id + ':0').click(); await toEnd(p); await p.keyboard.type(' na na codzień'); await p.locator('.ed-modes button').nth(1).click(); const f = p.locator('.find', { hasText: 'na codzień' }).first(); await f.locator('.fhead').click(); await f.locator('.primary').click(); assert.match(JSON.stringify((await doc(p)).resume), /na co dzień/); });
 await step('advert match', async () => { await p.locator('.check-panel [role=tab]').nth(1).click(); await p.locator('.check-panel textarea').fill('Wymagania:\n- doświadczenie w planowaniu tras\n- znajomość SAP EWM\n- prawo jazdy kat. C\nMile widziane:\n- język niemiecki'); await p.waitForTimeout(300); assert.equal(await p.locator('.needs li').count(), 4); assert.ok((await p.locator('.needs li.proven').count()) >= 2); assert.equal(await p.locator('.needs li.missing').count(), 1); });
-await step('letter', async () => { await p.locator('.ed-modes button').nth(2).click(); await p.locator('.ed-left .primary').click(); assert.match(await p.locator('#live-sheet').innerText(), /Szanowni Państwo/); });
+await step('letter', async () => { await p.locator('.ed-modes button').nth(2).click(); await p.locator('.ed-left .primary').click(); await p.waitForTimeout(400); assert.match(await p.locator('#live-sheet').innerText(), /Szanowni Państwo/); });
 await p.context().close();
 
 const c = await open('/pl/sprawdz-cv/', 390, 844);
@@ -72,7 +74,7 @@ if (axe) for (const theme of ['light', 'dark']) for (const path of pages) await 
   await q.evaluate(axe);
   const bad = await q.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((v) => `${v.id} x${v.nodes.length} ${v.nodes[0].target} ${v.nodes[0].any[0]?.message ?? ''}`));
   await q.context().close();
-  assert.deepEqual(bad, []);
+  assert.equal(bad.join(' | '), '');
 });
 await browser.close();
 console.log(problems.length ? `console:\n${[...new Set(problems)].slice(0, 8).join('\n')}` : 'no console errors', '\nfailed', failed);

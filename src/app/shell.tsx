@@ -21,8 +21,7 @@ export function Document({ lang, children }: { lang: Locale; children: React.Rea
     <html lang={lang} suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
-        <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        {lang === 'pl' && <link rel="preload" href="/fonts/instrument-sans-latin-ext.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />}
+        <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* Plain files from public/, shared with other sites; linked so their scripts do not add them late. */}
         {/* eslint-disable @next/next/no-css-tags */}
         <link rel="stylesheet" href="/support/support-button.css" />

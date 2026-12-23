@@ -2,13 +2,13 @@
   "id": "/",
   "name": "CVForge",
   "short_name": "CVForge",
-  "description": "CV builder in the browser with a live A4 preview, a parser view, PDF and DOCX.",
+  "description": "CV builder that works on the sheet itself: edit, drag, add a photo, check and save as PDF or DOCX.",
   "lang": "en",
   "start_url": "/builder/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#141110",
-  "theme_color": "#141110",
+  "background_color": "#eef0f3",
+  "theme_color": "#0e6b54",
   "icons": [
     {
       "src": "/icon-192.png",
