@@ -30,7 +30,7 @@ export function onColor(hex: string): string {
 }
 export function sheetStyle(s: Settings): React.CSSProperties {
   return {
-    '--accent': s.accent, '--on-accent': onColor(s.accent), '--text': s.text, '--paper': s.paper, '--size': `${s.size}pt`, '--leading': s.leading, '--m': `${s.margin}mm`,
+    '--accent': s.accent, ...(s.mark ? { '--cv-mark': s.mark } : {}), '--on-accent': onColor(s.accent), '--text': s.text, '--paper': s.paper, '--size': `${s.size}pt`, '--leading': s.leading, '--m': `${s.margin}mm`,
     '--gap': s.gap, '--side': `${s.side}%`, '--side-n': s.side / 100, '--font': family(s.font), '--head-font': family(s.headFont),
   } as React.CSSProperties;
 }

@@ -186,7 +186,7 @@ export function Slider({ label, value, min, max, step, onChange, unit = '' }: { 
     <div className="slider">
       <label htmlFor={id} className="lab">{label}{unit && <span style={{ color: 'var(--ink-2)', fontWeight: 400 }}> ({unit})</span>}</label>
       <input id={id} type="range" min={min} max={max} step={step} value={value} style={{ '--p': `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties} onChange={(e) => onChange(Number(e.target.value))} />
-      <input className="input" inputMode="decimal" aria-label={`${label}, ${unit || '#'}`} value={draft ?? String(Math.round(value * 100) / 100)} onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && commit()} />
+      <input className="input" inputMode="decimal" aria-label={`${label}, ${unit || '#'}`} value={draft ?? (Math.round(value * 100) / 100).toLocaleString(document.documentElement.lang === 'pl' ? 'pl' : 'en')} onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && commit()} />
     </div>
   );
 }

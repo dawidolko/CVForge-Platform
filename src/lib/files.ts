@@ -29,6 +29,13 @@ export async function cleanPhoto(file: Blob, max = 1100): Promise<string> {
 export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((ok, no) => { const img = new Image(); img.onload = () => ok(img); img.onerror = () => no(new Error('image')); img.src = src; });
 }
+/** The bytes of a photo as JPEG, whatever format it was kept in. */
+export async function photoBytes(src: string): Promise<Uint8Array> {
+  const img = await loadImage(src);
+  const canvas = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight });
+  canvas.getContext('2d')!.drawImage(img, 0, 0);
+  return Uint8Array.from(atob(canvas.toDataURL('image/jpeg', 0.9).split(',')[1]), (c) => c.charCodeAt(0));
+}
 export const PHOTO_RATIO = { circle: 1, rounded: 1, square: 1, portrait: 45 / 35 } as const;
 /** Draws the chosen crop. x and y move the picture by a share of the frame, from -1 to 1. */
 export function drawPhoto(canvas: HTMLCanvasElement, img: HTMLImageElement, p: Pick<Photo, 'zoom' | 'x' | 'y' | 'rotate' | 'brightness'>, width: number, ratio: number): void {

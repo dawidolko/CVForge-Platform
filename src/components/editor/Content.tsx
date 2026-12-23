@@ -11,8 +11,8 @@ import { Area, Button, Check, Field, IconButton, Menu, Select } from '../ui/kit'
 import { useEditor } from './context';
 
 export const KIND_ICON: Record<Kind, IconName> = {
-  summary: 'user', experience: 'file', education: 'page', skills: 'check', languages: 'globe', projects: 'design', certificates: 'shield', courses: 'page', awards: 'target', publications: 'file', volunteering: 'heart',
-  references: 'mail', interests: 'heart', licences: 'check', links: 'link', qr: 'zoom', signature: 'edit', list: 'list', timeline: 'history', text: 'page', tags: 'more',
+  summary: 'text', experience: 'case', education: 'cap', skills: 'tools', languages: 'speech', projects: 'design', certificates: 'medal', courses: 'book', awards: 'cup', publications: 'file', volunteering: 'heart',
+  references: 'user', interests: 'star', licences: 'car', links: 'link', qr: 'qr', signature: 'edit', list: 'list', timeline: 'history', text: 'text', tags: 'tag',
 };
 
 /** A list whose rows are reordered by dragging the handle or with the arrow keys on it. */
@@ -58,7 +58,6 @@ function SortList({ ids, onMove, label, render }: { ids: string[]; onMove: (id: 
 export function Outline() {
   const ed = useEditor();
   const { t, doc: { resume }, lang } = ed;
-  const input = useRef<HTMLInputElement>(null);
   const has = (k: Kind) => resume.sections.some((s) => s.kind === k);
   const add = (kind: Kind) => {
     const section = makeSection(kind, { entries: ['timeline', 'tags', 'levels', 'links'].includes(SHAPE[kind]) ? [emptyEntry()] : [], title: ['list', 'text', 'tags', 'timeline'].includes(kind) ? (ed.lang === 'pl' ? 'Nowa sekcja' : 'New section') : '' });
@@ -74,7 +73,6 @@ export function Outline() {
         {resume.photo.src ? <img src={resume.photo.src} alt="" width={48} height={48} /> : <span className="ph"><Icon name="photo" /></span>}
         <span><b>{resume.photo.src ? t('Your photo', 'Twoje zdjęcie') : t('Add a photo', 'Dodaj zdjęcie')}</b><small>{resume.photo.src ? t('Crop, shape, place', 'Kadr, kształt, miejsce') : t('Drop, paste or choose a file', 'Upuść, wklej lub wybierz plik')}</small></span>
       </button>
-      <input ref={input} type="file" hidden />
       <h2 className="ptitle">{t('Contents', 'Zawartość')}</h2>
       <button type="button" className="row first" onClick={() => { ed.openForm('contact'); ed.select({ type: 'header' }); }}><Icon name="user" /><span>{t('Name and contact', 'Nazwisko i kontakt')}</span><Icon name="right" className="go" /></button>
       <SortList ids={resume.sections.map((s) => s.id)} label={t('Move: drag or use the arrow keys', 'Przenieś: przeciągnij lub użyj strzałek')} onMove={(id, before) => ed.setResume((r) => placeSection(r, id, before), false)}

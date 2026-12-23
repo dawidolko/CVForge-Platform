@@ -1,13 +1,13 @@
 'use client';
 /* Right panel: the design of the document and the properties of what is selected on the sheet. */
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { Resume, Settings } from '@/lib/model';
-import { BULLETS, DATES, FONT_IDS, FONTS, HEADINGS, inSide, PAPERS, SHAPE, TAG_LOOKS } from '@/lib/model';
-import { findEntry, hide, mapSection } from '@/lib/ops';
+import { BULLETED, BULLETS, DATES, FONT_IDS, FONTS, HEADINGS, inSide, PAPERS, SHAPE, TAG_LOOKS } from '@/lib/model';
+import { findEntry, hide, mapEntry, mapSection, toggleList } from '@/lib/ops';
 import { GROUP_NAMES, GROUPS, isSafe, templateInfo, TEMPLATES, templateSettings, type Group } from '@/lib/templates';
 import { Sheet } from '../cv/Sheet';
 import { Icon } from '../ui/icons';
-import { Button, IconButton, Segmented, Select, Slider, Swatches, Switch } from '../ui/kit';
+import { Button, Dialog, Field, IconButton, Segmented, Select, Slider, Swatches, Switch } from '../ui/kit';
 import { EntryForm } from './Content';
 import { targetName } from './Canvas';
 import { useEditor } from './context';
@@ -29,7 +29,7 @@ export function TemplatePicker({ onPick }: { onPick?: () => void }) {
         {shown.map((x) => (
           <button key={x.id} type="button" role="radio" aria-checked={doc.settings.template === x.id} className="tpl" onClick={() => { set(templateSettings(x.id, doc.settings)); onPick?.(); }}>
             <span className="thumb" aria-hidden="true" inert><Sheet resume={resume} settings={templateSettings(x.id, doc.settings)} lang={lang} /></span>
-            <span className="tname">{x.name[uiLang]}{isSafe(x) && <small title={t('One text column, read in order by parsers', 'Jedna kolumna tekstu, czytana po kolei przez systemy')}>ATS</small>}</span>
+            {isSafe(x) && <small className="ats" title={t('One text column, read in order by parsers', 'Jedna kolumna tekstu, czytana po kolei przez systemy')}>ATS</small>}<span className="tname">{x.name[uiLang]}</span>
           </button>
         ))}
       </div>
@@ -41,7 +41,7 @@ export function DesignPanel({ onFit }: { onFit: () => void }) {
   const { t, doc: { settings: s }, set, uiLang } = useEditor();
   const [tab, setTab] = useState<'template' | 'colour' | 'type' | 'details'>('template');
   const fonts = FONT_IDS.map((id) => ({ value: id, label: FONTS[id][0], style: { fontFamily: `'${FONTS[id][0]}'` } }));
-  const ratio = contrast(s.accent, s.paper);
+  const ratio = contrast(s.mark || s.accent, s.paper);
   const name = (list: readonly string[], en: string[], pl: string[]) => list.map((value, i) => ({ value, label: uiLang === 'pl' ? pl[i] : en[i] }));
   return (
     <div className="pad stack">
@@ -50,6 +50,8 @@ export function DesignPanel({ onFit }: { onFit: () => void }) {
       {tab === 'colour' && (
         <>
           <Swatches label={t('Main colour', 'Kolor główny')} value={s.accent} options={ACCENTS.map(([value, en, pl]) => ({ value, label: t(en, pl) }))} onChange={(accent) => set({ accent })} custom={t('Any colour', 'Dowolny kolor')} />
+          <Switch label={t('Second colour for headings and icons', 'Drugi kolor nagłówków i ikon')} checked={Boolean(s.mark)} onChange={(on) => set({ mark: on ? (s.accent === '#a13d1c' ? '#1f3a5f' : '#a13d1c') : '' })} />
+          {s.mark && <Swatches label={t('Second colour', 'Drugi kolor')} value={s.mark} options={ACCENTS.map(([value, en, pl]) => ({ value, label: t(en, pl) }))} onChange={(mark) => set({ mark })} custom={t('Any second colour', 'Dowolny drugi kolor')} />}
           {ratio < 4.5 && <p className="callout warn"><Icon name="eye" />{t(`Contrast ${ratio.toFixed(1)}:1 on this paper. Headings will be hard to read in print; 4.5:1 is the usual minimum.`, `Kontrast ${ratio.toFixed(1)}:1 na tym tle. Nagłówki będą słabo widoczne w druku; przyjęte minimum to 4,5:1.`)}</p>}
           <Swatches label={t('Text colour', 'Kolor tekstu')} value={s.text} options={[['#1b1f26', 'Black', 'Czarny'], ['#2b3442', 'Graphite', 'Grafit'], ['#3a2f2a', 'Brown black', 'Brązowoczarny']].map(([value, en, pl]) => ({ value, label: t(en, pl) }))} onChange={(text) => set({ text })} custom={t('Any text colour', 'Dowolny kolor tekstu')} />
           <Swatches label={t('Page background', 'Tło strony')} value={s.paper} options={PAPERS.map((value, i) => ({ value, label: [t('White', 'Białe'), t('Warm white', 'Ciepła biel'), t('Cool white', 'Chłodna biel')][i] }))} onChange={(paper) => set({ paper })} />
@@ -102,19 +104,51 @@ export function PhotoOptions() {
 export function PropertiesPanel() {
   const ed = useEditor();
   const { t, doc: { resume, settings }, selected: x, lang } = ed;
+  const keep = useRef<Range | null>(null);
+  const [link, setLink] = useState<string | null>(null);
   if (!x) return null;
   const found = x.type === 'entry' || x.type === 'bullet' ? findEntry(resume, x.id) : null;
   const section = x.type === 'section' ? resume.sections.find((s) => s.id === x.id) : x.type === 'bullet' ? resume.sections.find((s) => s.id === x.id) : undefined;
   const exec = (cmd: string, value?: string) => document.execCommand(cmd, false, value);
   const two = templateInfo(settings.template).layout !== 'single';
+  const address = link?.trim() ?? '';
+  const url = /^(https?:|mailto:|tel:)/i.test(address) ? address : /^[^\s@/]+@[^\s@]+\.[a-z]{2,}$/i.test(address) ? `mailto:${address}` : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(address) ? `https://${address}` : '';
+  const askLink = () => {
+    const sel = getSelection();
+    const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
+    if (!range || range.collapsed || !document.getElementById('live-sheet')?.contains(range.commonAncestorContainer)) return ed.toast({ text: t('Select some text on the sheet first', 'Najpierw zaznacz tekst na kartce') });
+    keep.current = range.cloneRange();
+    setLink('');
+  };
+  const putLink = () => {
+    if (!url) return;
+    setLink(null);
+    // The dialog gives the focus back first; then the words chosen before it opened become the link.
+    setTimeout(() => {
+      const range = keep.current!;
+      (range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer as Element : range.commonAncestorContainer.parentElement)?.closest<HTMLElement>('[contenteditable]')?.focus();
+      const sel = getSelection()!;
+      sel.removeAllRanges();
+      sel.addRange(range);
+      exec('createLink', url.replace(/[()\s]/g, ''));
+    }, 30);
+  };
+  const prose = section && ['summary', 'text'].includes(section.kind) ? section : null;
+  const note = found && SHAPE[found.section.kind] === 'timeline' && !BULLETED.includes(found.section.kind) && found.entry.text.trim() ? found.entry : null;
+  const asList = () => ed.setResume((r) => (prose ? mapSection(r, prose.id, (s) => ({ ...s, text: toggleList(s.text) })) : mapEntry(r, note!.id, (e) => ({ ...e, text: toggleList(e.text) }))), false);
   return (
     <div className="pad stack">
+      {link !== null && (
+        <Dialog title={t('Link on the chosen words', 'Link na zaznaczonych słowach')} closeLabel={t('Close', 'Zamknij')} width={440} onClose={() => setLink(null)} footer={<Button kind="primary" size={40} disabled={!url} onClick={putLink}>{t('Insert', 'Wstaw')}</Button>}>
+          <form onSubmit={(e) => { e.preventDefault(); putLink(); }}><Field autoFocus label={t('Address', 'Adres')} placeholder="portfolio.example.com" value={link} onChange={setLink} hint={t('A page or an e-mail address', 'Strona albo adres e-mail')} /></form>
+        </Dialog>
+      )}
       <div className="formhead" style={{ margin: '-4px -6px 0 0' }}><h2>{targetName(resume, x, lang, t)}</h2><IconButton icon="close" kind="quiet" end label={t('Back to design', 'Wróć do wyglądu')} onClick={() => ed.select(null)} /></div>
       {x.type !== 'photo' && x.type !== 'header' && x.type !== 'contact' && (
         <div className="field"><span className="lab">{t('Selected text', 'Zaznaczony tekst')}</span>
           <div style={{ display: 'flex', gap: 6 }} onPointerDown={(e) => e.preventDefault()}>
             <IconButton icon="bold" label={t('Bold (Ctrl B)', 'Pogrubienie (Ctrl B)')} onClick={() => exec('bold')} /><IconButton icon="italic" label={t('Italic (Ctrl I)', 'Kursywa (Ctrl I)')} onClick={() => exec('italic')} />
-            <IconButton icon="link" label={t('Link', 'Link')} onClick={() => { const sel = getSelection(); const range = sel?.rangeCount ? sel.getRangeAt(0) : null; if (!range || range.collapsed) return ed.toast({ text: t('Select some text on the sheet first', 'Najpierw zaznacz tekst na kartce') }); const url = window.prompt(t('Address of the link', 'Adres linku'), 'https://'); if (url && /^(https?:|mailto:|tel:)/.test(url)) { sel!.removeAllRanges(); sel!.addRange(range); exec('createLink', url.replace(/[()\s]/g, '')); } }} />
+            <IconButton icon="link" label={t('Link', 'Link')} onClick={askLink} />{(prose || note) && <IconButton icon="list" label={t('List of points', 'Lista punktów')} onClick={asList} />}
           </div></div>
       )}
       {x.type === 'photo' && <PhotoOptions />}

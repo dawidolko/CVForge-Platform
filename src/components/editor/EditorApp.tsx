@@ -8,10 +8,10 @@ import type { Path, Target } from '@/lib/ops';
 import { push, redo, startHistory, undo, type History } from '@/lib/history';
 import { addDoc, addVersion, deleteDoc, docName, duplicateDoc, loadLibrary, makeDoc, parseDoc, restoreVersion, saveLibrary, updateDoc, type Library } from '@/lib/library';
 import { runCheck, type CheckResult } from '@/lib/check';
-import { download, fileName, sheetPng } from '@/lib/files';
+import { download, fileName, photoBytes, sheetPng } from '@/lib/files';
 import { ImportError, importFile } from '@/lib/importFile';
 import { toJsonResume } from '@/lib/jsonresume';
-import { plainText, textLines } from '@/lib/text';
+import { letterLines, letterText, plainText, textLines } from '@/lib/text';
 import { templateSettings } from '@/lib/templates';
 import { otherLang, ROUTES } from '@/lib/routes';
 import { SAMPLE, sampleResume } from '@/content/sample';
@@ -26,7 +26,7 @@ import { CheckView } from './CheckView';
 import { FormPanel, Outline } from './Content';
 import { EditorContext, useEditor, type EditorApi } from './context';
 import { DesignPanel, PropertiesPanel } from './Design';
-import { LetterForm } from './LetterForm';
+import { LetterForm, LetterText } from './LetterForm';
 import { PhotoDialog } from './PhotoDialog';
 import './editor.css';
 
@@ -34,6 +34,15 @@ type Mode = 'edit' | 'check' | 'letter';
 type Pane = 'content' | 'design' | 'check' | null;
 type DialogName = 'start' | 'export' | 'versions' | 'rename' | null;
 
+/** What was chosen on the sheet of the home page; read once. */
+function startChoice(): { accent: string; name: string; photo: boolean } | null {
+  try {
+    const x = JSON.parse(sessionStorage.getItem('cvforge:start') ?? 'null') as { accent?: unknown; name?: unknown; photo?: unknown } | null;
+    sessionStorage.removeItem('cvforge:start');
+    return x && /^#[0-9a-f]{6}$/i.test(String(x.accent)) ? { accent: String(x.accent), name: String(x.name ?? '').slice(0, 40), photo: x.photo !== false } : null;
+  } catch { return null; }
+}
+const narrow = () => matchMedia('(max-width: 999px)').matches;
 /** Text that should take the cursor as soon as it is on the sheet. */
 let focusOn: { path: Path; start: boolean } | null = null;
 const askFocus = (path: Path, start = false) => { focusOn = { path, start }; };
@@ -63,7 +72,12 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
     const query = new URLSearchParams(location.search);
     const wanted = query.get('template') as TemplateId | null;
     const template = wanted && TEMPLATE_IDS.includes(wanted) ? wanted : null;
-    const sample = () => makeDoc(docName(uiLang), uiLang, sampleResume(uiLang), templateSettings(template ?? 'passport'));
+    const picked = template ? startChoice() : null;
+    const sample = () => {
+      const base = sampleResume(uiLang);
+      const resume = picked ? { ...base, contact: { ...base.contact, fullName: picked.name || base.contact.fullName }, photo: { ...base.photo, hidden: !picked.photo } } : base;
+      return makeDoc(docName(uiLang), uiLang, resume, { ...templateSettings(template ?? 'passport'), ...(picked ? { accent: picked.accent } : {}) });
+    };
     const { library: first, fresh } = loadLibrary(uiLang, sample);
     let library = first;
     const example = query.get('example');
@@ -83,7 +97,7 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
       });
       return;
     }
-    if (template && !fresh) library = updateDoc(library, library.activeId, (d) => ({ ...d, settings: templateSettings(template, d.settings) }));
+    if (template && !fresh) library = updateDoc(library, library.activeId, (d) => ({ ...d, settings: { ...templateSettings(template, d.settings), ...(picked ? { accent: picked.accent } : {}) } }));
     ready(library);
   }, [uiLang]);
 
@@ -193,17 +207,24 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
     set({ gap: round(s.gap), margin: round(s.margin), leading: round(s.leading), size: round(s.size) });
     toast.show(n > 1 ? { text: t('Still too long at 8.6 pt. Shorten the oldest jobs', 'Nadal za długie przy 8,6 pt. Skróć najstarsze stanowiska') } : { text: t('Fits on one page', 'Mieści się na jednej stronie'), action: t('Undo', 'Cofnij'), run: doUndo });
   };
-  const name = fileName(doc.resume.contact.fullName);
+  const inLetter = mode === 'letter';
+  const name = fileName(doc.resume.contact.fullName) + (inLetter ? (doc.lang === 'pl' ? '-list' : '-letter') : '');
   const save = async (kind: 'docx' | 'txt' | 'png' | 'json' | 'resume' | 'all') => {
     setBusy(kind);
     try {
-      if (kind === 'docx') { const { buildDocx } = await import('@/lib/docx'); download(buildDocx(textLines(doc.resume, doc.settings, doc.lang)) as BlobPart, `${name}.docx`, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); }
-      if (kind === 'txt') download(plainText(doc.resume, doc.settings, doc.lang), `${name}.txt`, 'text/plain;charset=utf-8');
+      if (kind === 'docx') { const { buildDocx } = await import('@/lib/docx'); const { photo } = doc.resume; const bytes = !inLetter && photo.src && !photo.hidden ? await photoBytes(photo.src) : undefined; download(buildDocx(inLetter ? letterLines(doc.letter, doc.resume) : textLines(doc.resume, doc.settings, doc.lang), { settings: doc.settings, photo }, bytes) as BlobPart, `${name}.docx`, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); }
+      if (kind === 'txt') download(inLetter ? letterText(doc.letter, doc.resume) : plainText(doc.resume, doc.settings, doc.lang), `${name}.txt`, 'text/plain;charset=utf-8');
       if (kind === 'json') download(JSON.stringify({ app: 'CVForge', resume: doc.resume, settings: doc.settings }, null, 2), `${name}.json`, 'application/json');
       if (kind === 'resume') download(JSON.stringify(toJsonResume(doc.resume), null, 2), `${name}-resume.json`, 'application/json');
       if (kind === 'all') download(JSON.stringify({ app: 'CVForge', docs: library.docs }), 'cvforge-kopia.json', 'application/json');
       if (kind === 'png') { const el = document.querySelector<HTMLElement>('#png-root .sheet')!; const size = pageSize(doc.settings.format); download(await sheetPng(el, Math.round(size.width), Math.round(size.height * pages)), `${name}.png`, 'image/png'); }
     } catch { toast.show({ text: t('The file could not be made in this browser', 'Ta przeglądarka nie utworzyła pliku') }); } finally { setBusy(''); }
+  };
+  /** On a phone the whole sheet is too small to type on, so the tapped text is brought closer. */
+  const near = (el: HTMLElement) => {
+    if (!narrow() || scale >= 0.8) return;
+    setZoom(0.95);
+    setTimeout(() => el.scrollIntoView({ block: 'center', inline: 'start' }), 60);
   };
   const theme = () => { const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('cvforge:theme', next); } catch { /* private mode */ } };
   const other = otherLang(uiLang);
@@ -223,8 +244,7 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
   const modes: [Mode, string, IconName][] = [['edit', t('CV', 'CV'), 'page'], ['check', t('Check', 'Sprawdź'), 'shield'], ['letter', t('Letter', 'List'), 'mail']];
   const left = mode === 'check' ? <CheckView key={doc.id} pages={pages} setMarks={setMarks} start={atStart} onShow={() => { if (!matchMedia('(min-width: 1000px)').matches) setPane(null); }} /> : mode === 'letter' ? <LetterForm /> : form ? <FormPanel id={form} /> : <Outline />;
   const right = selected && mode === 'edit' && pane !== 'design' ? <PropertiesPanel /> : <DesignPanel onFit={fit} />;
-  const letterSheet = <Letter letter={doc.letter} resume={doc.resume} settings={doc.settings} lang={doc.lang} />;
-  const plainSheet = mode === 'letter' ? letterSheet : <Sheet resume={doc.resume} settings={doc.settings} lang={doc.lang} />;
+  const plainSheet = mode === 'letter' ? <Letter letter={doc.letter} resume={doc.resume} settings={doc.settings} lang={doc.lang} /> : <Sheet resume={doc.resume} settings={doc.settings} lang={doc.lang} />;
   const bar: [Pane | 'photo' | 'file', string, IconName, () => void][] = [
     ['content', t('Content', 'Treść'), 'list', () => { if (mode === 'check') setMode('edit'); setPane(pane === 'content' ? null : 'content'); }], ['design', t('Design', 'Wygląd'), 'design', () => { select(null); if (mode === 'check') setMode('edit'); setPane(pane === 'design' ? null : 'design'); }],
     ['photo', t('Photo', 'Zdjęcie'), 'photo', () => setPhoto({})], ['check', t('Check', 'Sprawdź'), 'shield', () => { if (mode === 'check') setPane(pane === 'check' ? null : 'check'); else openCheck(); }], ['file', t('Download', 'Pobierz'), 'download', () => setDialog('export')],
@@ -248,8 +268,8 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
         <aside className="ed-left" aria-label={mode === 'check' ? t('Check', 'Sprawdzenie') : t('Content', 'Treść')}>{left}</aside>
         <main id="main-content" className="ed-stage">
           <div className="ed-scroll" data-scroll="">
-            <div className="ed-desk" onClick={(e) => { if (e.target === e.currentTarget) { select(null); setPane(null); } }}>
-              {mode === 'letter' ? <Paper settings={doc.settings} zoom={zoom} stamp={doc} onPages={setPages} onScale={setScale} id="live-sheet">{letterSheet}</Paper> : <Canvas zoom={zoom} onPages={setPages} onScale={setScale} marks={mode === 'check' ? marks : undefined} readOnly={mode === 'check'} />}
+            <div className="ed-desk" onClick={(e) => { if (e.target === e.currentTarget) { select(null); setPane(null); if (narrow()) setZoom(null); } }}>
+              {mode === 'letter' ? <Paper settings={doc.settings} zoom={zoom} stamp={doc} onPages={setPages} onScale={setScale} id="live-sheet"><Letter letter={doc.letter} resume={doc.resume} settings={doc.settings} lang={doc.lang} T={LetterText} /></Paper> : <Canvas zoom={zoom} onPages={setPages} onScale={setScale} marks={mode === 'check' ? marks : undefined} readOnly={mode === 'check'} onType={near} />}
             </div>
           </div>
           <div className="ed-zoom"><span>{t(`Pages: ${pages}`, `Strony: ${pages}`)}</span><IconButton icon="minus" kind="quiet" size={32} label={t('Smaller', 'Pomniejsz')} onClick={() => setZoom(Math.max(0.3, Math.round((scale - 0.1) * 10) / 10))} /><button type="button" className="btn quiet s32" onClick={() => setZoom(null)} aria-label={t('Fit to the window', 'Dopasuj do okna')}>{Math.round(scale * 100)}%</button><IconButton icon="plus" kind="quiet" size={32} end label={t('Larger', 'Powiększ')} onClick={() => setZoom(Math.min(2.5, Math.round((scale + 0.1) * 10) / 10))} /></div>
@@ -273,7 +293,7 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
       {dialog === 'export' && (
         <Dialog title={t('Download', 'Pobierz')} closeLabel={t('Close', 'Zamknij')} onClose={() => setDialog(null)} width={560}>
           <button type="button" className="exmain" onClick={() => { setDialog(null); setPrinting(true); }}><Icon name="download" /><span><b>PDF</b>{t('Selectable text and working links. In the print window choose “Save as PDF”.', 'Tekst do zaznaczania i działające linki. W oknie druku wybierz „Zapisz jako PDF”.')}</span></button>
-          <ul className="exlist">{([['docx', 'DOCX', t('Plain Word file for forms that ask for it', 'Prosty plik Word do formularzy')], ['txt', 'TXT', t('Text to paste into a form', 'Tekst do wklejenia w formularz')], ['png', 'PNG', t('Picture of the pages', 'Obraz stron')], ['json', 'JSON', t('This CV with its design, to open again here', 'To CV z wyglądem, do ponownego otwarcia tutaj')], ['resume', 'JSON Resume', t('Open format other tools read', 'Otwarty format dla innych narzędzi')], ['all', t('Backup', 'Kopia'), t('All your CVs in one file', 'Wszystkie Twoje CV w jednym pliku')]] as const).map(([k, label, hint]) => <li key={k}><button type="button" aria-busy={busy === k || undefined} disabled={mode === 'letter' && k !== 'all'} onClick={() => void save(k)}><b>{label}</b><span>{hint}</span><Icon name="download" /></button></li>)}</ul>
+          <ul className="exlist">{([['docx', 'DOCX', t('Word file in one column, with your colours, links and photo', 'Plik Word w jednej kolumnie, z kolorami, linkami i zdjęciem')], ['txt', 'TXT', t('Text to paste into a form', 'Tekst do wklejenia w formularz')], ['png', 'PNG', t('Picture of the pages', 'Obraz stron')], ['json', 'JSON', t('This CV with its design, to open again here', 'To CV z wyglądem, do ponownego otwarcia tutaj')], ['resume', 'JSON Resume', t('Open format other tools read', 'Otwarty format dla innych narzędzi')], ['all', t('Backup', 'Kopia'), t('All your CVs in one file', 'Wszystkie Twoje CV w jednym pliku')]] as const).map(([k, label, hint]) => <li key={k}><button type="button" aria-busy={busy === k || undefined} disabled={inLetter && (k === 'json' || k === 'resume')} onClick={() => void save(k)}><b>{label}</b><span>{hint}</span><Icon name="download" /></button></li>)}</ul>
         </Dialog>
       )}
       {dialog === 'rename' && <Rename name={doc.name} title={t('Name of this CV', 'Nazwa tego CV')} save={t('Save', 'Zapisz')} close={t('Close', 'Zamknij')} onDone={(v) => { if (v) edit((d) => ({ ...d, name: v }), false); setDialog(null); }} />}

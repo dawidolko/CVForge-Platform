@@ -31,6 +31,17 @@ export function setBullets(r: Resume, owner: string, list: string[]): Resume {
   return findEntry(r, owner) ? mapEntry(r, owner, (e) => ({ ...e, text })) : mapSection(r, owner, (s) => ({ ...s, text }));
 }
 
+/** Puts a point in front of every line, or takes the points away when all lines have one. */
+export function toggleList(text: string): string {
+  const rows = text.split('\n').filter((l) => l.trim());
+  const on = rows.length > 0 && rows.every((l) => /^\s*•\s/.test(l));
+  const bare = rows.map((l) => l.replace(/^\s*•\s+/, ''));
+  if (on) return bare.join('\n');
+  // One paragraph becomes a point per sentence; a list of one point says nothing.
+  const parts = bare.length === 1 ? bare[0].split(/(?<=[.!?])\s+(?=\p{Lu})/u) : bare;
+  return parts.map((l) => `• ${l}`).join('\n');
+}
+
 export function setPath(r: Resume, path: Path, value: string): Resume {
   const [type, id, field] = path.split(':');
   if (type === 'c') return { ...r, contact: { ...r.contact, [id]: value } };

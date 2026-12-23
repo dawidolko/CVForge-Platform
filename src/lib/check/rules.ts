@@ -1,5 +1,5 @@
 /* The rules of the CV check. Each is a plain function over the CV; nothing is sent anywhere and nothing is scored in secret. */
-import type { Entry, Locale } from '../model';
+import type { Entry, Locale, Settings } from '../model';
 import { CONTACT_KEYS, href, lines, parseDate, SHAPE } from '../model';
 import { mapEntry, mapSection, setPath } from '../ops';
 import { startsWithVerb } from '../coach';
@@ -134,7 +134,8 @@ rule('thin', 'form', 'mid', (c) => once(c.words < 120, { note: String(c.words) }
 rule('small-type', 'form', 'mid', (c) => once(c.s.size < 8.8, { note: String(c.s.size), fix: { settings: { size: 9.5 } } }));
 rule('margins', 'form', 'low', (c) => once(c.s.margin < 10, { note: String(c.s.margin), fix: { settings: { margin: 13 } } }));
 rule('leading', 'form', 'low', (c) => once(c.s.leading < 1.24, { note: String(c.s.leading), fix: { settings: { leading: 1.35 } } }));
-rule('contrast', 'form', 'mid', (c) => once(contrast(c.s.accent, c.s.paper) < 4.5 || contrast(c.s.text, c.s.paper) < 7, { note: Math.min(contrast(c.s.accent, c.s.paper), contrast(c.s.text, c.s.paper)).toFixed(1), fix: { settings: { ...(contrast(c.s.accent, c.s.paper) < 4.5 ? { accent: '#1f3a5f' } : {}), ...(contrast(c.s.text, c.s.paper) < 7 ? { text: '#1b1f26' } : {}) } } }));
+const headings = (s: Settings) => s.mark || s.accent;
+rule('contrast', 'form', 'mid', (c) => once(contrast(headings(c.s), c.s.paper) < 4.5 || contrast(c.s.text, c.s.paper) < 7, { note: Math.min(contrast(headings(c.s), c.s.paper), contrast(c.s.text, c.s.paper)).toFixed(1), fix: { settings: { ...(contrast(headings(c.s), c.s.paper) < 4.5 ? { [c.s.mark ? 'mark' : 'accent']: '#1f3a5f' } : {}), ...(contrast(c.s.text, c.s.paper) < 7 ? { text: '#1b1f26' } : {}) } } }));
 rule('photo-abroad', 'form', 'low', (c) => once(c.r.photo.src && !c.r.photo.hidden, { fix: { resume: (r) => ({ ...r, photo: { ...r.photo, hidden: true } }) } }), 'en');
 rule('mail-name', 'form', 'mid', (c) => { const m = c.r.contact.email.match(/^(.*(?:misi|kotek|kotk|buziak|sexy|crazy|lover|kocha|princess|ksiezniczk|baby|killer|diabel|aniolek|pysi|maly|szalon|cool|hot|xx|69|666).*)@/i); return once(m, { path: 'c:email', text: c.r.contact.email }); });
 rule('long-link', 'form', 'low', (c) => (['website', 'linkedin', 'github'] as const).filter((k) => /^https?:\/\/|\/$|\?|www\./.test(c.r.contact[k])).map((k) => { const after = c.r.contact[k].replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\?.*$/, '').replace(/\/$/, ''); return { path: `c:${k}`, text: c.r.contact[k], fix: { after, resume: (r) => setPath(r, `c:${k}`, after) } }; }));

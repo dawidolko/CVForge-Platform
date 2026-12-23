@@ -21,7 +21,7 @@ export function AreaBars({ result, lang, current, onPick, before }: { result: Ch
     <ul className="areas">
       {result.areas.map((a) => {
         const was = before?.areas.find((x) => x.area === a.area)?.passed;
-        const inner = <><span className="an">{AREA_TEXT[lang][a.area][0]}</span><span className="ac">{a.passed}<i> / {a.total}</i>{was !== undefined && was !== a.passed && <em className={a.passed > was ? 'up' : 'dn'}>{a.passed > was ? '+' : '−'}{Math.abs(a.passed - was)}</em>}</span><span className="ab"><i style={{ width: `${(a.passed / a.total) * 100}%` }} className={a.findings.some((f) => f.severity === 'high') ? 'bad' : a.findings.some((f) => f.severity === 'mid') ? 'warn' : ''} /></span></>;
+        const inner = <><span className="an">{AREA_TEXT[lang][a.area][0]}</span><span className="ac">{a.passed}<i> / {a.total}</i>{was !== undefined && was !== a.passed && <em className={a.passed > was ? 'up' : 'dn'}>{a.passed > was ? '+' : '−'}{Math.abs(a.passed - was)}</em>}</span><span className={`ab ${a.findings.some((f) => f.severity === 'high') ? 'bad' : a.findings.some((f) => f.severity === 'mid') ? 'warn' : ''}`}><i style={{ width: `${(a.passed / a.total) * 100}%` }} /></span></>;
         return <li key={a.area}>{onPick ? <button type="button" aria-pressed={current === a.area} onClick={() => onPick(a.area)}>{inner}</button> : <div>{inner}</div>}</li>;
       })}
     </ul>

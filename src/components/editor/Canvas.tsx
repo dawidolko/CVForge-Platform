@@ -39,7 +39,7 @@ export function targetName(r: Resume, t: Target, lang: 'pl' | 'en', tr: (en: str
   return { bullet: tr('Point', 'Punkt'), photo: tr('Photo', 'Zdjęcie'), header: tr('Header', 'Nagłówek'), clause: tr('Consent clause', 'Klauzula') }[t.type];
 }
 
-export function Canvas({ zoom, onPages, onScale, marks, readOnly }: { zoom: number | null; onPages: (n: number) => void; onScale: (n: number) => void; marks?: Mark[]; readOnly?: boolean }) {
+export function Canvas({ zoom, onPages, onScale, marks, readOnly, onType }: { zoom: number | null; onPages: (n: number) => void; onScale: (n: number) => void; marks?: Mark[]; readOnly?: boolean; onType?: (el: HTMLElement) => void }) {
   const ed = useEditor();
   const { doc, t } = ed;
   const { resume, settings } = doc;
@@ -217,6 +217,9 @@ export function Canvas({ zoom, onPages, onScale, marks, readOnly }: { zoom: numb
         if (el.closest('.obar')) return;
         const x = targetOf(el);
         ed.select(x);
+        // After the click, not on focus: a sheet that grows under the finger would send the click elsewhere.
+        const text = el.closest<HTMLElement>('.ed');
+        if (text?.isContentEditable) onType?.(text);
         const dates = el.closest<HTMLElement>('[data-dates]');
         if (dates) { const f = findEntry(resume, dates.dataset.dates!); if (f) ed.openForm(f.section.id); }
       }}

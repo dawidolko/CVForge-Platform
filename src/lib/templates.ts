@@ -81,7 +81,7 @@ const ROWS: Row[] = [
   ['signal', 'creative', 'right', 'big', 'side', 'bar', 'under', 'chips', 'right', 'rounded', ['bitter', 'figtree'], '#c22f45', { size: 9.4, side: 32 }, ['Signal', 'Sygnał'],
     ['An oversized name with a colour stroke under it and a side column for the facts.', 'Bardzo duże nazwisko z barwną kreską i boczna kolumna na fakty.'],
     ['Graphic design, social media, fashion.', 'Grafika, media społecznościowe, moda.']],
-  ['frame', 'creative', 'single', 'frame', 'head', 'lines', 'under', 'inline', 'left', 'circle', ['garamond', 'garamond'], '#2f4a6d', { size: 11, margin: 21 }, ['Frame', 'W ramce'],
+  ['frame', 'creative', 'single', 'frame', 'head', 'lines', 'right', 'inline', 'left', 'circle', ['garamond', 'garamond'], '#2f4a6d', { size: 11, margin: 21 }, ['Frame', 'W ramce'],
     ['A thin frame around the page, broken at the top by your name.', 'Cienka ramka wokół strony, przerwana u góry nazwiskiem.'],
     ['Art, crafts, gastronomy, weddings.', 'Sztuka, rzemiosło, gastronomia, śluby.']],
   ['scholar', 'academic', 'single', 'center', 'head', 'caps', 'left', 'inline', 'right', 'portrait', ['garamond', 'garamond'], '#1b1f26', { size: 11.2, margin: 20, heading: 'auto' }, ['Scholar', 'Naukowy'],

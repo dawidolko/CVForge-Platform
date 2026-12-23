@@ -1,8 +1,26 @@
 'use client';
-/* The form of the cover letter; it shares name, contact and design with the CV. */
+/* The cover letter: its form and its texts edited on the sheet. Name, contact and design come from the CV. */
+import { useLayoutEffect, useRef } from 'react';
 import type { Letter } from '@/lib/model';
 import { Area, Button, Field } from '../ui/kit';
+import type { LetterPart } from '../cv/Letter';
 import { useEditor } from './context';
+
+/** One part of the letter, typed straight on the sheet as plain text. */
+export const LetterText: LetterPart = ({ part, value, className = '', multi }) => {
+  const { edit, t, lang } = useEditor();
+  const ref = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => { const el = ref.current; if (el && el.innerText.replace(/\n$/, '') !== value && (document.activeElement !== el || !value)) el.textContent = value; });
+  const hint: Record<keyof Letter, string> = {
+    city: t('Town', 'Miejscowość'), date: t('date', 'data'), recipient: t('Name of the recipient', 'Imię i nazwisko adresata'), company: t('Company', 'Nazwa firmy'), subject: t('Subject: position and reference', 'Temat: stanowisko i numer oferty'), greeting: t('Dear …,', 'Szanowni Państwo,'),
+    body: t('Click and write. First what you apply for and why, then one proof that answers the advert, at the end when you can start.', 'Kliknij i pisz. Najpierw o co się ubiegasz i dlaczego, potem jeden dowód, który odpowiada na ogłoszenie, na końcu od kiedy możesz zacząć.'), closing: t('Yours sincerely,', 'Z poważaniem'),
+  };
+  return (
+    <p ref={ref} className={`ed ${className}`} data-hint={hint[part]} data-letter={part} contentEditable="plaintext-only" suppressContentEditableWarning role="textbox" aria-label={hint[part]} aria-multiline={multi || undefined} lang={lang} spellCheck
+      onInput={(e) => { const text = e.currentTarget.innerText.replace(/\u00a0/g, ' ').replace(/\n$/, ''); if (!text) e.currentTarget.textContent = ''; edit((d) => ({ ...d, letter: { ...d.letter, [part]: text } })); }}
+      onKeyDown={(e) => { if ((e.key === 'Enter' && !multi) || e.key === 'Escape') { e.preventDefault(); e.currentTarget.blur(); } }} />
+  );
+};
 
 export function LetterForm() {
   const { doc: { letter, resume, lang }, edit, t } = useEditor();

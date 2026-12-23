@@ -1,5 +1,5 @@
 /* Look of the CV sheet. Shared parts first, then header, heading and entry variants, then what is special to each template. */
-.cv{--dim:color-mix(in srgb,var(--text) 68%,var(--paper));--line:color-mix(in srgb,var(--text) 22%,var(--paper));--tint:color-mix(in srgb,var(--accent) 9%,var(--paper));--ink-accent:var(--accent);
+.cv{--dim:color-mix(in srgb,var(--text) 68%,var(--paper));--line:color-mix(in srgb,var(--text) 22%,var(--paper));--tint:color-mix(in srgb,var(--accent) 9%,var(--paper));--ink-accent:var(--cv-mark,var(--accent));
   position:relative;box-sizing:border-box;width:210mm;min-height:inherit;padding:var(--m);background:var(--paper);color:var(--text);font:400 var(--size)/var(--leading) var(--font);
   text-align:left;overflow-wrap:break-word;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-feature-settings:'kern','liga'}
 .cv.f-letter{width:215.9mm}
@@ -101,7 +101,8 @@
 .n-left .cv-main .cv-entry{display:grid;grid-template-columns:8.6em minmax(0,1fr);column-gap:1.4em}
 .n-left .cv-main .cv-entry>*{grid-column:2}
 .n-left .cv-main .cv-eh{grid-column:1/-1;grid-template-columns:8.6em minmax(0,1fr)}
-.n-left .cv-main .cv-date{grid-column:1;grid-row:1;white-space:normal}
+.n-left .cv-main .cv-date{grid-column:1;grid-row:1/4;white-space:normal}
+.cv:is(.t-monogram,.t-gazette,.t-scholar).n-left .cv-main :is(.cv-entry,.cv-eh){grid-template-columns:10em minmax(0,1fr)}
 .n-left .cv-main .cv-role{grid-column:2;grid-row:1}
 .n-left .cv-main .cv-org{grid-column:2}
 .n-left .cv-main .cv-eh .cv-logo{display:none}
@@ -125,7 +126,8 @@
 .h-mast .cv-name{font-size:3.5em;font-weight:560;letter-spacing:-.03em}
 .h-mast .cv-title{color:var(--dim);font-style:italic}
 .h-mast .cv-contacts{justify-content:center;padding:.4em 0!important;border-block:.3mm solid var(--text);color:var(--text)}
-.h-mast .has-photo{position:relative}.h-mast .has-photo .cv-photo{position:absolute;top:.9em;right:0;width:calc(23mm*var(--ph))}.h-mast .at-left .cv-photo{right:auto;left:0}.h-mast .has-photo .cv-id{padding-inline:25mm}.h-mast .has-photo .cv-name{font-size:3.1em}.h-mast .has-photo{min-height:26mm}
+.h-mast .has-photo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5em 6mm}.h-mast .at-left{grid-template-columns:auto minmax(0,1fr)}.h-mast .has-photo .cv-photo{grid-column:2;grid-row:1/3;align-self:center;width:calc(25mm*var(--ph))}.h-mast .at-left .cv-photo{grid-column:1}
+.h-mast .has-photo :is(.cv-id,.cv-contacts){grid-column:1}.h-mast .at-left :is(.cv-id,.cv-contacts){grid-column:2}.h-mast .has-photo .cv-id{align-self:end}.h-mast .has-photo .cv-name{font-size:3.2em}
 .h-big .cv-name{font-size:4em;line-height:.98;letter-spacing:-.045em;font-weight:820}
 .h-big .cv-title{font-size:1.45em}
 .cv-mono{display:grid;place-items:center;flex:none;width:23mm;height:23mm;border-radius:50%;background:var(--accent);color:var(--on-accent);font:600 2.5em/1 var(--head-font);letter-spacing:-.02em;font-size:22pt}
@@ -135,21 +137,25 @@
 .h-card .cv-photo{grid-row:1/3;width:calc(36mm*var(--ph))}.h-card .at-right .cv-photo{grid-column:2}.h-card .at-right :is(.cv-id,.cv-contacts){grid-column:1}
 .h-card .cv-name{font-size:2.9em}
 .h-card .cv-contacts{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:.3em 2.4em;padding-top:.7em!important;border-top:.3mm solid var(--line);align-self:start}
-.h-frame::before{content:'';position:absolute;inset:9mm;border:.35mm solid var(--accent);pointer-events:none}
-.h-frame .cv-head{flex-direction:column;text-align:center;gap:.45em;margin-top:calc(9mm - var(--m) - 4.6mm)}
+/* The frame is painted once per page, so a second page gets its own. */
+.h-frame{--page:297mm;--edge:11mm;--l:.35mm}.h-frame.f-letter{--page:279.4mm}
+.h-frame::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(transparent var(--edge),var(--accent) 0 calc(100% - var(--edge)),transparent 0) var(--edge) 0/var(--l) var(--page) repeat-y,linear-gradient(transparent var(--edge),var(--accent) 0 calc(100% - var(--edge)),transparent 0) calc(100% - var(--edge)) 0/var(--l) var(--page) repeat-y,
+  linear-gradient(transparent var(--edge),var(--accent) 0 calc(var(--edge) + var(--l)),transparent 0 calc(100% - var(--edge) - var(--l)),var(--accent) 0 calc(100% - var(--edge)),transparent 0) center 0/calc(100% - 2*var(--edge)) var(--page) repeat-y}
+.h-frame .cv-head{flex-direction:column;text-align:center;gap:.45em;margin-top:calc(var(--edge) - var(--m) - 4.6mm)}
 .h-frame .cv-id{flex:none;align-self:center;position:relative;padding:0 1.4em}
 .h-frame .cv-name{display:table;margin-inline:auto!important;padding:0 .5em!important;background:var(--paper);font-size:2.7em;font-weight:520;letter-spacing:.005em;color:var(--accent)}
-.h-frame .cv-contacts{justify-content:center}.h-frame .cv-photo{order:2}.h-frame .cv-head>.cv-contacts{order:3}
-.h-quarter .cv-head{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:0 1.8em;align-items:center;margin:calc(var(--m)*-1) calc(var(--m)*-1) calc(1.9em*var(--gap));padding:calc(var(--m)*.75) var(--m);background:linear-gradient(90deg,var(--accent) calc(68% - var(--m)*.4),var(--tint) 0)}
+.h-frame .cv-contacts{justify-content:center}.h-frame .cv-photo{order:2;width:calc(25mm*var(--ph));margin-top:.4em}.h-frame .cv-head>.cv-contacts{order:3}
+.h-quarter .cv-head{display:grid;grid-template-columns:minmax(0,1fr) 33%;gap:0 1.8em;align-items:center;margin:calc(var(--m)*-1) calc(var(--m)*-1) calc(1.9em*var(--gap));padding:calc(var(--m)*.75) var(--m);background:linear-gradient(90deg,var(--accent) calc(67% - var(--m)*.6),var(--tint) 0)}
 .h-quarter .cv-id{color:var(--on-accent);--ink-accent:currentColor;padding-right:1em;min-width:0}
-.h-quarter .cv-head>.cv-contacts{flex-direction:column;gap:.35em;font-size:.9em}
-.h-quarter .cv-head.has-photo{grid-template-columns:auto minmax(0,1fr) 32%}.h-quarter .has-photo .cv-photo{width:calc(25mm*var(--ph));order:0}
+.h-quarter .cv-head>.cv-contacts{flex-direction:column;gap:.4em;padding-left:.6em!important}
+.h-quarter .cv-head.has-photo{grid-template-columns:auto minmax(0,1fr) 33%}.h-quarter .has-photo .cv-photo{width:calc(25mm*var(--ph));order:0}
 
 /* Templates */
 .t-minimal .cv-name{font-weight:420;font-size:2.9em}.t-minimal .cv-title,.t-minimal .cv-h{color:var(--text)}.t-minimal .cv-h{font-weight:620}.t-minimal .cv-title{font-style:italic;font-weight:400}
 .t-executive .cv-head{padding-bottom:1em;border-bottom:1.1mm double var(--accent)}
 .t-executive .cv-name{font-weight:520;font-size:2.9em;letter-spacing:.01em}.t-executive .cv-title{font-style:italic;font-weight:450}.t-executive .cv-h{font-weight:560;font-size:1.25em}
-.t-executive .has-photo{flex-direction:row;text-align:left}.t-executive .has-photo .cv-id{flex:1}.t-executive .has-photo .cv-contacts{justify-content:flex-start}.t-executive .at-right .cv-photo{position:static}
+.t-executive .has-photo{flex-direction:row;gap:.9em 1.7em;text-align:left}.t-executive .has-photo .cv-id{flex:1}.t-executive .has-photo .cv-contacts{justify-content:flex-start}.t-executive .at-right .cv-photo{position:static}
 .t-gazette .cv-h{border-top-width:.35mm;border-color:var(--text);font-weight:600;font-size:1.25em}
 .t-ledger .cv-head{padding-bottom:1.2em;border-bottom:.8mm solid var(--text)}
 .t-ledger .cv-sec{display:grid;grid-template-columns:25% minmax(0,1fr);column-gap:1.6em;padding-top:calc(1em*var(--gap));margin-bottom:calc(1em*var(--gap));border-top:.25mm solid var(--line)}
@@ -178,7 +184,8 @@
 
 /* Cover letter */
 .cv-letter{display:flex;flex-direction:column;gap:1.25em}
-.cv-letter .cl-date{text-align:right}.cv-letter .cl-to{white-space:pre-line}.cv-letter .cl-subject{font-weight:680;font-size:1.1em}.cv-letter .cl-body{white-space:pre-line}.cv-letter .cl-sign{margin-top:.6em;white-space:pre-line}
+.cv-letter .cl-date{text-align:right}.cv-letter .cl-to{white-space:pre-line}.cv-letter div.cl-date{display:flex;justify-content:flex-end}.cv-letter div.cl-date:has(.ed)>span{white-space:pre}.cv-letter .cl-subject{font-weight:680;font-size:1.1em}.cv-letter .cl-body{white-space:pre-line}.cv-letter .cl-sign{margin-top:.6em;white-space:pre-line}
+.is-letter .ed{border-radius:1px;outline:none;cursor:text;white-space:pre-wrap;min-width:2em}.is-letter .ed:hover{box-shadow:0 0 0 .5mm color-mix(in srgb,var(--accent) 22%,transparent)}.is-letter .ed:focus{background:color-mix(in srgb,var(--accent) 7%,transparent)}.is-letter .ed:empty::before{content:attr(data-hint);color:color-mix(in srgb,var(--text) 55%,transparent);pointer-events:none}
 .cv:is(.t-sidebar,.t-nordic,.t-profile).is-letter{padding:var(--m);background:var(--paper)}
 .is-letter .cv-side,.is-letter .cv-photo{display:none}
 
