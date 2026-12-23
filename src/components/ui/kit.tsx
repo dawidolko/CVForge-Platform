@@ -24,11 +24,11 @@ function useAnchor(open: boolean, anchor: React.RefObject<HTMLElement | null>, p
       const a = anchor.current?.getBoundingClientRect();
       const p = pop.current;
       if (!a || !p) return;
-      if (matchWidth) p.style.minWidth = `${a.width}px`;
+      if (matchWidth) p.style.setProperty('min-width', `${a.width}px`);
       const { offsetWidth: w, offsetHeight: h } = p;
       const below = a.bottom + 6 + h <= innerHeight || a.top < h + 12;
-      p.style.top = `${Math.max(8, below ? Math.min(a.bottom + 6, innerHeight - h - 8) : a.top - h - 6)}px`;
-      p.style.left = `${Math.max(8, Math.min(a.left, innerWidth - w - 8))}px`;
+      p.style.setProperty('top', `${Math.max(8, below ? Math.min(a.bottom + 6, innerHeight - h - 8) : a.top - h - 6)}px`);
+      p.style.setProperty('left', `${Math.max(8, Math.min(a.left, innerWidth - w - 8))}px`);
     };
     place();
     addEventListener('resize', place);

@@ -26,3 +26,6 @@ export const LABELS: Record<Locale, Labels> = {
 
 export const sectionTitle = (s: Section, lang: Locale) => s.title.trim() || LABELS[lang].sections[s.kind];
 export const levelText = (level: number, lang: Locale) => (level === 7 ? LABELS[lang].native : ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'][level] ?? '');
+
+/** Keeps Polish one-letter words with the next word, so none is left at the end of a line. */
+export const nb = (text: string) => text.replace(/(?<=^|[\s(])([aiouwzAIOUWZ]) /g, '$1\u00a0');

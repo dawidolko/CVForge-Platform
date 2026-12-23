@@ -190,7 +190,7 @@
 .paper-frame{width:100%}
 .paper-size{position:relative;overflow:hidden;margin-inline:auto;border-radius:2px;background:#fff;box-shadow:0 0 0 1px rgb(21 24 30/.06),0 1px 2px rgb(21 24 30/.08),0 8px 24px rgb(21 24 30/.08)}
 /* Thumbnails and pictures of the sheet scale by container width, with no script. */
-.thumb{container-type:inline-size;position:relative;aspect-ratio:210/297;overflow:hidden;background:#fff;contain:strict;contain-intrinsic-size:auto 300px auto 424px}
+.thumb{width:100%;container-type:inline-size;position:relative;aspect-ratio:210/297;overflow:hidden;background:#fff;contain:strict;contain-intrinsic-size:auto 300px auto 424px}
 .thumb>.cv{position:absolute;top:0;left:0;min-height:297mm;transform-origin:0 0;transform:scale(calc(100cqw / 210mm));pointer-events:none}
 
 @media print{

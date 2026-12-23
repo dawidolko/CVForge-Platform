@@ -22,5 +22,5 @@ export function GET() {
       ...GUIDES.map((g) => ({ file: `guide-${g.id}-${lang}`, title: g[lang].h1, sheets: three(g.picture ?? 'classic') })),
     ];
   });
-  return Response.json(list);
+  return Response.json({ list, templates: TEMPLATES.map((t) => t.id), examples: EXAMPLES.map((e) => e.id) });
 }

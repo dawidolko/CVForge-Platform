@@ -6,7 +6,8 @@ import { parseCvText } from './parseCv';
 
 export type Imported = { resume: Resume; settings?: Settings; docs?: CvDoc[]; text?: string; from: 'pdf' | 'docx' | 'linkedin' | 'json' };
 export class ImportError extends Error {
-  constructor(public reason: 'type' | 'empty' | 'broken') { super(reason); }
+  reason: 'type' | 'empty' | 'broken';
+  constructor(reason: 'type' | 'empty' | 'broken') { super(reason); this.reason = reason; }
 }
 
 /** Rows of a CSV file with quoted fields. */
@@ -70,7 +71,7 @@ export function fromText(text: string): Resume {
   const line = top.slice(0, 8).find((l) => l.includes('|') || l.includes('•') || l.includes('·'));
   contact.location = line?.split(/[|•·]/).map((x) => x.trim()).find((x) => /^\p{Lu}[\p{L} -]+$/u.test(x) && x !== contact.fullName && x !== contact.jobTitle) ?? '';
   const some = (kind: Kind, entries: Entry[]) => (entries.length ? [makeSection(kind, { entries })] : []);
-  return { contact, photo: emptyPhoto(), clause: text.match(/(Wyrażam zgodę[\s\S]{20,600}?(?:RODO\)|\.)(?=\s|$))/i)?.[1].replace(/\s+/g, ' ') ?? '', sections: [makeSection('summary', { text: parsed.summary }), ...some('experience', parsed.experience), ...some('education', parsed.education), ...some('skills', parsed.skills), ...some('languages', parsed.languages)] };
+  return { contact, photo: emptyPhoto(), clause: text.match(/(Wyrażam zgodę[\s\S]{20,600}?(?:2016\/679(?:\s*\(RODO\))?|\(?RODO\)?)\.?)/i)?.[1].replace(/\s+/g, ' ') ?? '', sections: [makeSection('summary', { text: parsed.summary }), ...some('experience', parsed.experience), ...some('education', parsed.education), ...some('skills', parsed.skills), ...some('languages', parsed.languages)] };
 }
 
 export async function importFile(file: File): Promise<Imported> {

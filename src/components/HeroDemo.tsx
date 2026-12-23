@@ -1,6 +1,6 @@
 'use client';
 /* The working sheet of the home page: pick a template or a colour, type your name, then carry both into the editor. */
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { Locale, TemplateId } from '@/lib/model';
 import { templateSettings } from '@/lib/templates';
 import { sampleResume } from '@/content/sample';
@@ -14,7 +14,7 @@ export function HeroDemo({ lang, picks, t }: { lang: Locale; picks: { id: Templa
   const [accent, setAccent] = useState<string>('#0e6b54');
   const [photo, setPhoto] = useState(true);
   const [name, setName] = useState('');
-  const base = useRef(sampleResume(lang)).current;
+  const [base] = useState(() => sampleResume(lang));
   const resume = { ...base, contact: { ...base.contact, fullName: name || base.contact.fullName }, photo: { ...base.photo, hidden: !photo } };
   return (
     <div className="demo">

@@ -99,7 +99,8 @@ rule('tense', 'experience', 'low', (c) => c.jobs.filter((e) => {
   const first = lines(e.text).map((l) => l.replace(/\*/g, '').split(/\s+/)[0].toLowerCase());
   const past = first.filter((w) => (c.lang === 'pl' ? /(łem|łam)$/.test(w) : /ed$|^(led|built|ran|won|wrote|cut|grew|made|drove|kept|taught|sold|held)$/.test(w))).length;
   const present = first.filter((w) => (c.lang === 'pl' ? /(ę|am|em)$/.test(w) && !/(łem|łam)$/.test(w) : /^(manage|lead|build|run|write|make|drive|keep|teach|sell|hold|develop|support|design|create|plan|maintain|coordinate|handle|prepare|provide|train|serve)s?$/.test(w))).length;
-  return (past > 0 && present > 0) || (!e.current && e.to && present > 1);
+  // Results of a present job are rightly in the past tense; a past job in the present tense is the slip.
+  return !e.current && e.to.trim() !== '' && present > 0 && present + past > 0;
 }).map((e) => ({ path: field(e, 'title'), text: e.title })));
 rule('no-company', 'experience', 'mid', (c) => c.jobs.filter((e) => e.title.trim() && !e.org.trim()).map((e) => ({ path: field(e, 'title'), text: e.title })));
 rule('no-role', 'experience', 'mid', (c) => c.jobs.filter((e) => !e.title.trim() && e.org.trim()).map((e) => ({ path: field(e, 'org'), text: e.org })));

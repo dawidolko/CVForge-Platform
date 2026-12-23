@@ -37,6 +37,8 @@ export function CheckDrop({ lang, t, builder }: { lang: Locale; t: T; builder: s
     const doc = { ...makeDoc(out!.resume.contact.fullName || out!.name, lang, out!.resume, templateSettings('classic')), advert };
     const { library, fresh } = loadLibrary(lang, () => doc);
     saveLibrary(fresh ? library : addDoc(library, doc));
+    // A full load, so the editor's own code starts from the saved copy.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     location.href = `${builder}#check`;
   };
   return (

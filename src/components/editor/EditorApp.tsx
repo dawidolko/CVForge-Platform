@@ -34,6 +34,10 @@ type Mode = 'edit' | 'check' | 'letter';
 type Pane = 'content' | 'design' | 'check' | null;
 type DialogName = 'start' | 'export' | 'versions' | 'rename' | null;
 
+/** Text that should take the cursor as soon as it is on the sheet. */
+let focusOn: { path: Path; start: boolean } | null = null;
+const askFocus = (path: Path, start = false) => { focusOn = { path, start }; };
+
 export function EditorApp({ lang: uiLang }: { lang: Locale }) {
   const [state, setState] = useState<History<Library> | null>(null);
   const [mode, setMode] = useState<Mode>('edit');
@@ -52,7 +56,6 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
   const [atStart, setAtStart] = useState<{ result: CheckResult } | null>(null);
   const [busy, setBusy] = useState('');
   const toast = useToast();
-  const focusOn = useRef<{ path: Path; start: boolean } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const t = useCallback((en: string, pl: string) => (uiLang === 'pl' ? pl : en), [uiLang]);
 
@@ -73,9 +76,9 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
       if (location.search) history.replaceState(null, '', location.pathname + location.hash);
     };
     if (example) {
-      void Promise.all([import('@/content/examples'), import('@/content/person')]).then(([{ EXAMPLES }, { toResume }]) => {
+      void import('@/content/examples').then(({ EXAMPLES, exampleResume }) => {
         const found = EXAMPLES.find((x) => x.id === example);
-        if (found) library = addDoc(library, makeDoc(found[uiLang].job, uiLang, toResume(found[uiLang].person, uiLang), templateSettings(template ?? found.template)));
+        if (found) library = addDoc(library, makeDoc(found[uiLang].job, uiLang, exampleResume(found, uiLang), templateSettings(template ?? found.template)));
         ready(library);
       });
       return;
@@ -115,11 +118,11 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
   }, [doUndo, doRedo]);
 
   useEffect(() => {
-    const want = focusOn.current;
+    const want = focusOn;
     if (!want) return;
     const el = document.querySelector<HTMLElement>(`#live-sheet [data-path="${CSS.escape(want.path)}"]`);
     if (!el) return;
-    focusOn.current = null;
+    focusOn = null;
     el.focus();
     const range = document.createRange();
     range.selectNodeContents(el);
@@ -148,7 +151,7 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
   const api = useMemo<EditorApi | null>(() => doc ? {
     doc, lang: doc.lang, uiLang, t, edit, setResume, set, selected, select, undo: doUndo, rev, toast: showToast,
     openForm: (id) => { setForm(id); if (id) setPane('content'); },
-    focus: (path, start = false) => { focusOn.current = { path, start }; },
+    focus: askFocus,
     openPhoto: (file) => setPhoto({ file }),
   } : null, [doc, uiLang, t, edit, setResume, set, selected, doUndo, rev, showToast]);
 

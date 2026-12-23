@@ -1,7 +1,7 @@
 /* Template, example and guide pages. Everything here is plain HTML; the editor's code is never loaded. */
 import type { Locale, TemplateId } from '@/lib/model';
 import { dateRange, FONTS, lines } from '@/lib/model';
-import { LABELS, levelText } from '@/lib/labels';
+import { LABELS, levelText, nb } from '@/lib/labels';
 import { ROUTES, SITE, templateSlug } from '@/lib/routes';
 import { GROUP_NAMES, GROUPS, isSafe, templateInfo, TEMPLATES } from '@/lib/templates';
 import { EXAMPLES, findExample } from '@/content/examples';
@@ -15,7 +15,7 @@ export const examplePaths = (id: string) => { const e = EXAMPLES.find((x) => x.i
 export const guidePaths = (id: string) => { const g = GUIDES.find((x) => x.id === id)!; return { en: `${ROUTES.guides.en}${g.en.slug}/`, pl: `${ROUTES.guides.pl}${g.pl.slug}/` }; };
 
 const Head = ({ lang, trail, h1, lead, children }: { lang: Locale; trail: [string, string][]; h1: string; lead: string; children?: React.ReactNode }) => (
-  <header className="pagehead"><Crumbs lang={lang} trail={trail} /><h1>{h1}</h1><p className="lead">{lead}</p>{children}</header>
+  <header className="pagehead"><Crumbs lang={lang} trail={trail} /><h1>{nb(h1)}</h1><p className="lead">{nb(lead)}</p>{children}</header>
 );
 const TemplateCard = ({ lang, id, eager }: { lang: Locale; id: TemplateId; eager?: boolean }) => {
   const x = templateInfo(id);
@@ -140,7 +140,7 @@ export function GuidePage({ lang, slug }: { lang: Locale; slug: string }) {
         <article className="prose"><Head lang={lang} trail={trail} h1={g.h1} lead={g.intro}><p className="ctas"><a className="btn primary s44" href={ROUTES.builder[lang] + (guide.open ?? '')}>{t.cta}</a></p></Head>
           <figure><a href={templatePaths(pic)[lang]}><img src={`/renders/${pic}-${lang}-s.webp`} width={360} height={509} alt={PAGE_COPY[lang].templates.alt.replace(':name', templateInfo(pic).name[lang])} loading="lazy" /></a><figcaption>{PAGE_COPY[lang].templates.one.replace(':name', templateInfo(pic).name[lang])}</figcaption></figure>
           {g.sections.map((s, i) => (
-            <section key={s.h} id={id(i)}><h2>{s.h}</h2>{s.p?.map((p) => <p key={p}>{p}</p>)}{s.list && <ul>{s.list.map((x) => <li key={x}>{x}</li>)}</ul>}
+            <section key={s.h} id={id(i)}><h2>{s.h}</h2>{s.p?.map((p) => <p key={p}>{nb(p)}</p>)}{s.list && <ul>{s.list.map((x) => <li key={x}>{x}</li>)}</ul>}
               {s.table && <div className="tablebox" tabIndex={0} role="region" aria-label={s.h}><table><thead><tr>{s.table[0].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{s.table.slice(1).map((r) => <tr key={r[0]}><th scope="row">{r[0]}</th>{r.slice(1).map((c) => <td key={c}>{c}</td>)}</tr>)}</tbody></table></div>}
               {s.quote && <blockquote lang={guide.id === 'clause' ? 'pl' : undefined}>{s.quote}</blockquote>}</section>
           ))}
