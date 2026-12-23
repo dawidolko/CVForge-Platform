@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.0 (unreleased)
+## 3.0.0 (2026-12-24)
 
 ### Added
 - Editing on the sheet itself, with a toolbar for each part, dragging of sections, entries, points, skills and contact items, and keyboard moves.
@@ -29,7 +29,7 @@
 - The support button hides while the accessibility panel is open.
 - PDF import joins runs that touch and recognises the consent clause.
 
-## 2.0.0 (unreleased)
+## 2.0.0 (never published on its own)
 
 ### Added
 - A full-screen builder at `/builder/` and `/pl/kreator/`: section rail, live A4 sheet, phone layout with a thumb bar.
