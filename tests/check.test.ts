@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { RULES, runCheck } from '../src/lib/check/index';
-import { RULE_TEXT, say } from '../src/lib/check/texts';
+import { RULE_TEXT, say, sayAll } from '../src/lib/check/texts';
 import { matchAdvert, readAdvert, stem } from '../src/lib/check/advert';
 import type { Entry, Locale, Resume, Settings } from '../src/lib/model';
 import { DEFAULT_SETTINGS, emptyEntry, makeSection } from '../src/lib/model';
@@ -46,6 +46,7 @@ const run = (c: Case, lang = c.lang ?? 'en') => { const resume = clean(lang); c.
 test('there are at least 60 rules, each with words in both languages', () => {
   assert.ok(RULES.length >= 60, String(RULES.length));
   for (const rule of RULES) assert.equal(RULE_TEXT[rule.id]?.filter(Boolean).length, 4, rule.id);
+  for (const rule of RULES) for (const lang of ['en', 'pl'] as const) assert.doesNotMatch(sayAll(rule.id, lang).title, /[{}…]/, rule.id);
   assert.deepEqual(Object.keys(RULE_TEXT).sort(), RULES.map((r) => r.id).sort());
 });
 for (const lang of ['en', 'pl'] as const) test(`a careful CV breaks no serious rule (${lang})`, () => assert.deepEqual(run({}, lang).findings.filter((f) => f.severity !== 'low').map((f) => `${f.rule}:${f.text ?? f.note ?? ''}`).filter((x) => !x.startsWith('thin')), []));

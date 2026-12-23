@@ -2,21 +2,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { strFromU8, unzipSync, zipSync, strToU8 } from 'fflate';
-import { buildDocx } from '../src/lib/docx';
+import { buildDocx, jpegSize } from '../src/lib/docx';
 import { fileName } from '../src/lib/files';
 import { push, redo, startHistory, undo } from '../src/lib/history';
 import { docxText, fromLinkedIn, fromText, importFile, parseCsv } from '../src/lib/importFile';
 import { fromJsonResume, toJsonResume } from '../src/lib/jsonresume';
 import { addVersion, deleteDoc, duplicateDoc, makeDoc, parseLibrary, restoreVersion } from '../src/lib/library';
 import { DEFAULT_SETTINGS, dateRange, formatDate, href, languageLevel, normaliseResume, normaliseSettings, parseDate, plain, TEMPLATE_IDS } from '../src/lib/model';
-import { addAfter, bulletsOf, duplicate, hide, nudge, placeBullet, placeContact, placeEntry, placeSection, remove, setPath } from '../src/lib/ops';
+import { addAfter, bulletsOf, duplicate, hide, nudge, placeBullet, placeContact, placeEntry, placeSection, remove, setPath, toggleList } from '../src/lib/ops';
 import { pageCount, pageSpacers } from '../src/lib/paginate';
 import { templateSlug } from '../src/lib/routes';
 import { GROUPS, TEMPLATES } from '../src/lib/templates';
-import { plainText, textLines } from '../src/lib/text';
+import { letterLines, letterText, plainText, textLines } from '../src/lib/text';
 import { EXAMPLES } from '../src/content/examples';
 import { GUIDES } from '../src/content/guides';
 import { sampleResume } from '../src/content/sample';
+import { fieldOf, TRADES } from '../src/content/trades';
 
 const ids = (r: ReturnType<typeof sampleResume>) => r.sections.map((s) => s.id);
 
@@ -108,6 +109,39 @@ test('DOCX export can be read back', async () => {
   assert.match(plainText(r, DEFAULT_SETTINGS, 'pl'), /DOŚWIADCZENIE ZAWODOWE\nKoordynatorka/);
   assert.equal(fromText('nothing here').contact.email, '');
 });
+test('DOCX keeps bold, italics, links, colours and the photo', () => {
+  const r = setPath(setPath(sampleResume('en'), 'b:x0:0', 'Plan **24 vehicles** and *180 shops* at [the site](https://example.com/a?b=1&c=2)'), 'c:phone', '');
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xc0, 0, 11, 8, 0, 90, 0, 60, 1, 1, 17, 0, 0xff, 0xd9]);
+  assert.deepEqual(jpegSize(jpeg), [60, 90]);
+  const files = unzipSync(buildDocx(textLines(r, DEFAULT_SETTINGS, 'en'), { settings: { ...DEFAULT_SETTINGS, accent: '#1f3a5f', mark: '#b02a1e' }, photo: r.photo }, jpeg));
+  const body = strFromU8(files['word/document.xml']);
+  assert.match(body, /<w:b\/>.*?24 vehicles/);
+  assert.match(body, /<w:i\/>.*?180 shops/);
+  assert.match(body, /<w:hyperlink /);
+  assert.match(strFromU8(files['word/_rels/document.xml.rels']), /example\.com\/a\?b=1&amp;c=2/);
+  assert.match(strFromU8(files['word/styles.xml']), /B02A1E/i);
+  assert.ok(Object.keys(files).some((f) => f.startsWith('word/media/')));
+  assert.match(body, /<w:drawing>/);
+});
+test('the letter as lines carries the sender, the subject and every paragraph', () => {
+  const r = sampleResume('pl');
+  const letter = { ...makeDoc('CV', 'pl', r).letter, subject: 'Dyspozytor', body: 'Pierwszy akapit.\n\nDrugi akapit.' };
+  const text = letterText(letter, r);
+  for (const part of ['Alicja Wrzosek', 'Dyspozytor', 'Pierwszy akapit.', 'Drugi akapit.']) assert.ok(text.includes(part), part);
+  assert.match(docxText(strFromU8(unzipSync(buildDocx(letterLines(letter, r)))['word/document.xml'])), /Drugi akapit/);
+});
+test('a paragraph turns into a list and back', () => {
+  assert.equal(toggleList('Jedno. Drugie.'), '• Jedno.\n• Drugie.');
+  assert.equal(toggleList('• a\n• b'), 'a\nb');
+  assert.equal(toggleList('a\n\nb'), '• a\n• b');
+});
+test('the second colour is optional and checked', () => {
+  const doc = makeDoc('CV', 'en', sampleResume('en'));
+  const of = (mark: unknown) => normaliseSettings({ ...doc.settings, mark }).mark;
+  assert.equal(of('#B02A1E').toLowerCase(), '#b02a1e');
+  assert.equal(of('red'), '');
+  assert.equal(of(undefined), '');
+});
 test('page breaks', () => {
   assert.deepEqual(pageSpacers([{ top: 40, height: 900, column: 0 }, { top: 950, height: 200, column: 0 }], 1100, 50, 50), [0, 200]);
   assert.deepEqual(pageSpacers([{ top: 300, height: 50, column: 0, force: true }], 1100, 50, 50), [850]);
@@ -119,6 +153,7 @@ test('templates, examples and guides are complete and their addresses unique', (
   for (const g of GROUPS) assert.ok(TEMPLATES.some((t) => t.group === g), g);
   assert.equal(EXAMPLES.length, 24);
   for (const lang of ['en', 'pl'] as const) {
+    for (const e of EXAMPLES) { const x = TRADES[lang][e.id]; assert.ok(x.words.length >= 6 && x.pairs.length >= 3 && x.faq.length >= 2 && fieldOf(e.id), e.id); }
     const slugs = [...TEMPLATES.map((t) => templateSlug(lang, t.id)), ...EXAMPLES.map((e) => e[lang].slug), ...GUIDES.map((g) => g[lang].slug)];
     assert.equal(new Set(slugs).size, slugs.length);
     for (const g of GUIDES) assert.ok(g[lang].title.length < 60 && g[lang].description.length < 155, `${g.id} ${lang} ${g[lang].title.length} ${g[lang].description.length}`);
