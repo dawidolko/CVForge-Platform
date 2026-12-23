@@ -1,171 +1,172 @@
+/* Global styles: theme tokens, shared components, the A4 paper, printing and the animated hero. */
 @import 'tailwindcss';
+@import './fonts.css';
+@import '../components/cv/cv.css';
 
-/*
- * CVForge — design system.
- *
- * Character: a print shop. Warm paper as the base, ink black for text and a
- * single saffron accent for anything that acts. Deliberately unlike the other
- * platform sites: no navy, no gradient hero — this one is set like a document
- * and reads like one.
- *
- * Both themes are declared here as tokens. Components never hard-code a colour
- * except the accent a user picks for their own CV.
- */
+/* CVForge design system: a forge beside a print shop. Soot and ember for the forge, zinc and paper for the shop. */
 
 @theme {
   --color-paper: #ffffff;
-  --color-surface: #faf7f2;
-  --color-surface-2: #f3ede3;
-  --color-line: #e2d9cb;
-  --color-line-strong: #cbbfab;
-
-  --color-ink: #171310;
-  --color-ink-2: #3b332c;
-  --color-ink-3: #6b6055;
-  --color-ink-4: #766a5f;
-
-  --color-saffron: #c2410c;
-  --color-saffron-2: #a8380a;
+  --color-surface: #e9eae6;
+  --color-surface-2: #dcded9;
+  --color-line: #c6c9c2;
+  --color-line-strong: #8d918b;
+  --color-ink: #141110;
+  --color-ink-2: #2e2a27;
+  --color-ink-3: #514c47;
+  --color-saffron: #a93c07;
+  --color-saffron-2: #8a3005;
   --color-on-saffron: #ffffff;
-  --color-saffron-soft: #fdf0e6;
-
-  --color-moss: #3f6212;
-  --color-berry: #9f1239;
-
-  --font-display: var(--font-fraunces), Georgia, 'Times New Roman', serif;
-  --font-body: var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-saffron-soft: #f8e3d6;
+  --color-soot: #141110;
+  --color-soot-2: #221b17;
+  --color-ash: #c9bcae;
+  --color-ember: #ff7a30;
+  --color-glow: #ffb347;
+  --color-proof: #b3261e;
+  --color-verdigris: #1d6b5c;
+  --font-display: 'Shoulders', 'Arial Narrow', sans-serif;
+  --font-body: 'Archivo', system-ui, sans-serif;
+  --font-mono: 'Plex Mono', ui-monospace, monospace;
 }
 
-/*
- * Dark theme.
- *
- * Only the tokens change; every component keeps reading the same names. The
- * A4 sheet is the one exception — paper stays paper, because that is what the
- * printer produces regardless of the interface theme.
- */
-:root[data-theme='dark'] {
-  --color-paper: #16130f;
-  --color-surface: #100e0b;
-  --color-surface-2: #1d1915;
-  --color-line: #2c2620;
-  --color-line-strong: #443c33;
-
-  --color-ink: #f6f1e9;
-  --color-ink-2: #ded5c8;
-  --color-ink-3: #a99c8b;
-  --color-ink-4: #958a7b;
-
-  --color-saffron: #fb923c;
-  --color-saffron-2: #fdba74;
-  --color-on-saffron: #171310;
-  --color-saffron-soft: #2a1d12;
-}
-
-:root {
-  color-scheme: light;
-}
-
+:root { color-scheme: light; }
 :root[data-theme='dark'] {
   color-scheme: dark;
+  --color-paper: #201a16;
+  --color-surface: #16120f;
+  --color-surface-2: #2a221d;
+  --color-line: #3b312a;
+  --color-line-strong: #7a6b5e;
+  --color-ink: #f7f0e7;
+  --color-ink-2: #e2d8cb;
+  --color-ink-3: #bcae9e;
+  --color-saffron: #ff8a47;
+  --color-saffron-2: #ffab78;
+  --color-on-saffron: #1a0d04;
+  --color-saffron-soft: #3a2214;
+  --color-proof: #ff8b80;
+  --color-verdigris: #6fcfb9;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
+html { scroll-behavior: smooth; }
 body {
   background: var(--color-surface);
   color: var(--color-ink-2);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
-
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--color-saffron);
   outline-offset: 2px;
-  border-radius: 4px;
+}
+.on-soot :where(a, button, input, select, [tabindex]):focus-visible { outline-color: var(--color-glow); }
+
+@layer components {
+  .h-display { font-family: var(--font-display); font-weight: 850; line-height: 0.95; letter-spacing: 0.002em; color: var(--color-ink); text-wrap: balance; }
+  .title-xl { font-size: clamp(2.9rem, 7.5vw, 5.6rem); }
+  .title-lg { font-size: clamp(2.2rem, 5vw, 3.8rem); }
+  .title-md { font-size: clamp(1.45rem, 2.6vw, 1.9rem); line-height: 1.05; }
+  .wrap { max-width: 80rem; margin-inline: auto; padding-inline: 1rem; }
+  @media (min-width: 40rem) { .wrap { padding-inline: 1.75rem; } }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.55rem 1.1rem; border: 1.5px solid var(--color-line-strong); border-radius: 3px; background: var(--color-paper); color: var(--color-ink); font-size: 0.9rem; font-weight: 650; line-height: 1.2; text-align: center; cursor: pointer; transition: border-color 0.15s, background-color 0.15s, transform 0.15s; }
+  .btn:hover { border-color: var(--color-saffron); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn-hot { background: var(--color-saffron); border-color: var(--color-saffron); color: var(--color-on-saffron); }
+  .btn-hot:hover { background: var(--color-saffron-2); border-color: var(--color-saffron-2); }
+  .btn-sm { min-height: 36px; padding: 0.3rem 0.7rem; font-size: 0.82rem; }
+  @media (pointer: coarse) { .btn-sm { min-height: 44px; } }
+  .btn-icon { width: 2.75rem; padding: 0; flex: none; }
+  @media (pointer: fine) { .btn-sm.btn-icon { width: 2.25rem; } }
+  .btn-on { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-surface); }
+  .btn-on:hover { border-color: var(--color-ink); }
+
+  .field { display: block; width: 100%; min-height: 44px; padding: 0.55rem 0.7rem; border: 1.5px solid var(--color-line); border-radius: 3px; background: var(--color-paper); color: var(--color-ink); font-size: 1rem; line-height: 1.4; }
+  .field:focus { border-color: var(--color-saffron); }
+  textarea.field { resize: vertical; }
+  .label { display: block; margin-bottom: 0.3rem; font-size: 0.83rem; font-weight: 650; color: var(--color-ink-2); }
+  .card { background: var(--color-paper); border: 1px solid var(--color-line); border-radius: 4px; }
+  .prose-cv h2 { margin: 2.6rem 0 0.8rem; }
+  .prose-cv p, .prose-cv li { line-height: 1.7; }
+  .prose-cv p + p { margin-top: 0.9rem; }
+  .prose-cv ul { list-style: square; padding-left: 1.2rem; margin-top: 0.8rem; }
+  .prose-cv li::marker { color: var(--color-saffron); }
+  .prose-cv a:not(.btn) { color: var(--color-saffron); text-decoration: underline; text-underline-offset: 3px; }
+  .link { color: var(--color-saffron); text-decoration: underline; text-underline-offset: 3px; }
+
+  .shot { display: block; width: 100%; height: auto; aspect-ratio: 210 / 297; background: #fff; border-radius: 2px; box-shadow: 0 2px 4px rgb(20 17 16 / 0.18), 0 18px 40px -12px rgb(20 17 16 / 0.35); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+  a:hover > .shot, a:focus-visible > .shot { transform: translateY(-6px) rotate(-0.6deg); box-shadow: 0 2px 4px rgb(20 17 16 / 0.2), 0 28px 50px -14px rgb(169 60 7 / 0.5); }
 }
 
-/*
- * THE A4 SHEET
- *
- * The preview and the print are the same element, otherwise what you see stops
- * matching what the printer produces. The size is stated in millimetres and
- * only scaled on screen with a transform; the sheet itself is never resized.
- *
- * It also keeps its own light palette in dark mode — a printed CV is ink on
- * white paper whatever theme the interface is wearing.
- */
-.sheet {
-  width: 210mm;
-  min-height: 297mm;
-  background: #ffffff;
-  color: #171310;
-  box-shadow: 0 1px 2px rgb(23 19 16 / 0.08), 0 12px 32px rgb(23 19 16 / 0.12);
-}
-
-/* Marks the point where a printed page would break. */
-.sheet-page-break {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-top: 1px dashed var(--color-saffron);
-  pointer-events: none;
-}
+/* The A4 sheet: the preview and the print are the same element, only scaled on screen. */
+.paper-frame { width: 100%; min-width: 0; }
+.paper-size { position: relative; margin-inline: auto; overflow: hidden; }
+.sheet { position: relative; width: 210mm; min-height: 297mm; display: flex; flex-direction: column; background: #fff; color: #171411; transform-origin: top left; }
+.sheet > .cv { flex: 1; }
+.sheet-page-break { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #a93c07; pointer-events: none; }
+#print-root { display: none; }
 
 @media print {
-  @page {
-    size: A4;
-    margin: 0;
-  }
-
-  html,
-  body {
-    background: #ffffff;
-    margin: 0;
-    padding: 0;
-  }
-
-  /* Only the sheet reaches the printer — never the builder around it. */
-  body * {
-    visibility: hidden;
-  }
-
-  .sheet,
-  .sheet * {
-    visibility: visible;
-  }
-
-  .sheet {
-    position: absolute;
-    inset: 0 auto auto 0;
-    box-shadow: none;
-    transform: none !important;
-    width: 210mm;
-    min-height: 297mm;
-  }
-
-  .sheet-page-break,
-  .no-print {
-    display: none !important;
-  }
-
-  * {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
+  body.has-print-root > *:not(#print-root) { display: none !important; }
+  body.has-print-root #print-root { display: block; }
+  #print-root .sheet { transform: none !important; overflow: hidden; }
+  .sheet-page-break, .no-print, .supb, .a11yp { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---- the forge ---- */
+.forge { position: relative; overflow: hidden; background: radial-gradient(120% 75% at 68% 108%, #7a2a06 0%, #3a1707 32%, #1b120d 58%, #141110 100%); color: var(--color-ash); }
+.forge-sparks { position: absolute; inset: 0; pointer-events: none; }
+.forge-sparks i { position: absolute; bottom: -10px; width: 3px; height: 9px; border-radius: 3px; background: var(--color-glow); box-shadow: 0 0 8px 2px rgb(255 122 48 / 0.7); opacity: 0; animation: spark linear infinite; }
+@keyframes spark {
+  0% { transform: translate(0, 0) rotate(12deg); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translate(var(--dx), -520px) rotate(30deg) scaleY(0.4); opacity: 0; }
+}
+.forge-word { display: inline-block; animation: cool 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes cool {
+  0% { color: #ffd9a0; text-shadow: 0 0 34px #ff7a30, 0 0 8px #ffb347; transform: translateY(0.14em) scaleY(1.14); }
+  60% { color: #ff9a4d; text-shadow: 0 0 22px rgb(255 122 48 / 0.7); transform: none; }
+  100% { color: #fbf5ee; text-shadow: none; }
+}
+.scene { perspective: 1400px; }
+.scene-stack { --w: min(420px, 70vw); --s: 0.34; width: var(--w); }
+.scene-paper { width: var(--w); height: calc(var(--w) * 1.4143); overflow: hidden; }
+.scene-paper .sheet { transform: scale(var(--s)); }
+@media (min-width: 40rem) { .scene-stack { --s: 0.52; } }
+@media (min-width: 64rem) { .scene-stack { --w: min(420px, 34vw); --s: 0.5; } }
+.scene-stack { position: relative; transform-style: preserve-3d; transform: rotateX(var(--rx, 3deg)) rotateY(var(--ry, -11deg)); transition: transform 0.35s ease-out; }
+.scene-back { position: absolute; inset: 0; pointer-events: none; filter: brightness(0.62); box-shadow: 0 30px 60px -20px #000; }
+.scene-back-1 { transform: translate3d(13%, -3%, -110px) rotateZ(4deg); }
+.scene-back-2 { transform: translate3d(-14%, 4%, -200px) rotateZ(-6deg); }
+.scene-front { position: relative; box-shadow: 0 0 0 1px rgb(255 179 71 / 0.35), 0 40px 80px -30px #000, 0 0 90px -10px rgb(255 122 48 / 0.55); }
+.scene-front .cv [data-block], .scene-front .cv-header { animation: ink-in 0.8s ease-out both; }
+@keyframes ink-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.scan { position: absolute; left: -4%; right: -4%; height: 2px; background: var(--color-glow); box-shadow: 0 0 18px 6px rgb(255 122 48 / 0.65); animation: scan 4.5s ease-in-out infinite; }
+@keyframes scan { 0% { top: 2%; opacity: 0; } 8%, 88% { opacity: 1; } 100% { top: 98%; opacity: 0; } }
+.forge-still .scan { animation: none; top: 34%; }
+.forge-still .scene-front .cv [data-block], .forge-still .scene-front .cv-header, .forge-still .forge-sparks i { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .forge-sparks, .scan { display: none; }
+}
+
+/* The footer is soot in both themes, so the shared support block reads the light tokens there. */
+.site-footer-clear { --color-paper: #ffffff; --color-ink: #141110; --color-ink-3: #514c47; --color-line: #6b5d50; --color-surface-2: #dcded9; --color-saffron: #a93c07; }
+
+/* The two floating helpers must not cover the builder's thumb bar or the end of a pane. */
+body:has(.builder-app) .a11yp, body:has(.builder-app) .supb { bottom: 66px; }
+body:has(.builder-app) .supb { left: 68px; }
+@media (min-width: 64rem) {
+  body:has(.builder-app) .a11yp { bottom: 12px; }
+  body:has(.builder-app) .supb { bottom: 12px; left: 68px; }
+}
+
+/* Keeps the floating helpers in the margin, clear of the hero buttons on narrow desktops. */
+@media (min-width: 64rem) and (max-width: 90rem) { .forge-hero.wrap { padding-left: 5.25rem; } }

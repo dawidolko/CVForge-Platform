@@ -18,27 +18,25 @@ export type PreviewLabels = {
 };
 
 /** The sheet as it stands, with the on-screen scaling removed. */
-function sheetMarkup(): string | null {
-  const sheet = document.querySelector('.sheet');
-  if (!sheet) return null;
-
+function sheetMarkup(sheet: HTMLElement): string {
   const clone = sheet.cloneNode(true) as HTMLElement;
   // The preview scales the sheet to fit its column; at full size it must not.
   clone.style.transform = '';
-  clone.style.fontSize = (sheet as HTMLElement).style.fontSize;
-  clone.classList.remove('origin-top-left');
   // Page-break markers belong to the editor, not to the document.
   clone.querySelectorAll('.sheet-page-break').forEach((node) => node.remove());
   return clone.outerHTML;
 }
 
 function documentHtml(sheet: string, fileTitle: string, labels: PreviewLabels): string {
-  const styles = [...document.querySelectorAll('link[rel="stylesheet"], style')]
-    .map((node) => node.outerHTML)
-    .join('\n');
+  // The rules themselves are copied, so the downloaded file looks right on its own.
+  const rules = [...document.styleSheets]
+    .flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
+    .join('\n')
+    .replaceAll('url("/fonts/', `url("${window.location.origin}/fonts/`);
+  const styles = `<style>${rules}</style>`;
 
   return `<!doctype html>
-<html lang="${document.documentElement.lang || 'en'}" class="${document.documentElement.className}" data-theme="light">
+<html lang="${document.documentElement.lang || 'en'}" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,7 +47,7 @@ ${styles}
   body { margin: 0; background: #e8e4dc; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 12px 48px; }
   .cvf-bar { position: sticky; top: 12px; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
              background: #ffffff; border: 1px solid #e2d9cb; border-radius: 12px; padding: 10px 12px;
-             box-shadow: 0 6px 20px rgb(23 19 16 / 0.10); font: 500 14px var(--font-body); }
+             box-shadow: 0 6px 20px rgb(23 19 16 / 0.10); font: 500 14px system-ui, sans-serif; }
   .cvf-bar button { font: inherit; cursor: pointer; border-radius: 8px; padding: 8px 14px; border: 1px solid #e2d9cb; background: #fff; color: #3b332c; }
   .cvf-bar button.primary { background: #c2410c; border-color: #c2410c; color: #fff; }
   .cvf-bar button:hover { border-color: #c2410c; color: #c2410c; }
@@ -98,9 +96,8 @@ ${styles}
 </html>`;
 }
 
-export function openPreviewWindow(fileTitle: string, labels: PreviewLabels): boolean {
-  const sheet = sheetMarkup();
-  if (!sheet) return false;
+export function openPreviewWindow(element: HTMLElement, fileTitle: string, labels: PreviewLabels): boolean {
+  const sheet = sheetMarkup(element);
 
   const target = window.open('', '_blank');
   // Blocked by a pop-up blocker: the caller tells the user rather than failing silently.

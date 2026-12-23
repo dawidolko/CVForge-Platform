@@ -1,108 +1,75 @@
 'use client';
-
+/* Top bar of the content pages; stays one row on a phone. */
 import { useEffect, useState } from 'react';
-import type { Content } from './content';
-import NavSupport, { NavSupportMenu } from './support/NavSupport';
+import type { Locale } from '@/lib/model';
+import { otherLang, ROUTES } from '@/lib/routes';
+import { SITE_COPY } from '@/content/site';
+import { LogoMark } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
+import NavSupport, { NavSupportMenu } from './support/NavSupport';
 
-export function SiteHeader({ content }: { content: Content }) {
+export function SiteHeader({ lang, otherPath }: { lang: Locale; otherPath: string }) {
+  const t = SITE_COPY[lang];
   const [open, setOpen] = useState(false);
 
-  /* Escape closes the mobile menu — otherwise the only way out is the button. */
   useEffect(() => {
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
   const links = [
-    { href: '#builder', label: content.nav.builder },
-    { href: '#templates', label: content.nav.templates },
-    { href: '#builder', label: content.nav.ats },
-    { href: '#faq', label: content.nav.faq },
+    { href: ROUTES.templates[lang], label: t.templates },
+    { href: ROUTES.examples[lang], label: t.examples },
+    { href: ROUTES.guides[lang], label: t.guides },
   ];
+  const other = (
+    <a href={otherPath} hrefLang={otherLang(lang)} lang={otherLang(lang)} className="btn btn-sm">
+      {t.other}
+    </a>
+  );
 
   return (
-    <header className="no-print sticky top-0 z-50 border-b border-line bg-surface/90 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <a href={content.path} className="flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="grid size-9 place-items-center rounded-md bg-ink font-display text-lg font-bold text-paper"
-          >
-            CV
-          </span>
-          <span className="font-display text-xl font-extrabold tracking-tight text-ink">CVForge</span>
+    <header className="no-print sticky top-0 z-50 border-b border-line bg-surface">
+      <div className="wrap flex items-center gap-2 py-2">
+        <a href={ROUTES.home[lang]} className="mr-auto flex min-h-11 items-center gap-2">
+          <LogoMark />
+          <span className="font-display text-2xl font-black tracking-wide text-ink max-[359px]:sr-only">CVForge</span>
         </a>
-
-        <nav className="hidden items-center gap-1 md:flex" aria-label={content.nav.builder}>
-          {links.map((link, index) => (
-            <a
-              key={`${link.href}-${index}`}
-              href={link.href}
-              className="rounded-md px-3 py-2 text-sm font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
-            >
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={t.nav}>
+          {links.map((link) => (
+            <a key={link.href} href={link.href} className="rounded-sm px-3 py-2 text-sm font-semibold text-ink-2 hover:bg-surface-2">
               {link.label}
             </a>
           ))}
-          <div className="ml-2">
-            <NavSupport text={content.support} />
-          </div>
-          <a
-            href={content.otherLocale.path}
-            hrefLang={content.otherLocale.code}
-            className="ml-2 rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink-3 transition-colors hover:border-saffron hover:text-saffron"
-          >
-            {content.otherLocale.label}
-          </a>
-          <ThemeToggle content={content} />
+          <NavSupport text={t.support} />
+          {other}
         </nav>
-
-        <div className="flex items-center gap-2 md:hidden">
-          <ThemeToggle content={content} />
-          <button
-            type="button"
-            onClick={() => setOpen((value) => !value)}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            className="rounded-md p-2 text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
-          >
-            <span className="sr-only">{content.common.openMenu}</span>
-            <svg viewBox="0 0 20 20" fill="none" className="size-5" aria-hidden="true">
-              <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-          </button>
-        </div>
+        <a href={ROUTES.builder[lang]} className="btn btn-hot btn-sm whitespace-nowrap">
+          {t.open}
+        </a>
+        <ThemeToggle toDark={t.toDark} toLight={t.toLight} />
+        <button type="button" className="btn btn-sm btn-icon lg:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((v) => !v)}>
+          <span className="sr-only">{open ? t.close : t.menu}</span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className="size-5" aria-hidden="true">
+            <path d={open ? 'M5 5l10 10M15 5 5 15' : 'M3 5h14M3 10h14M3 15h14'} />
+          </svg>
+        </button>
       </div>
-
       {open && (
-        <nav id="mobile-menu" className="border-t border-line px-4 py-3 md:hidden" aria-label={content.nav.builder}>
-          <ul className="space-y-1">
-            {links.map((link, index) => (
-              <li key={`${link.href}-${index}`}>
-                <a
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="block rounded-md px-3 py-2 text-sm font-medium text-ink-2 hover:bg-surface-2"
-                >
+        <nav id="mobile-menu" className="border-t border-line px-4 py-3 lg:hidden" aria-label={t.nav}>
+          <ul>
+            {links.map((link) => (
+              <li key={link.href}>
+                <a href={link.href} className="flex min-h-11 items-center text-base font-semibold text-ink">
                   {link.label}
                 </a>
               </li>
             ))}
-            <li>
-              <a
-                href={content.otherLocale.path}
-                hrefLang={content.otherLocale.code}
-                className="block rounded-md px-3 py-2 text-sm font-medium text-saffron hover:bg-surface-2"
-              >
-                {content.otherLocale.label}
-              </a>
-            </li>
           </ul>
-          <NavSupportMenu text={content.support} />
+          <div className="my-2">{other}</div>
+          <NavSupportMenu text={t.support} />
         </nav>
       )}
     </header>
