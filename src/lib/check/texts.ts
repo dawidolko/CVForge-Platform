@@ -108,3 +108,22 @@ export const say = (rule: string, lang: Locale, hit: { text?: string; note?: str
   const put = (s: string) => s.replace('{text}', text).replace('{note}', hit.note ?? '').trim();
   return lang === 'pl' ? { title: put(t[2]), why: t[3] } : { title: put(t[0]), why: t[1] };
 };
+
+/** Names for the open list of all rules, where the finding itself would need a place or a number. */
+const GENERAL: Record<string, [en: string, pl: string]> = {
+  'email-shape': ['The e-mail address is incomplete', 'Adres e-mail jest niepełny'], headings: ['An unusual section name', 'Nietypowa nazwa sekcji'], 'bad-link': ['A link that does not open', 'Link, który nie działa'],
+  'double-skill': ['A skill listed twice', 'Umiejętność wpisana dwa razy'], gap: ['A long gap between jobs', 'Długa przerwa między pracami'], overlap: ['Two jobs overlap', 'Dwie prace nakładają się w czasie'],
+  'many-bullets': ['Too many points under one job', 'Za dużo punktów pod jednym stanowiskiem'], 'long-bullet': ['A very long point', 'Bardzo długi punkt'], 'short-bullet': ['A point that says very little', 'Punkt, który mówi bardzo mało'],
+  'no-verb': ['A point that does not start with an action', 'Punkt nie zaczyna się od czynności'], 'date-style': ['Dates written in several ways', 'Daty zapisane na różne sposoby'], 'same-start': ['Many points start with the same word', 'Wiele punktów zaczyna się tym samym słowem'],
+  cliche: ['An empty phrase', 'Pusty zwrot'], weak: ['A phrase that hides what you did', 'Zwrot, który ukrywa, co było robione'], passive: ['Passive voice', 'Strona bierna'], 'first-person': ['First person in a point', 'Zaimek „ja” w punkcie'],
+  repeats: ['One word repeated many times', 'Jedno słowo powtórzone wiele razy'], 'double-word': ['The same word twice in a row', 'To samo słowo dwa razy z rzędu'], typo: ['A common misspelling', 'Częsty błąd w pisowni'], brand: ['The name of a product written wrongly', 'Źle zapisana nazwa produktu'],
+  punctuation: ['A missing or extra space by a punctuation mark', 'Brak spacji lub zbędna spacja przy znaku przestankowym'], 'long-sentence': ['A very long sentence', 'Bardzo długie zdanie'], lowercase: ['A point starts with a small letter', 'Punkt zaczyna się małą literą'],
+  pages: ['Too many pages', 'Za dużo stron'], 'junior-pages': ['Two pages for a short career', 'Dwie strony przy krótkim stażu'], thin: ['Very little text', 'Bardzo mało treści'], 'small-type': ['Type that is too small', 'Za małe pismo'], margins: ['Margins that are too narrow', 'Za wąskie marginesy'],
+  marital: ['Marital status', 'Stan cywilny'], family: ['Details of the family', 'Dane o rodzinie'], belief: ['Beliefs', 'Przekonania'], health: ['Information about health', 'Informacje o zdrowiu'], salary: ['A salary figure', 'Kwota wynagrodzenia'],
+};
+export const sayAll = (rule: string, lang: Locale): { title: string; why: string } => {
+  const [en, enWhy, pl, plWhy] = RULE_TEXT[rule];
+  const bare = (s: string) => s.replace(/^\{text\}: /, '').replace(/: \{(text|note)\}$/, '').replace(/ ?\([^)]*\{note\}[^)]*\)/, '');
+  const title = GENERAL[rule]?.[lang === 'pl' ? 1 : 0] ?? bare(lang === 'pl' ? pl : en);
+  return { title: title[0].toUpperCase() + title.slice(1), why: lang === 'pl' ? plWhy : enWhy };
+};

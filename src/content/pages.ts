@@ -19,7 +19,8 @@ export const PAGE_COPY = {
     examples: {
       name: 'CV examples', h1: 'CV examples by job', lead: 'Twenty-four complete CVs of made-up people, each with advice for that job. Open one in the editor and replace the details with yours.',
       title: 'CV examples by job: 24 full samples | CVForge', description: '24 full CV examples, from nurse and driver to cook, mechanic and student, with advice for each job and one click to edit them.', check: 'Check your CV',
-      use: 'Use this example', advice: 'Advice: :job', text: 'The example as text', alt: ':job CV example of :name, a made-up person', template: 'Made with the :name template', others: 'Other examples',
+      use: 'Use this example', advice: 'Advice: :job', text: 'The example as text', alt: ':job CV example of :name, a made-up person', template: 'Made with the :name template', others: 'Other examples', jump: 'Fields', faq: 'Questions',
+      words: 'Words from adverts for this job', wordsText: 'Use the ones that are true for you, written the way the advert writes them.', pairs: 'From vague to concrete', pairsText: 'The figures are made up. Put in your own, only ones you can explain in an interview.', weak: 'Says little', better: 'Says something',
     },
     guides: {
       name: 'Guides', h1: 'CV and cover letter guides', lead: 'Short, practical guides. No tricks, only what you can check.',
@@ -44,7 +45,8 @@ export const PAGE_COPY = {
     examples: {
       name: 'Wzory CV', h1: 'Wzory CV według zawodu', lead: 'Dwadzieścia cztery kompletne CV zmyślonych osób, każde z radami dla danego zawodu. Otwórz wybrane w kreatorze i wpisz swoje dane.',
       title: 'Wzór CV dla 24 zawodów, do edycji | CVForge', description: 'Gotowe wzory CV: od pielęgniarki i kierowcy po kucharza, mechanika i studenta, z radami i edycją jednym kliknięciem.', check: 'Sprawdź swoje CV',
-      use: 'Użyj tego przykładu', advice: 'Rady: :job', text: 'Przykład jako tekst', alt: 'Przykład CV (:job): :name, osoba zmyślona', template: 'Wykonane w szablonie :name', others: 'Inne przykłady',
+      use: 'Użyj tego przykładu', advice: 'Rady: :job', text: 'Przykład jako tekst', alt: 'Przykład CV (:job): :name, osoba zmyślona', template: 'Wykonane w szablonie :name', others: 'Inne przykłady', jump: 'Dziedziny', faq: 'Pytania',
+      words: 'Słowa z ogłoszeń na to stanowisko', wordsText: 'Wybierz te, które są o Tobie prawdą, i zapisz je tak jak w ogłoszeniu.', pairs: 'Z ogólnika w konkret', pairsText: 'Liczby są zmyślone. Wstaw własne, tylko takie, które wyjaśnisz na rozmowie.', weak: 'Mówi niewiele', better: 'Mówi coś o Tobie',
     },
     guides: {
       name: 'Poradniki', h1: 'Poradniki o CV i liście motywacyjnym', lead: 'Krótkie, praktyczne poradniki. Bez sztuczek, tylko to, co możesz sprawdzić.',

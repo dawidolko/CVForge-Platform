@@ -29,7 +29,7 @@ export function Landing({ lang }: { lang: Locale }) {
       ))}
       <section className="band"><div className="wrap">
         <div className="sechead"><div><h2>{t.gallery.h}</h2><p>{nb(t.gallery.p)}</p></div><a className="btn s40" href={ROUTES.templates[lang]}>{t.allTemplates}</a></div>
-        <ul className="cards six">{(['classic', 'profile', 'quarter', 'signal', 'scholar', 'slate'] as const).map((id) => { const x = templateInfo(id); return <li key={id}><a href={`${ROUTES.templates[lang]}${templateSlug(lang, id)}/`}><img src={`/renders/${id}-${lang}-s.webp`} alt={`${lang === 'pl' ? 'Szablon CV' : 'CV template'}: ${x.name[lang]}`} width={360} height={509} loading="lazy" /><b>{x.name[lang]}</b></a></li>; })}</ul>
+        <ul className="cards six">{(['classic', 'profile', 'quarter', 'signal', 'scholar', 'slate'] as const).map((id) => { const x = templateInfo(id); return <li key={id}><a href={`${ROUTES.templates[lang]}${templateSlug(lang, id)}/`}><img src={`/renders/${id}-${lang}-s.webp`} alt={`${lang === 'pl' ? 'Szablon CV' : 'CV template'}: ${x.name[lang]}`} width={560} height={792} loading="lazy" /><b>{x.name[lang]}</b></a></li>; })}</ul>
       </div></section>
       <section className="wrap split">
         <div><h2>{t.jobs.h}</h2><p>{t.jobs.p}</p><ul className="linkgrid">{EXAMPLES.map((e) => <li key={e.id}><a href={`${ROUTES.examples[lang]}${e[lang].slug}/`}>{e[lang].job}</a></li>)}</ul></div>

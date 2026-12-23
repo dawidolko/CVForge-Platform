@@ -2,6 +2,7 @@
 import type { Locale } from '@/lib/model';
 
 import type { TemplateId } from '@/lib/model';
+import { GUIDE_EXTRA } from './guides-extra';
 import { MORE_GUIDES } from './guides-more';
 
 export type Section = { h: string; p?: string[]; list?: string[]; quote?: string; table?: string[][] };
@@ -59,7 +60,7 @@ const BASE: Guide[] = [
         { h: 'What survives', p: ['Plain text in one column, standard headings and dates next to the job they belong to come through most reliably.'], list: ['One column', 'Headings such as Work experience, Education, Skills', 'Contact details in the body, not in a picture', 'A PDF with selectable text, or DOCX when the form asks for it'] },
         { h: 'What gets lost or scrambled', list: ['Text inside images, including skill bars and icons', 'Two columns that are read straight across', 'Decorative symbols and emoji', 'A scanned or photographed CV'] },
         { h: 'Keywords without cheating', p: ['Use the advert’s own words for things you really did. If it says “stock replenishment” and you wrote “filling shelves”, use theirs.', 'Do not paste hidden words or a list of skills you do not have. A person reads the CV next, and the interview will ask.'] },
-        { h: 'Check your own file', p: ['Open the PDF, select all, copy, and paste into a plain text editor. What you see is close to what a parser gets. The text view in CVForge shows the same idea while you type, with faults marked.', 'Systems differ between employers, so no checker can promise a pass.'] },
+        { h: 'Check your own file', p: ['Open the PDF, select all, copy, and paste into a plain text editor. What you see is close to what a parser gets. The “As text” tab of the check in CVForge shows the same idea while you type, with faults marked.', 'Systems differ between employers, so no checker can promise a pass.'] },
       ],
     },
     pl: {
@@ -71,7 +72,7 @@ const BASE: Guide[] = [
         { h: 'Co przechodzi bez strat', p: ['Zwykły tekst w jednej kolumnie, standardowe nagłówki i daty przy stanowisku, którego dotyczą.'], list: ['Jedna kolumna', 'Nagłówki: Doświadczenie zawodowe, Wykształcenie, Umiejętności', 'Dane kontaktowe w treści, nie na obrazku', 'PDF z zaznaczalnym tekstem albo DOCX, gdy formularz o to prosi'] },
         { h: 'Co ginie lub się miesza', list: ['Tekst na obrazkach, w tym paski umiejętności i ikony', 'Dwie kolumny czytane w poprzek', 'Ozdobne symbole i emoji', 'CV zeskanowane lub sfotografowane'] },
         { h: 'Słowa kluczowe bez oszukiwania', p: ['Używaj słów z ogłoszenia dla rzeczy, które naprawdę robiłeś. Jeśli piszą „wykładanie towaru”, nie pisz „układanie na półkach”.', 'Nie wklejaj ukrytych słów ani umiejętności, których nie masz. Potem CV czyta człowiek, a na rozmowie o to zapyta.'] },
-        { h: 'Sprawdź własny plik', p: ['Otwórz PDF, zaznacz wszystko, skopiuj i wklej do prostego edytora. To, co widzisz, jest bliskie temu, co dostaje parser. Widok robota w CVForge pokazuje to w trakcie pisania i zaznacza błędy.', 'Systemy różnią się u pracodawców, więc żaden test nie obieca przejścia.'] },
+        { h: 'Sprawdź własny plik', p: ['Otwórz PDF, zaznacz wszystko, skopiuj i wklej do prostego edytora. To, co widzisz, jest bliskie temu, co dostaje parser. Zakładka „Jako tekst” w sprawdzaniu CVForge pokazuje to w trakcie pisania i zaznacza błędy.', 'Systemy różnią się u pracodawców, więc żaden test nie obieca przejścia.'] },
       ],
     },
   },
@@ -135,6 +136,10 @@ function CLAUSE_PL_TEXT() {
   return 'Wyrażam zgodę na przetwarzanie moich danych osobowych zawartych w CV przez [nazwa pracodawcy] w celu prowadzenia rekrutacji na stanowisko [nazwa stanowiska], zgodnie z art. 6 ust. 1 lit. a rozporządzenia (UE) 2016/679 (RODO).';
 }
 
-export const GUIDES: Guide[] = [...BASE, ...MORE_GUIDES];
+const extended = (g: Guide, lang: Locale): GuideText => {
+  const more = GUIDE_EXTRA[g.id]?.[lang];
+  return more ? { ...g[lang], sections: [...g[lang].sections, ...more.sections], faq: more.faq } : g[lang];
+};
+export const GUIDES: Guide[] = [...BASE.map((g) => ({ ...g, en: extended(g, 'en'), pl: extended(g, 'pl') })), ...MORE_GUIDES];
 
 export const findGuide = (lang: Locale, slug: string) => GUIDES.find((g) => g[lang].slug === slug);

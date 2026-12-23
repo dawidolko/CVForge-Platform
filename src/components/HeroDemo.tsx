@@ -26,7 +26,7 @@ export function HeroDemo({ lang, picks, t }: { lang: Locale; picks: { id: Templa
       <div className="demofoot">
         <label className="field"><span className="lab">{t.name}</span><input className="input" value={name} placeholder={base.contact.fullName} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="off" /></label>
         <label className="switch"><span>{t.photo}</span><input type="checkbox" role="switch" checked={photo} onChange={(e) => setPhoto(e.target.checked)} /></label>
-        <a className="btn s40" href={`${lang === 'pl' ? '/pl/kreator/' : '/builder/'}?template=${id}`}>{t.open}<Icon name="right" /></a>
+        <a className="btn s40" href={`${lang === 'pl' ? '/pl/kreator/' : '/builder/'}?template=${id}`} onClick={() => { try { sessionStorage.setItem('cvforge:start', JSON.stringify({ accent, name, photo })); } catch { /* storage switched off: the template alone goes over */ } }}>{t.open}<Icon name="right" /></a>
       </div>
     </div>
   );

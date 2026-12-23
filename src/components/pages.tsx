@@ -8,6 +8,7 @@ import { EXAMPLES, findExample } from '@/content/examples';
 import { findGuide, GUIDES } from '@/content/guides';
 import { PAGE_COPY } from '@/content/pages';
 import { toResume } from '@/content/person';
+import { FIELD_NAMES, FIELD_TRADES, fieldOf, FIELDS, TRADES } from '@/content/trades';
 import { breadcrumbs, Crumbs, Faq, JsonLd, Page } from './Page';
 
 export const templatePaths = (id: TemplateId) => ({ en: `${ROUTES.templates.en}${templateSlug('en', id)}/`, pl: `${ROUTES.templates.pl}${templateSlug('pl', id)}/` });
@@ -19,11 +20,11 @@ const Head = ({ lang, trail, h1, lead, children }: { lang: Locale; trail: [strin
 );
 const TemplateCard = ({ lang, id, eager }: { lang: Locale; id: TemplateId; eager?: boolean }) => {
   const x = templateInfo(id);
-  return <a href={templatePaths(id)[lang]}><img src={`/renders/${id}-${lang}-s.webp`} alt={PAGE_COPY[lang].templates.alt.replace(':name', x.name[lang])} width={360} height={509} loading={eager ? 'eager' : 'lazy'} /><b>{x.name[lang]}</b><span>{x.blurb[lang]}</span></a>;
+  return <a href={templatePaths(id)[lang]}><img src={`/renders/${id}-${lang}-s.webp`} alt={PAGE_COPY[lang].templates.alt.replace(':name', x.name[lang])} width={560} height={792} loading={eager ? 'eager' : 'lazy'} /><b>{x.name[lang]}</b><span>{x.blurb[lang]}</span></a>;
 };
 const ExampleCard = ({ lang, id, eager }: { lang: Locale; id: string; eager?: boolean }) => {
   const x = EXAMPLES.find((e) => e.id === id)!;
-  return <a href={examplePaths(id)[lang]}><img src={`/renders/example-${id}-${lang}-s.webp`} alt={x[lang].title} width={360} height={509} loading={eager ? 'eager' : 'lazy'} /><b>{x[lang].job}</b></a>;
+  return <a href={examplePaths(id)[lang]}><img src={`/renders/example-${id}-${lang}-s.webp`} alt={x[lang].title} width={560} height={792} loading={eager ? 'eager' : 'lazy'} /><b>{x[lang].job}</b></a>;
 };
 
 export function TemplatesIndex({ lang }: { lang: Locale }) {
@@ -76,7 +77,8 @@ export function ExamplesIndex({ lang }: { lang: Locale }) {
     <Page lang={lang} paths={ROUTES.examples}>
       <JsonLd data={breadcrumbs(lang, trail)} />
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'ItemList', name: t.h1, itemListElement: EXAMPLES.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[lang].title, url: SITE + examplePaths(x.id)[lang] })) }} />
-      <div className="wrap"><Head lang={lang} trail={trail} h1={t.h1} lead={t.lead} /><ul className="cards six wide">{EXAMPLES.map((e, i) => <li key={e.id}><ExampleCard lang={lang} id={e.id} eager={i < 6} /></li>)}</ul></div>
+      <div className="wrap"><Head lang={lang} trail={trail} h1={t.h1} lead={t.lead}><nav className="jump" aria-label={t.jump}>{FIELDS.map((f) => <a key={f} href={`#${f}`}>{FIELD_NAMES[lang][f]}</a>)}</nav></Head>
+        {FIELDS.map((f, i) => <section key={f} id={f} className="group"><h2>{FIELD_NAMES[lang][f]}</h2><ul className="cards">{FIELD_TRADES[f].map((id) => <li key={id}><ExampleCard lang={lang} id={id} eager={i === 0} /></li>)}</ul></section>)}</div>
     </Page>
   );
 }
@@ -89,25 +91,30 @@ export function ExamplePage({ lang, slug }: { lang: Locale; slug: string }) {
   const L = LABELS[lang];
   const paths = examplePaths(example.id);
   const trail: [string, string][] = [[t.name, ROUTES.examples[lang]], [text.job, paths[lang]]];
+  const trade = TRADES[lang][example.id];
+  // The same field first, then the neighbours in the list, so every example is linked from several others.
   const index = EXAMPLES.indexOf(example);
-  const others = [1, 2, 3, 4, 5].map((n) => EXAMPLES[(index + n) % EXAMPLES.length]);
+  const near = FIELD_TRADES[fieldOf(example.id)].filter((id) => id !== example.id);
+  const others = [...near, ...EXAMPLES.map((_, n) => EXAMPLES[(index + n + 1) % EXAMPLES.length].id).filter((id) => id !== example.id && !near.includes(id))].slice(0, 5);
   const of = (id: string) => r.sections.find((s) => s.id === id)!;
   return (
     <Page lang={lang} paths={paths}>
       <JsonLd data={breadcrumbs(lang, trail)} />
       <div className="wrap duo">
         <div><Head lang={lang} trail={trail} h1={text.title} lead={text.intro}><p className="ctas"><a className="btn primary s44" href={`${ROUTES.builder[lang]}?example=${example.id}`}>{t.use}</a></p></Head>
-          <div className="prose"><h2>{t.advice.replace(':job', text.job)}</h2><ul>{text.advice.map((a) => <li key={a}>{a}</li>)}</ul>
+          <div className="prose"><h2>{t.advice.replace(':job', text.job)}</h2><ul>{text.advice.map((a) => <li key={a}>{nb(a)}</li>)}</ul>
+            <h2>{t.words}</h2><p>{t.wordsText}</p><ul className="wordlist">{trade.words.map((w) => <li key={w}>{w}</li>)}</ul>
+            <h2>{t.pairs}</h2><p>{t.pairsText}</p><div className="tablebox pairs" tabIndex={0} role="region" aria-label={t.pairs}><table><thead><tr><th scope="col">{t.weak}</th><th scope="col">{t.better}</th></tr></thead><tbody>{trade.pairs.map(([a, b]) => <tr key={a}><td>{nb(a)}</td><td>{nb(b)}</td></tr>)}</tbody></table></div>
             <h2>{t.text}</h2><p><strong>{r.contact.fullName}</strong>, {r.contact.jobTitle}. {r.contact.location}</p>
             <h3>{L.sections.summary}</h3><p>{of('sum').text}</p>
             <h3>{L.sections.experience}</h3>{of('exp').entries.map((e) => <div key={e.id}><p><strong>{e.title}</strong>, {e.org} ({dateRange(e, L.present)})</p><ul>{lines(e.text).map((l) => <li key={l}>{l}</li>)}</ul></div>)}
             <h3>{L.sections.education}</h3><ul>{of('edu').entries.map((e) => <li key={e.id}>{e.title}, {e.org} ({dateRange(e, L.present)})</li>)}</ul>
             <h3>{L.sections.skills}</h3><p>{of('ski').entries.map((s) => s.title).join(', ')}</p>
             <h3>{L.sections.languages}</h3><p>{of('lan').entries.map((s) => [s.title, levelText(s.level, lang)].filter(Boolean).join(' ')).join(', ')}</p>
-            <p><a className="more" href={templatePaths(example.template)[lang]}>{t.template.replace(':name', templateInfo(example.template).name[lang])}</a><a className="more" href={guidePaths('write')[lang]}>{GUIDES[0][lang].name}</a><a className="more" href={ROUTES.checker[lang]}>{t.check}</a></p></div></div>
+            <p><a className="more" href={templatePaths(example.template)[lang]}>{t.template.replace(':name', templateInfo(example.template).name[lang])}</a><a className="more" href={guidePaths('write')[lang]}>{GUIDES[0][lang].name}</a><a className="more" href={ROUTES.checker[lang]}>{t.check}</a></p><Faq title={t.faq} items={trade.faq} /></div></div>
         <img className="bigsheet" src={`/renders/example-${example.id}-${lang}.webp`} width={900} height={1273} fetchPriority="high" alt={t.alt.replace(':job', text.job).replace(':name', text.person.name)} />
       </div>
-      <section className="band"><div className="wrap"><h2>{t.others}</h2><ul className="cards">{others.map((x) => <li key={x.id}><ExampleCard lang={lang} id={x.id} /></li>)}</ul></div></section>
+      <section className="band"><div className="wrap"><h2>{t.others}</h2><ul className="cards">{others.map((x) => <li key={x}><ExampleCard lang={lang} id={x} /></li>)}</ul></div></section>
     </Page>
   );
 }
@@ -138,7 +145,7 @@ export function GuidePage({ lang, slug }: { lang: Locale; slug: string }) {
       <div className="wrap guide">
         <aside><nav aria-label={t.toc}><b>{t.toc}</b><ol>{g.sections.map((s, i) => <li key={s.h}><a href={`#${id(i)}`}>{s.h}</a></li>)}</ol></nav></aside>
         <article className="prose"><Head lang={lang} trail={trail} h1={g.h1} lead={g.intro}><p className="ctas"><a className="btn primary s44" href={ROUTES.builder[lang] + (guide.open ?? '')}>{t.cta}</a></p></Head>
-          <figure><a href={templatePaths(pic)[lang]}><img src={`/renders/${pic}-${lang}-s.webp`} width={360} height={509} alt={PAGE_COPY[lang].templates.alt.replace(':name', templateInfo(pic).name[lang])} loading="lazy" /></a><figcaption>{PAGE_COPY[lang].templates.one.replace(':name', templateInfo(pic).name[lang])}</figcaption></figure>
+          <figure><a href={templatePaths(pic)[lang]}><img src={`/renders/${pic}-${lang}-s.webp`} width={560} height={792} alt={PAGE_COPY[lang].templates.alt.replace(':name', templateInfo(pic).name[lang])} fetchPriority="high" /></a><figcaption>{PAGE_COPY[lang].templates.one.replace(':name', templateInfo(pic).name[lang])}</figcaption></figure>
           {g.sections.map((s, i) => (
             <section key={s.h} id={id(i)}><h2>{s.h}</h2>{s.p?.map((p) => <p key={p}>{nb(p)}</p>)}{s.list && <ul>{s.list.map((x) => <li key={x}>{x}</li>)}</ul>}
               {s.table && <div className="tablebox" tabIndex={0} role="region" aria-label={s.h}><table><thead><tr>{s.table[0].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{s.table.slice(1).map((r) => <tr key={r[0]}><th scope="row">{r[0]}</th>{r.slice(1).map((c) => <td key={c}>{c}</td>)}</tr>)}</tbody></table></div>}

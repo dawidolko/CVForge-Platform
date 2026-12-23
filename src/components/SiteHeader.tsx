@@ -9,7 +9,7 @@ import { ThemeToggle } from './ThemeToggle';
 import { Icon } from './ui/icons';
 
 export type NavLink = { href: string; label: string; hint?: string; img?: string };
-export type NavGroup = { id: string; label: string; href: string; all: string; wide?: boolean; links: NavLink[] };
+export type NavGroup = { id: string; label: string; href: string; all: string; wide?: boolean; links: NavLink[]; columns?: { title: string; links: NavLink[] }[]; more?: NavLink[] };
 
 export function SiteHeader({ lang, otherPath, path, groups, direct, builder }: { lang: Locale; otherPath: string; path: string; groups: NavGroup[]; direct: NavLink[]; builder: string }) {
   const t = SITE_COPY[lang];
@@ -54,8 +54,9 @@ export function SiteHeader({ lang, otherPath, path, groups, direct, builder }: {
               <li key={g.id} className={g.wide ? 'wide' : ''}>
                 <button id={`nav-${g.id}`} type="button" className="navlink" aria-expanded={open === g.id} aria-controls={`menu-${g.id}`} data-here={here(g.href)} onClick={() => setOpen(open === g.id ? null : g.id)}>{g.label}<Icon name="down" /></button>
                 <div id={`menu-${g.id}`} className={`mega ${g.wide ? 'wide' : ''}`} hidden={open !== g.id}>
-                  <ul className={g.links.some((l) => l.img) ? 'pics' : ''}>{g.links.map((l) => <li key={l.href}><a href={l.href} aria-current={here(l.href)}>{l.img && open === g.id && <img src={l.img} alt="" width={56} height={79} />}<span><b>{l.label}</b>{l.hint && <small>{l.hint}</small>}</span></a></li>)}</ul>
-                  <a className="megaall" href={g.href}>{g.all}<Icon name="right" /></a>
+                  {g.columns && <div className="megacols">{g.columns.map((c) => <div key={c.title}><p>{c.title}</p><ul>{c.links.map((l) => <li key={l.href}><a href={l.href} aria-current={here(l.href)}>{l.label}</a></li>)}</ul></div>)}</div>}
+                  {g.links.length > 0 && <ul className={g.links.some((l) => l.img) ? 'pics' : ''}>{g.links.map((l) => <li key={l.href}><a href={l.href} aria-current={here(l.href)}>{l.img && open === g.id && <img src={l.img} alt="" width={56} height={79} />}<span><b>{l.label}</b>{l.hint && <small>{l.hint}</small>}</span></a></li>)}</ul>}
+                  <div className="megafoot"><a className="megaall" href={g.href}>{g.all}<Icon name="right" /></a>{g.more?.map((l) => <a key={l.href} href={l.href} onClick={() => setOpen(null)}>{l.label}</a>)}</div>
                 </div>
               </li>
             ))}
@@ -73,7 +74,8 @@ export function SiteHeader({ lang, otherPath, path, groups, direct, builder }: {
         {direct.map((l) => <a key={l.href} href={l.href} className="big" aria-current={here(l.href)}>{l.label}<Icon name="right" /></a>)}
         {groups.map((g) => (
           <details key={g.id}><summary>{g.label}<Icon name="down" /></summary>
-            <ul>{g.links.map((l) => <li key={l.href}><a href={l.href} aria-current={here(l.href)}>{l.label}</a></li>)}<li><a href={g.href}><b>{g.all}</b></a></li></ul></details>
+            {g.columns?.map((c) => <div key={c.title}><p>{c.title}</p><ul>{c.links.map((l) => <li key={l.href}><a href={l.href} aria-current={here(l.href)}>{l.label}</a></li>)}</ul></div>)}
+            <ul>{[...g.links, ...(g.more ?? [])].map((l) => <li key={l.href}><a href={l.href} aria-current={here(l.href)} onClick={() => setSheet(false)}>{l.label}</a></li>)}<li><a href={g.href}><b>{g.all}</b></a></li></ul></details>
         ))}
         {language}
         <p className="navsup">{t.support.lead}</p>
