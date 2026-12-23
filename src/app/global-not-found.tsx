@@ -16,7 +16,7 @@ export default function GlobalNotFound() {
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-        <script src="/a11y/a11y-panel.js" data-accent="#0e6b54" defer></script>
+       
       </head>
       <body>
         <main id="main-content" className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-4 py-16 text-center">

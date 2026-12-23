@@ -4,6 +4,7 @@ import './globals.css';
 import { CONTENT_SECURITY_POLICY } from './csp';
 import { THEME_INIT_SCRIPT } from '@/components/ThemeToggle';
 import type { Locale } from '@/lib/model';
+import { SharedWidgets } from '@/components/SharedWidgets';
 import { SITE } from '@/lib/routes';
 
 export const rootMetadata: Metadata = {
@@ -27,13 +28,11 @@ export function Document({ lang, children }: { lang: Locale; children: React.Rea
         <link rel="stylesheet" href="/support/support-button.css" />
         <link rel="stylesheet" href="/a11y/a11y-panel.css" />
         {/* eslint-enable @next/next/no-css-tags */}
-        <script src="/a11y/a11y-panel.js" data-accent="#0e6b54" defer></script>
         <link rel="manifest" href={lang === 'pl' ? '/pl/site.webmanifest' : '/site.webmanifest'} />
         <script src="/pwa.js" defer></script>
-        <script src="/support/support-button.js" defer></script>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>{children}<SharedWidgets /></body>
     </html>
   );
 }

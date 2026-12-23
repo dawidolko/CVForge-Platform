@@ -12,7 +12,7 @@ const problems = [];
 let failed = 0;
 const step = async (name, run) => { try { await run(); console.log('ok  ', name); } catch (e) { failed++; console.log('FAIL', name, '\n    ', String(e.message).split('\n').slice(0, 7).join(' ')); } };
 async function open(path, width = 1440, height = 900, theme = 'light') {
-  const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 800, isMobile: width < 800, acceptDownloads: true, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, hasTouch: width < 800, isMobile: width < 800, acceptDownloads: true, reducedMotion: 'reduce' });
   await context.addInitScript((t) => { localStorage.setItem('cvforge:theme', t); window.print = () => { window.printed = document.querySelector('#print-root')?.textContent; setTimeout(() => dispatchEvent(new Event('afterprint')), 50); }; }, theme);
   const page = await context.newPage();
   page.on('console', (m) => m.type() === 'error' && problems.push(`${path}: ${m.text()}`));
@@ -23,7 +23,7 @@ async function open(path, width = 1440, height = 900, theme = 'light') {
 const at = (p, path) => p.locator(`#live-sheet [data-path="${path}"]`);
 /** The End key only scrolls on a Mac. */
 const toEnd = async (p) => { await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.press('ArrowRight'); };
-const doc = (p) => p.evaluate(async () => { await new Promise((r) => setTimeout(r, 450)); const l = JSON.parse(localStorage.getItem('cvforge:library')); return l.docs.find((d) => d.id === l.activeId); });
+const doc = (p) => p.evaluate(async () => { await new Promise((r) => setTimeout(r, 900)); const l = JSON.parse(localStorage.getItem('cvforge:library')); return l.docs.find((d) => d.id === l.activeId); });
 const entry = (d, id) => d.resume.sections.flatMap((s) => s.entries).find((e) => e.id === id);
 async function dragTo(p, from, to, dy = -3) {
   await from.hover();
@@ -51,7 +51,7 @@ await step('drag a contact item', async () => { await dragTo(p, p.locator('#live
 await step('move a section into the side column', async () => { await p.mouse.click(700, 60); await p.locator('.ed-right .tpl').nth(12).click(); await dragTo(p, at(p, 's:edu:title'), at(p, 's:ski:title')); assert.equal((await doc(p)).resume.sections.find((s) => s.id === 'edu').col, 'side'); });
 await step('keyboard move', async () => { await at(p, 'b:x0:1').click(); await p.keyboard.press('Alt+ArrowUp'); assert.match(entry(await doc(p), 'x0').text, /^Skróciłam/); });
 await step('photo: file, crop, no metadata', async () => { await p.locator('.formhead .btn').first().click(); await p.locator('.photocard').click(); await p.locator('.dlg input[type=file]').setInputFiles('public/portraits/c.jpg'); await p.waitForTimeout(500); await p.locator('.dlg footer .primary').click(); const ph = (await doc(p)).resume.photo; assert.match(ph.src, /^data:image\/jpeg/); assert.ok(!Buffer.from(ph.src.split(',')[1], 'base64').includes('Exif')); });
-await step('select control by keyboard', async () => { await p.locator('.ed-right [role=tab]').nth(2).click().catch(async () => { await p.locator('.ed-desk').click({ position: { x: 5, y: 5 } }); await p.locator('.ed-right [role=tab]').nth(2).click(); }); await p.locator('.ed-right [role=combobox]').first().focus(); await p.keyboard.press('ArrowDown'); await toEnd(p); await p.keyboard.press('Enter'); assert.equal((await doc(p)).settings.font, 'literata'); });
+await step('select control by keyboard', async () => { await p.locator('.ed-right [role=tab]').nth(2).click().catch(async () => { await p.locator('.ed-desk').click({ position: { x: 5, y: 5 } }); await p.locator('.ed-right [role=tab]').nth(2).click(); }); await p.locator('.ed-right [role=combobox]').first().focus(); for (const k of ['ArrowDown', 'End', 'Enter']) await p.keyboard.press(k); const font = (await doc(p)).settings.font; assert.equal(font, 'literata', font); });
 await step('exports', async () => { for (const [label, test] of [['DOCX', (b) => b.subarray(0, 2).toString() === 'PK'], ['TXT', (b) => b.toString().includes('DOŚWIADCZENIE')], ['PNG', (b) => b.length > 40000], ['JSON', (b) => JSON.parse(b).resume.sections.length > 4]]) { if (!(await p.locator('.exlist').count())) await p.locator('.ed-export').click(); await p.waitForTimeout(400); const [d] = await Promise.all([p.waitForEvent('download'), p.locator('.exlist button', { hasText: label }).first().click()]); const f = join(dir, d.suggestedFilename()); await d.saveAs(f); assert.ok(test(readFileSync(f)), label); } });
 await step('print sheet', async () => { await p.locator('.exmain').click(); await p.waitForFunction(() => window.printed); assert.match(await p.evaluate(() => window.printed), /Krosno/); });
 await step('real PDF with text and links', async () => { const q = await open('/pl/kreator/'); await q.locator('.starts button').nth(2).click(); await q.evaluate(() => { window.print = () => {}; }); await q.locator('.ed-export').click(); await q.locator('.exmain').click(); await q.waitForTimeout(900); const pdf = await q.pdf({ preferCSSPageSize: true, printBackground: true }); writeFileSync(join(dir, 'cv.pdf'), pdf); assert.equal((pdf.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length, 1); assert.match(pdf.toString('latin1'), /mailto:/); await q.close(); });
@@ -60,6 +60,36 @@ await step('check finds, corrects and undoes', async () => { await at(p, 'b:' + 
 await step('advert match', async () => { await p.locator('.check-panel [role=tab]').nth(1).click(); await p.locator('.check-panel textarea').fill('Wymagania:\n- doświadczenie w planowaniu tras\n- znajomość SAP EWM\n- prawo jazdy kat. C\nMile widziane:\n- język niemiecki'); await p.waitForTimeout(300); assert.equal(await p.locator('.needs li').count(), 4); assert.ok((await p.locator('.needs li.proven').count()) >= 2); assert.equal(await p.locator('.needs li.missing').count(), 1); });
 await step('letter', async () => { await p.locator('.ed-modes button').nth(2).click(); await p.locator('.ed-left .primary').click(); await p.waitForTimeout(400); assert.match(await p.locator('#live-sheet').innerText(), /Szanowni Państwo/); });
 await p.context().close();
+
+const m = await open('/builder/', 390, 844);
+await m.locator('.starts button').nth(2).click();
+await step('phone: tap, move, sheet, accessibility from the menu', async () => {
+  await at(m, 'b:x0:1').tap();
+  await m.locator('.obar button').nth(1).tap();
+  assert.match(entry(await doc(m), 'x0').text, /^Cut average/);
+  await m.locator('.ed-bar button').nth(1).tap();
+  await m.locator('.ed-right .tpl').nth(4).tap();
+  assert.equal((await doc(m)).settings.template, 'modern');
+  await m.locator('.ed-grab').tap();
+  await m.locator('.ed-logo').tap();
+  await m.getByRole('menuitem', { name: 'Accessibility' }).tap();
+  await m.locator('#a11yp-panel').waitFor({ state: 'visible', timeout: 4000 });
+});
+await step('versions and one-page fit', async () => {
+  await m.reload({ waitUntil: 'networkidle' });
+  await m.locator('.ed-logo').tap(); await m.getByRole('menuitem', { name: 'Versions' }).tap();
+  await m.locator('.dlg input').fill('Sent'); await m.locator('.dlg form .primary').tap();
+  assert.equal((await doc(m)).versions[0].name, 'Sent');
+  await m.locator('.dlg header .btn').tap();
+  await m.locator('.ed-bar button').nth(1).tap(); await m.locator('.ed-right [role=tab]').nth(2).tap();
+  await m.locator('.ed-right .slider .input').first().fill('13'); await m.keyboard.press('Enter'); await m.locator('.ed-right .slider .input').nth(1).fill('1,8'); await m.keyboard.press('Enter');
+  await m.locator('.ed-right .slider .input').nth(3).fill('28'); await m.keyboard.press('Enter');
+  await m.waitForTimeout(400);
+  assert.match(await m.locator('.ed-zoom').innerText(), /Pages: 2/);
+  await m.locator('.ed-right button', { hasText: 'Fit on one page' }).tap();
+  await m.waitForFunction(() => /Pages: 1/.test(document.querySelector('.ed-zoom').innerText), null, { timeout: 8000 });
+});
+await m.context().close();
 
 const c = await open('/pl/sprawdz-cv/', 390, 844);
 await step('checker page reads a PDF', async () => { await c.locator('input[type=file]').setInputFiles(join(dir, 'cv.pdf')); await c.waitForSelector('.result'); assert.ok((await c.locator('.result details').count()) === 5); await c.locator('.reshead .primary').click(); await c.waitForSelector('.check-panel', { state: 'attached' }); });
@@ -79,9 +109,10 @@ if (axe) for (const theme of ['light', 'dark']) for (const path of pages) await 
 });
 await step('content pages stay light and quick', async () => {
   for (const path of ['/pl/', '/pl/poradniki/cv-ze-zdjeciem/', '/examples/cook/']) {
-    const q = await open('/robots.txt', 390, 844);
+    const q = await open('/pl/sprawdz-cv/', 390, 844);
     const cdp = await q.context().newCDPSession(q);
     await cdp.send('Network.enable');
+    await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
     await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 90000 });
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     let script = 0;

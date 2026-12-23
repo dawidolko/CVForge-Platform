@@ -53,10 +53,12 @@ export function Select<T extends string>({ label, value, options, onChange, hide
   const button = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLUListElement>(null);
   const typed = useRef({ text: '', at: 0 });
+  /** Where the pointer lies; a list opening under a still pointer must not steal the choice from the keyboard. */
+  const rest = useRef('');
   useAnchor(open, button, pop, true);
   useOutside(open, [button, pop], () => setOpen(false));
   useEffect(() => { if (open) pop.current?.children[act]?.scrollIntoView({ block: 'nearest' }); }, [open, act]);
-  const show = () => { setAct(Math.max(0, options.findIndex((o) => o.value === value))); setOpen(true); };
+  const show = () => { rest.current = ''; setAct(Math.max(0, options.findIndex((o) => o.value === value))); setOpen(true); };
   const choose = (i: number) => { setOpen(false); if (options[i]) onChange(options[i].value); };
   const key = (e: React.KeyboardEvent) => {
     if (e.key === 'Tab') return setOpen(false);
@@ -86,7 +88,7 @@ export function Select<T extends string>({ label, value, options, onChange, hide
         <ul ref={pop} id={`${id}p`} role="listbox" aria-labelledby={`${id}l`} className="pop">
           {options.map((o, i) => (
             <li key={o.value} id={`${id}o${i}`} role="option" aria-selected={o.value === value} className={`opt ${i === act ? 'act' : ''} ${o.value === value ? 'sel' : ''}`} style={{ ...o.style, cursor: 'pointer' }}
-              onPointerMove={(e) => { if (e.movementX || e.movementY) setAct(i); }} onClick={() => choose(i)}>{o.label}{o.value === value && <Icon name="check" className="tick" />}</li>
+              onPointerMove={(e) => { const at = `${e.clientX},${e.clientY}`; if (rest.current && rest.current !== at) setAct(i); rest.current = at; }} onClick={() => choose(i)}>{o.label}{o.value === value && <Icon name="check" className="tick" />}</li>
           ))}
         </ul>
       )}
