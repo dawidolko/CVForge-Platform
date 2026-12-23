@@ -54,7 +54,8 @@ async function shoot(query, name) {
   const png = await page.locator('#render').screenshot();
   pictures[name] = await toWebp(png, 900, 1273);
   writeFileSync(`public/renders/${name}.webp`, pictures[name]);
-  writeFileSync(`public/renders/${name}-s.webp`, await toWebp(png, 360, 509));
+  writeFileSync(`public/renders/${name}-s.webp`, await toWebp(png, 560, 792));
+  if (query.startsWith('template')) writeFileSync(`public/renders/${name}-n.webp`, await toWebp(png, 168, 238));
 }
 
 if (only !== 'shots') {
