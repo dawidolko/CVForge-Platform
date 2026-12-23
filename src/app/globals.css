@@ -93,7 +93,7 @@ body {
   .prose-cv p + p { margin-top: 0.9rem; }
   .prose-cv ul { list-style: square; padding-left: 1.2rem; margin-top: 0.8rem; }
   .prose-cv li::marker { color: var(--color-saffron); }
-  .prose-cv a { color: var(--color-saffron); text-decoration: underline; text-underline-offset: 3px; }
+  .prose-cv a:not(.btn) { color: var(--color-saffron); text-decoration: underline; text-underline-offset: 3px; }
   .link { color: var(--color-saffron); text-decoration: underline; text-underline-offset: 3px; }
 
   .shot { display: block; width: 100%; height: auto; aspect-ratio: 210 / 297; background: #fff; border-radius: 2px; box-shadow: 0 2px 4px rgb(20 17 16 / 0.18), 0 18px 40px -12px rgb(20 17 16 / 0.35); transition: transform 0.25s ease, box-shadow 0.25s ease; }
