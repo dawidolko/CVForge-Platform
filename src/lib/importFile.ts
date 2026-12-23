@@ -70,6 +70,12 @@ export function fromText(text: string): Resume {
   }
   const line = top.slice(0, 8).find((l) => l.includes('|') || l.includes('•') || l.includes('·'));
   contact.location = line?.split(/[|•·]/).map((x) => x.trim()).find((x) => /^\p{Lu}[\p{L} -]+$/u.test(x) && x !== contact.fullName && x !== contact.jobTitle) ?? '';
+  if (!contact.location) {
+    // Contact data set side by side without separators: what is left of the line is the town.
+    const row = top.slice(0, 8).find((l) => contact.email && l.includes(contact.email)) ?? '';
+    const rest = row.replace(contact.email, '').replace(contact.phone, '').replace(/\S+\.\S+/g, '').replace(/[|•·,]/g, ' ').trim();
+    if (/^\p{Lu}[\p{L} -]{2,30}$/u.test(rest)) contact.location = rest;
+  }
   const some = (kind: Kind, entries: Entry[]) => (entries.length ? [makeSection(kind, { entries })] : []);
   return { contact, photo: emptyPhoto(), clause: text.match(/(Wyrażam zgodę[\s\S]{20,600}?(?:2016\/679(?:\s*\(RODO\))?|\(?RODO\)?)\.?)/i)?.[1].replace(/\s+/g, ' ') ?? '', sections: [makeSection('summary', { text: parsed.summary }), ...some('experience', parsed.experience), ...some('education', parsed.education), ...some('skills', parsed.skills), ...some('languages', parsed.languages)] };
 }

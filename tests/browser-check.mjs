@@ -71,10 +71,29 @@ for (const width of [320, 360, 390, 768, 1024, 1440]) await step(`no sideways sc
 if (axe) for (const theme of ['light', 'dark']) for (const path of pages) await step(`axe ${theme} ${path}`, async () => {
   const q = await open(path, path.length % 2 ? 1280 : 390, 900, theme);
   if (path.includes('kreator')) { await q.locator('.starts button').nth(2).click(); await q.waitForTimeout(300); }
+  if (path === '/pl/kreator/' && theme === 'dark') { await q.locator('.ed-bar button').nth(3).click(); await q.waitForTimeout(300); }
   await q.evaluate(axe);
   const bad = await q.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((v) => `${v.id} x${v.nodes.length} ${v.nodes[0].target} ${v.nodes[0].any[0]?.message ?? ''}`));
   await q.context().close();
   assert.equal(bad.join(' | '), '');
+});
+await step('content pages stay light and quick', async () => {
+  for (const path of ['/pl/', '/pl/poradniki/cv-ze-zdjeciem/', '/examples/cook/']) {
+    const q = await open('/robots.txt', 390, 844);
+    const cdp = await q.context().newCDPSession(q);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 90000 });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    let script = 0;
+    q.on('response', async (r) => { if (/\.js(\?|$)/.test(r.url())) { const b = await r.body().catch(() => ''); script += b.length; if (b.includes('ed-stage')) script += 1e9; } });
+    await q.goto(base + path, { waitUntil: 'load' });
+    await q.waitForTimeout(1500);
+    const [lcp, cls] = await q.evaluate(() => new Promise((ok) => { let l = 0; let c = 0; new PerformanceObserver((x) => { l = x.getEntries().at(-1).startTime; }).observe({ type: 'largest-contentful-paint', buffered: true }); new PerformanceObserver((x) => { for (const e of x.getEntries()) if (!e.hadRecentInput) c += e.value; }).observe({ type: 'layout-shift', buffered: true }); setTimeout(() => ok([Math.round(l), c]), 300); }));
+    console.log(`     ${path} LCP ${lcp} ms, CLS ${cls.toFixed(3)}, scripts ${Math.round(script / 1024)} kB unpacked`);
+    await q.context().close();
+    assert.ok(script < 1e9, 'editor code on a content page');
+    assert.ok(cls < 0.02, `CLS ${cls}`);
+  }
 });
 await browser.close();
 console.log(problems.length ? `console:\n${[...new Set(problems)].slice(0, 8).join('\n')}` : 'no console errors', '\nfailed', failed);

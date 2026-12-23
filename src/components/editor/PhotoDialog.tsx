@@ -5,7 +5,7 @@ import type { Photo } from '@/lib/model';
 import { cleanPhoto, drawPhoto, loadImage, PHOTO_RATIO } from '@/lib/files';
 import { templateInfo } from '@/lib/templates';
 import { Icon } from '../ui/icons';
-import { Button, Dialog, Segmented, Slider } from '../ui/kit';
+import { Button, Dialog, Select, Slider } from '../ui/kit';
 import { useEditor } from './context';
 
 export function PhotoDialog({ first, onClose }: { first?: File; onClose: () => void }) {
@@ -55,7 +55,7 @@ export function PhotoDialog({ first, onClose }: { first?: File; onClose: () => v
   };
   return (
     <Dialog title={t('Photo', 'Zdjęcie')} closeLabel={t('Close', 'Zamknij')} width={p.original ? 680 : 520} onClose={onClose}
-      footer={p.original ? <><Button kind="danger" size={40} style={{ marginRight: 'auto' }} onClick={() => { setResume((r) => ({ ...r, photo: { ...r.photo, src: '', original: '' } }), false); onClose(); }}>{t('Remove', 'Usuń zdjęcie')}</Button><Button size={40} icon="upload" onClick={() => input.current?.click()}>{t('Other photo', 'Inne zdjęcie')}</Button><Button size={40} kind="primary" disabled={!img} onClick={save}>{t('Use this photo', 'Wstaw zdjęcie')}</Button></> : undefined}>
+      footer={p.original ? <><Button kind="danger" size={40} className="first" onClick={() => { setResume((r) => ({ ...r, photo: { ...r.photo, src: '', original: '' } }), false); onClose(); }}>{t('Remove', 'Usuń zdjęcie')}</Button><Button size={40} icon="upload" onClick={() => input.current?.click()}>{t('Other photo', 'Inne zdjęcie')}</Button><Button size={40} kind="primary" disabled={!img} onClick={save}>{t('Use this photo', 'Wstaw zdjęcie')}</Button></> : undefined}>
       <input ref={input} type="file" accept="image/*" hidden onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
       {error && <p className="callout bad" role="alert">{error}</p>}
       {!p.original ? (
@@ -71,7 +71,7 @@ export function PhotoDialog({ first, onClose }: { first?: File; onClose: () => v
             <p className="note" style={{ textAlign: 'center' }}>{t('Drag the picture to move it', 'Przeciągnij zdjęcie, aby je przesunąć')}</p>
           </div>
           <div className="stack">
-            <Segmented label={t('Shape', 'Kształt')} value={shape} onChange={(s) => put({ shape: s })} options={[{ value: 'circle', label: t('Circle', 'Koło') }, { value: 'rounded', label: t('Soft', 'Miękki') }, { value: 'square', label: t('Square', 'Kwadrat') }, { value: 'portrait', label: '35:45' }]} />
+            <Select label={t('Shape', 'Kształt')} value={shape} onChange={(s) => put({ shape: s })} options={[{ value: 'circle', label: t('Circle', 'Koło') }, { value: 'rounded', label: t('Rounded corners', 'Zaokrąglone rogi') }, { value: 'square', label: t('Square', 'Kwadrat') }, { value: 'portrait', label: t('Portrait 35:45', 'Portret 35:45') }]} />
             <Slider label={t('Zoom', 'Powiększenie')} unit="%" min={100} max={300} step={1} value={Math.round(p.zoom * 100)} onChange={(v) => put({ zoom: v / 100 })} />
             <Slider label={t('Brightness', 'Jasność')} unit="%" min={60} max={150} step={1} value={Math.round(p.brightness * 100)} onChange={(v) => put({ brightness: v / 100 })} />
             <Button icon="refresh" size={40} onClick={() => put({ rotate: (p.rotate + 90) % 360 })}>{t('Turn by 90°', 'Obróć o 90°')}</Button>

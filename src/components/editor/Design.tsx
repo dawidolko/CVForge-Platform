@@ -109,7 +109,7 @@ export function PropertiesPanel() {
   const two = templateInfo(settings.template).layout !== 'single';
   return (
     <div className="pad stack">
-      <div className="formhead" style={{ marginBottom: 0 }}><h2>{targetName(resume, x, lang, t)}</h2><IconButton icon="close" kind="quiet" end label={t('Back to design', 'Wróć do wyglądu')} onClick={() => ed.select(null)} /></div>
+      <div className="formhead" style={{ margin: '-4px -6px 0 0' }}><h2>{targetName(resume, x, lang, t)}</h2><IconButton icon="close" kind="quiet" end label={t('Back to design', 'Wróć do wyglądu')} onClick={() => ed.select(null)} /></div>
       {x.type !== 'photo' && x.type !== 'header' && x.type !== 'contact' && (
         <div className="field"><span className="lab">{t('Selected text', 'Zaznaczony tekst')}</span>
           <div style={{ display: 'flex', gap: 6 }} onPointerDown={(e) => e.preventDefault()}>

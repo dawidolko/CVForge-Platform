@@ -233,7 +233,7 @@ function SectionForm({ section: s }: { section: Section }) {
               </div>
             );
           }} />
-          {shape === 'levels' && <p className="note">{t('Choose dots or a bar for levels under Design, Details.', 'Kropki lub pasek zamiast tekstu wybierzesz w: Wygląd, Szczegóły.')}</p>}
+          {shape === 'levels' && <p className="note">{t('Choose dots or a bar for levels under Design, Details.', 'Kropki lub pasek zamiast tekstu wybierzesz w: Wygląd, Detale.')}</p>}
         </>
       )}
     </>

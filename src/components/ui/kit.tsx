@@ -211,11 +211,11 @@ export function Dialog({ title, onClose, children, footer, width, closeLabel }: 
   const id = useId();
   useEffect(() => {
     const d = ref.current;
-    if (d && !d.open) d.showModal();
+    if (d && !d.open) { d.showModal(); if (!d.querySelector('[autofocus]')) d.querySelector('h2')?.focus(); }
   }, []);
   return (
     <dialog ref={ref} className="dlg" aria-labelledby={id} style={width ? ({ '--w': `${width}px` } as React.CSSProperties) : undefined} onCancel={(e) => { e.preventDefault(); onClose(); }} onPointerDown={(e) => e.target === ref.current && onClose()}>
-      <header><h2 id={id}>{title}</h2><IconButton icon="close" kind="quiet" label={closeLabel} end onClick={onClose} /></header>
+      <header><h2 id={id} tabIndex={-1}>{title}</h2><IconButton icon="close" kind="quiet" label={closeLabel} end onClick={onClose} /></header>
       <div className="body">{children}</div>
       {footer && <footer>{footer}</footer>}
     </dialog>
