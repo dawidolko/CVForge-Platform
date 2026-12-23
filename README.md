@@ -6,7 +6,7 @@
 
 > 📄 **A CV builder that works on the sheet itself**: click a line to rewrite it, drag any part, add a photo, check it, print it.
 
-**CVForge** has no separate form and preview. The text you click is the text on the paper. It comes with 25 templates, a CV check of 84 written-down rules in Polish and English, and exports to PDF, DOCX, TXT, PNG and JSON.
+**CVForge** has no separate form and preview. The text you click is the text on the paper. It comes with 25 templates, a CV check of 86 written-down rules in Polish and English, and exports to PDF, DOCX, TXT, PNG and JSON.
 
 There is no backend, no account and no upload. The site is prerendered to files and served by GitHub Pages; your CV lives in your own browser and leaves it only when you export it yourself.
 
@@ -30,11 +30,11 @@ There is no backend, no account and no upload. The site is prerendered to files 
 - **25 templates** in seven groups, each drawn separately, with live thumbnails of your own data.
 - **Design**: 12 open fonts with Polish letters, colours with a contrast warning, sizes, margins, side column by dragging, heading and point styles, A4 or US Letter, page numbers, fit on one page.
 - **21 kinds of sections**: the usual ones plus certificates, awards, publications, references, driving licences, links, QR code, signature and four free kinds.
-- **CV check**: 84 rules in six areas, each with a reason, the place on the sheet and, where it is safe, a correction with undo. Also at `/cv-checker/` for a dropped PDF or DOCX.
+- **CV check**: 86 rules in six areas, each with a reason, the place on the sheet and, where it is safe, a correction with undo. Also at `/cv-checker/` for a dropped PDF or DOCX.
 - **Fit to an advert**: requirements are split into musts and extras and matched by word forms and synonyms, with the place that proves each one.
-- **Files**: import PDF, DOCX, LinkedIn's data export, JSON Resume; export PDF with selectable text and links, DOCX, TXT, PNG, JSON.
-- **Several CVs**, named versions, undo and redo for everything, a cover letter in the same design.
-- **Pages people search for**: every template, 24 example CVs and ten guides, in English and Polish.
+- **Files**: import PDF, DOCX, LinkedIn's data export, JSON Resume; export PDF with selectable text and links (through the browser's print window), DOCX with colours, links and the photo, TXT, PNG, JSON.
+- **Several CVs**, named versions, undo and redo for everything, a cover letter in the same design, typed on its own sheet.
+- **Pages people search for**: every template, 24 example CVs with advert words, rewritten lines and questions for the job, ten guides and the open list of check rules, in English and Polish.
 
 ---
 

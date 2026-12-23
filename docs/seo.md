@@ -31,6 +31,7 @@ What people type, which page answers it, and what each page says about itself. P
 - Structured data only for what is on the page: `WebApplication` on the tools, `ItemList` on the galleries, `Article` and `FAQPage` on guides, `BreadcrumbList` everywhere below the home page. No ratings, because there are none.
 - Every page is linked from the navigation, the footer or its gallery, and links on to related pages and to the editor in the right state (`?template=`, `?example=`, `#photo`, `#letter`).
 - Addresses of version 2 are unchanged, so no redirects were needed. If one ever changes, leave a static page with a canonical link and a refresh at the old address.
+- An example page answers more than the sample itself: words from adverts for the job, vague lines rewritten, and questions (`src/content/trades-*.ts`). The checker page lists every rule with its reason. A page with nothing of its own to say is not added.
 - The editor's code is not loaded on content pages; `tests/browser-check.mjs` checks it together with LCP and CLS on a slow phone profile.
 
 ## Titles and descriptions
