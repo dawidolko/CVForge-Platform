@@ -1,12 +1,12 @@
 <p align="center">
-  <a href="https://cvforge.dawidolko.pl/"><img src="docs/readme/banner.webp" alt="CVForge: web platform. The preview is the print" width="100%"></a>
+  <a href="https://cvforge.dawidolko.pl/"><img src="docs/screenshots/editor.webp" alt="The CVForge editor: outline on the left, the real sheet in the middle, templates on the right" width="100%"></a>
 </p>
 
 # CVForge
 
-> 📄 **The preview is the print** — a CV builder with an ATS check, rendering the same A4 sheet on screen and on paper
+> 📄 **A CV builder that works on the sheet itself**: click a line to rewrite it, drag any part, add a photo, check it, print it.
 
-**CVForge** turns a form into a finished CV. Fill in your details, choose one of ten templates, see the text an applicant tracking system would read, and save an A4 sheet that looks exactly like the preview.
+**CVForge** has no separate form and preview. The text you click is the text on the paper. It comes with 25 templates, a CV check of 86 written-down rules in Polish and English, and exports to PDF, DOCX, TXT, PNG and JSON.
 
 There is no backend, no account and no upload. The site is prerendered to files and served by GitHub Pages; your CV lives in your own browser and leaves it only when you export it yourself.
 
@@ -24,60 +24,48 @@ There is no backend, no account and no upload. The site is prerendered to files 
 
 ## 🎯 Key Features
 
-- **Robot view**: beside the sheet, the plain text a parser reads, in its order. Each fault jumps to the field that causes it.
-- **The preview is the print**: one A4 element is scaled on screen and sent to the printer, with page breaks between whole entries.
-- **Full-screen builder** (`/builder/`, `/pl/kreator/`): section rail, form and live sheet; on a phone a switch and a thumb bar.
-- **Several CVs**: a version for every job, with duplicate, rename, delete, undo, redo and autosave.
-- **Your structure**: reorder sections and entries by drag or keyboard, hide them, add your own, add a cropped photo if you want one.
-- **Ten templates**, each marked as single-column or made for human readers; eight accents, four font pairs, three densities.
-- **Job match** against a pasted advert and a **line coach** for bullet points. Neither invents anything.
-- **Cover letter** with the same look.
-- **Export and import**: PDF through print, DOCX, plain text, JSON Resume, JSON backup; PDF import with review.
-- **Pages people search for**: every template, twelve example CVs and four guides, in English and Polish.
-- **Nothing leaves the device**: a static site with no server, no account and no third-party requests.
+- **Edit in place**: every text on the sheet is editable, with bold, italic and links; the form beside it stays in step.
+- **Drag anything**: sections, entries, points, skills and contact items, between columns and pages, with an insertion line. Alt and the arrow keys do the same.
+- **Photo**: drop, paste or choose; crop, zoom, turn, brightness, four shapes including 35:45. EXIF is removed and every template has a designed place for it.
+- **25 templates** in seven groups, each drawn separately, with live thumbnails of your own data.
+- **Design**: 12 open fonts with Polish letters, colours with a contrast warning, sizes, margins, side column by dragging, heading and point styles, A4 or US Letter, page numbers, fit on one page.
+- **21 kinds of sections**: the usual ones plus certificates, awards, publications, references, driving licences, links, QR code, signature and four free kinds.
+- **CV check**: 86 rules in six areas, each with a reason, the place on the sheet and, where it is safe, a correction with undo. Also at `/cv-checker/` for a dropped PDF or DOCX.
+- **Fit to an advert**: requirements are split into musts and extras and matched by word forms and synonyms, with the place that proves each one.
+- **Files**: import PDF, DOCX, LinkedIn's data export, JSON Resume; export PDF with selectable text and links (through the browser's print window), DOCX with colours, links and the photo, TXT, PNG, JSON.
+- **Several CVs**, named versions, undo and redo for everything, a cover letter in the same design, typed on its own sheet.
+- **Pages people search for**: every template, 24 example CVs with advert words, rewritten lines and questions for the job, ten guides and the open list of check rules, in English and Polish.
 
 ---
 
 ## 🖼️ Screenshots
 
-| The forge | The builder |
+| Home page | Photo |
 | --- | --- |
-| ![The hero: a CV sheet filling itself while a scanner line reads it](docs/screenshots/hero.webp) | ![The builder with sections, form and live A4 sheet](docs/screenshots/builder.webp) |
+| ![The home page with a working sample sheet](docs/screenshots/home.webp) | ![Cropping a photo in the editor](docs/screenshots/photo.webp) |
 
-| Robot view | Templates |
+| CV check | Templates |
 | --- | --- |
-| ![The parser view with an ATS readiness score](docs/screenshots/robot.webp) | ![The gallery of ten CV templates](docs/screenshots/templates.webp) |
+| ![Findings of the check beside the marked sheet](docs/screenshots/check.webp) | ![The gallery of CV templates by group](docs/screenshots/templates.webp) |
 
 | On a phone | An example CV page |
 | --- | --- |
-| ![The builder on a phone with the thumb bar](docs/screenshots/phone.webp) | ![A driver CV example with advice](docs/screenshots/example.webp) |
+| ![The editor on a phone with its bottom bar](docs/screenshots/phone.webp) | ![A cook CV example with advice](docs/screenshots/example.webp) |
 
 ---
 
-## 🔎 The ATS check
+## 🔎 The CV check
 
-| Rule | What it counts |
+| Area | Looks at |
 | --- | --- |
-| Contact details | E-mail shape, phone and town |
-| Job title | Present |
-| Profile | 150 to 700 characters |
-| Employment dates | Every position has a start date |
-| Descriptions | Positions described in points |
-| Numbers | Points that quantify |
-| Action verbs | At least half of the points open with one (English and Polish) |
-| Skills | 5 to 18 named |
-| Layout | One text column, no photo |
-| Length | 150 to 750 words |
-| Characters | No symbols that break text extraction |
-| Placeholders | No `[blank]` left from a pattern |
+| Reading by machines | Columns, contact data, section names, symbols, spaced-out letters, links |
+| Completeness | Job title, profile, education, skills, language levels, left-over sample text, consent clause |
+| Experience | Dates, gaps, overlaps, order, length of points, verbs, numbers, tense |
+| Language | Empty phrases, passive voice, repeated words, misspellings, quotation marks, dashes, one-letter words |
+| Form | Pages, type size, margins, contrast, photo on an English CV, link length |
+| Privacy | PESEL, document and account numbers, marital status, family, beliefs, health, street address |
 
----
-
-## 🎬 Demo
-
-<p align="center">
-  <img src="docs/readme/demo.webp" alt="CVForge: the hero, the builder and the robot view" width="80%">
-</p>
+The result is a count of rules met per area, never one score: no tool knows how a given employer's system is set up. Rules live in `src/lib/check/rules.ts`, their words in `texts.ts`, and each has a test.
 
 ---
 
@@ -86,26 +74,25 @@ There is no backend, no account and no upload. The site is prerendered to files 
 | Technology | Role |
 | --- | --- |
 | Next.js 16 (static export) | Every page is prerendered to files |
-| React 19, TypeScript 5 | The CV model is a type shared by templates and exports |
-| Tailwind CSS 4 | Design tokens and layout; the sheet has its own stylesheet |
-| pdf.js, fflate | PDF import and DOCX export, both loaded only when used |
+| React 19, TypeScript 5 | One document model shared by the editor, templates, check and exports |
+| Tailwind CSS 4 | Reset and tokens; controls, site, editor and sheet have their own stylesheets |
+| pdf.js, fflate, uqr | PDF import, DOCX and ZIP, QR codes; each loaded only when used |
 | GitHub Actions and Pages | Type check, lint, tests, build and export check before publishing |
 
 ---
 
 ## 🎨 Design
 
-A forge beside a print shop: soot and ember for the hero and dark theme, zinc and white paper for the light one. Display type is Big Shoulders, text is Archivo, and what the robot reads is set in IBM Plex Mono. The sheet stays ink on white in both themes, because that is what the printer produces.
+A light, precise document tool: cool grey workspace, white panels, one deep green for actions, marker yellow only for "look here" on the sheet, red and amber only for findings. The interface is set in Instrument Sans; character comes from the documents. The dark theme uses neutral greys and keeps the sheet white, because that is what the printer produces.
 
 ---
 
 ## ♿ Accessibility
 
-- Every input has a label; reordering works from the keyboard with the arrow keys on each handle.
-- Dialogs use the native element, status messages are announced, and there is a skip link.
-- With reduced motion the hero is a still, complete sheet; otherwise it has a pause button.
-- axe-core reported no violations on the main pages in both themes when this was written.
-- The shared accessibility panel changes text size, contrast, font and motion.
+- One set of controls (`components/ui/kit.tsx`) with labels, visible focus and 44 px targets on touch screens.
+- Everything that can be dragged can be moved with the keyboard; dialogs are native; messages are announced.
+- Reduced motion is respected. The shared accessibility panel changes text size, contrast, font and motion.
+- `tests/browser-check.mjs` runs axe-core on the main pages in both themes.
 
 ---
 
@@ -113,19 +100,20 @@ A forge beside a print shop: soot and ember for the hero and dark theme, zinc an
 
 ```
 src/
-  lib/          model, templates, pagination, robot view, ATS rules, job match,
-                line coach, JSON Resume, DOCX, PDF text parsing, library, history
-  components/   cv/ (the sheet, ten looks in cv.css), builder/, the forge hero, pages
-  content/      copy in both languages, example CVs, guides
+  lib/          model, ops (pure edits), templates, pagination, history, library, imports, exports
+  lib/check/    rules, words, advert match
+  components/   cv/ (the sheet and its looks), editor/, ui/ (controls), pages and navigation
+  content/      copy in both languages, example CVs, guides, the sample person
   app/          two root layouts (en, pl), pages, sitemap, share-picture list
-scripts/        copy-pdfjs.mjs, render-images.mjs
-tests/          node:test unit tests and the export check
+scripts/        fonts.py, portraits.mjs, render-images.mjs, copy-pdfjs.mjs
+tests/          node:test unit tests, export check, browser walk-through
+docs/seo.md     phrases, the page answering each, titles and descriptions
 ```
 
-- One template engine (`components/cv/Sheet.tsx`) writes the markup; `lib/templates.ts` picks the columns and `cv.css` the look.
-- `Paper.tsx` measures the blocks and asks `lib/paginate.ts` which ones move to the next page. Printing clones that sheet.
-- The builder keeps its whole library in an undo history and saves it to `localStorage`.
-- The score counts twelve rules in `lib/ats.ts`. It is a checklist, not a promise about any employer's system.
+- `components/cv/Sheet.tsx` draws every template. Pages use it with plain text; the editor passes its own editable text component, so content pages never load editor code.
+- `lib/ops.ts` holds every edit as a pure function on paths such as `e:ID:title`; the canvas, the forms and the check all use it.
+- `Paper.tsx` measures the blocks and `lib/paginate.ts` decides which move to the next page, on screen and in print alike.
+- Each font is one file with Latin and Polish letters. Split files would break words inside the PDF.
 
 ---
 
@@ -139,13 +127,15 @@ npm run dev        # http://localhost:3000
 npm run verify     # types, lint, unit tests, build, export check
 ```
 
-Template pictures, share pictures and icons are committed. After changing a template or an example, redraw them:
+Pictures of templates, share pictures, screenshots and icons are committed. After changing a template or the editor, redraw them from a build:
 
 ```bash
 npm run build && PLAYWRIGHT_CORE=/path/to/playwright-core/index.mjs CHROME_PATH=/path/to/headless-chromium npm run images && npm run build
 ```
 
-Fonts are under the SIL Open Font License; the texts are in `public/fonts/OFL.txt`.
+The browser walk-through needs a server on `out/`: `BASE=http://localhost:3000 AXE=/path/to/axe.min.js node tests/browser-check.mjs`.
+
+Fonts are under the SIL Open Font License; the texts are in `public/fonts/OFL.txt`. The portraits are drawn by `scripts/portraits.mjs`.
 
 ---
 

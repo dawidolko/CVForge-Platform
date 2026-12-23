@@ -1,19 +1,24 @@
 /* The four guides in both languages. Legal statements go no further than the sources they name. */
 import type { Locale } from '@/lib/model';
 
-export type Section = { h: string; p?: string[]; list?: string[]; quote?: string };
+import type { TemplateId } from '@/lib/model';
+import { GUIDE_EXTRA } from './guides-extra';
+import { MORE_GUIDES } from './guides-more';
+
+export type Section = { h: string; p?: string[]; list?: string[]; quote?: string; table?: string[][] };
 export type GuideText = {
   slug: string; name: string; h1: string; title: string; description: string; intro: string;
-  sections: Section[]; sources?: [string, string][];
+  sections: Section[]; sources?: [string, string][]; faq?: [string, string][];
 };
-export type Guide = { id: string } & Record<Locale, GuideText>;
+/** picture: the template shown beside the text; open: the state the button opens the editor in. */
+export type Guide = { id: string; picture?: TemplateId; open?: string } & Record<Locale, GuideText>;
 
 const EURLEX_EN: [string, string] = ['Regulation (EU) 2016/679 (GDPR), EUR-Lex', 'https://eur-lex.europa.eu/eli/reg/2016/679/oj'];
 const EURLEX_PL: [string, string] = ['Rozporządzenie (UE) 2016/679 (RODO), EUR-Lex', 'https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=pl'];
 const KP_PL: [string, string] = ['Kodeks pracy (Dz.U. 1974 nr 24 poz. 141), ISAP: art. 22¹, 22¹a, 22¹b', 'https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19740240141'];
 const KP_EN: [string, string] = ['Polish Labour Code (Dz.U. 1974 no. 24 item 141), ISAP, in Polish: art. 22¹, 22¹a, 22¹b', KP_PL[1]];
 
-export const GUIDES: Guide[] = [
+const BASE: Guide[] = [
   {
     id: 'write',
     en: {
@@ -26,7 +31,7 @@ export const GUIDES: Guide[] = [
         { h: 'A profile that says something', p: ['Name your trade, the years, the setting and what you want next. Skip “hard-working team player”: everyone writes it and nobody can check it.'], quote: 'Sales assistant with four years on busy shop floors. Comfortable opening, closing and training new starters. Looking for a full-time role with weekends.' },
         { h: 'Bullet points with results', p: ['Open with a verb, say what you did, then how much or how often. A number you can defend in an interview is worth more than a round impressive one.'], list: ['Weak: Responsible for deliveries', 'Better: Completed 14 to 18 chilled deliveries a day with a 98% on-time rate'] },
         { h: 'Length, photo and dates', p: ['One page is enough for most people with less than ten years of work. Use two when the second page earns its place.', 'Whether to add a photo depends on the country. In the United Kingdom and the United States it is usually left out. CVForge keeps it off unless you add one.', 'Write dates the same way everywhere, for example 03.2022 to present.'] },
-        { h: 'Before you send it', list: ['Read it aloud once', 'Check the phone number digit by digit', 'Name the file cv-firstname-lastname.pdf', 'Read the robot view: is anything missing or out of order?'] },
+        { h: 'Before you send it', list: ['Read it aloud once', 'Check the phone number digit by digit', 'Name the file cv-firstname-lastname.pdf', 'Read the text view: is anything missing or out of order?'] },
       ],
     },
     pl: {
@@ -39,13 +44,13 @@ export const GUIDES: Guide[] = [
         { h: 'Podsumowanie, które coś mówi', p: ['Nazwij swój zawód, staż, środowisko pracy i to, czego szukasz. Pomiń „pracowitość i umiejętność pracy w zespole”: pisze to każdy i nikt tego nie sprawdzi.'], quote: 'Sprzedawczyni z czteroletnim doświadczeniem w ruchliwych sklepach. Samodzielnie otwieram i zamykam, szkolę nowe osoby. Szukam pełnego etatu, pracuję w weekendy.' },
         { h: 'Punkty z efektami', p: ['Zacznij od czasownika, powiedz, co robiłeś, a potem ile lub jak często. Liczba, którą obronisz na rozmowie, jest warta więcej niż okrągła i efektowna.'], list: ['Słabo: Odpowiedzialność za dostawy', 'Lepiej: Realizowałem od 14 do 18 dostaw chłodniczych dziennie, 98% na czas'] },
         { h: 'Długość, zdjęcie i daty', p: ['Jedna strona wystarcza większości osób z mniej niż dziesięcioletnim stażem. Dwie są w porządku, gdy druga na to zasługuje.', 'Zdjęcie nie jest obowiązkowe: nie ma go na liście danych, których pracodawca może żądać z art. 22¹ Kodeksu pracy. W CVForge jest domyślnie wyłączone.', 'Daty zapisuj wszędzie tak samo, na przykład 03.2022 – obecnie.'] },
-        { h: 'Zanim wyślesz', list: ['Przeczytaj całość raz na głos', 'Sprawdź numer telefonu cyfra po cyfrze', 'Nazwij plik cv-imie-nazwisko.pdf', 'Zajrzyj w widok robota: czy nic nie zginęło i nie zmieniło kolejności?'] },
+        { h: 'Zanim wyślesz', list: ['Przeczytaj całość raz na głos', 'Sprawdź numer telefonu cyfra po cyfrze', 'Nazwij plik cv-imie-nazwisko.pdf', 'Zajrzyj w widok tekstu: czy nic nie zginęło i nie zmieniło kolejności?'] },
       ],
       sources: [KP_PL],
     },
   },
   {
-    id: 'ats',
+    id: 'ats', picture: 'plain',
     en: {
       slug: 'cv-for-ats', name: 'CV for ATS', h1: 'How to write a CV for ATS',
       title: 'ATS-friendly CV: what the software reads | CVForge',
@@ -55,7 +60,7 @@ export const GUIDES: Guide[] = [
         { h: 'What survives', p: ['Plain text in one column, standard headings and dates next to the job they belong to come through most reliably.'], list: ['One column', 'Headings such as Work experience, Education, Skills', 'Contact details in the body, not in a picture', 'A PDF with selectable text, or DOCX when the form asks for it'] },
         { h: 'What gets lost or scrambled', list: ['Text inside images, including skill bars and icons', 'Two columns that are read straight across', 'Decorative symbols and emoji', 'A scanned or photographed CV'] },
         { h: 'Keywords without cheating', p: ['Use the advert’s own words for things you really did. If it says “stock replenishment” and you wrote “filling shelves”, use theirs.', 'Do not paste hidden words or a list of skills you do not have. A person reads the CV next, and the interview will ask.'] },
-        { h: 'Check your own file', p: ['Open the PDF, select all, copy, and paste into a plain text editor. What you see is close to what a parser gets. The robot view in CVForge shows the same idea while you type, with faults marked.', 'Systems differ between employers, so no checker can promise a pass.'] },
+        { h: 'Check your own file', p: ['Open the PDF, select all, copy, and paste into a plain text editor. What you see is close to what a parser gets. The “As text” tab of the check in CVForge shows the same idea while you type, with faults marked.', 'Systems differ between employers, so no checker can promise a pass.'] },
       ],
     },
     pl: {
@@ -67,12 +72,12 @@ export const GUIDES: Guide[] = [
         { h: 'Co przechodzi bez strat', p: ['Zwykły tekst w jednej kolumnie, standardowe nagłówki i daty przy stanowisku, którego dotyczą.'], list: ['Jedna kolumna', 'Nagłówki: Doświadczenie zawodowe, Wykształcenie, Umiejętności', 'Dane kontaktowe w treści, nie na obrazku', 'PDF z zaznaczalnym tekstem albo DOCX, gdy formularz o to prosi'] },
         { h: 'Co ginie lub się miesza', list: ['Tekst na obrazkach, w tym paski umiejętności i ikony', 'Dwie kolumny czytane w poprzek', 'Ozdobne symbole i emoji', 'CV zeskanowane lub sfotografowane'] },
         { h: 'Słowa kluczowe bez oszukiwania', p: ['Używaj słów z ogłoszenia dla rzeczy, które naprawdę robiłeś. Jeśli piszą „wykładanie towaru”, nie pisz „układanie na półkach”.', 'Nie wklejaj ukrytych słów ani umiejętności, których nie masz. Potem CV czyta człowiek, a na rozmowie o to zapyta.'] },
-        { h: 'Sprawdź własny plik', p: ['Otwórz PDF, zaznacz wszystko, skopiuj i wklej do prostego edytora. To, co widzisz, jest bliskie temu, co dostaje parser. Widok robota w CVForge pokazuje to w trakcie pisania i zaznacza błędy.', 'Systemy różnią się u pracodawców, więc żaden test nie obieca przejścia.'] },
+        { h: 'Sprawdź własny plik', p: ['Otwórz PDF, zaznacz wszystko, skopiuj i wklej do prostego edytora. To, co widzisz, jest bliskie temu, co dostaje parser. Zakładka „Jako tekst” w sprawdzaniu CVForge pokazuje to w trakcie pisania i zaznacza błędy.', 'Systemy różnią się u pracodawców, więc żaden test nie obieca przejścia.'] },
       ],
     },
   },
   {
-    id: 'letter',
+    id: 'letter', picture: 'executive', open: '#letter',
     en: {
       slug: 'cover-letter', name: 'Cover letter', h1: 'How to write a cover letter',
       title: 'How to write a cover letter, with a pattern | CVForge',
@@ -81,7 +86,7 @@ export const GUIDES: Guide[] = [
       sections: [
         { h: 'Four short paragraphs', list: ['Which role, and why this employer in particular', 'The strongest thing you bring, with one concrete proof', 'A second point that matches the advert', 'When you can start and that you would like to talk'] },
         { h: 'A pattern to fill in', quote: 'I am applying for the [role] at [company]. I noticed [something specific about them].\n\nIn my current role I [did what], which [result].\n\nYou ask for [requirement from the advert]. I have [your evidence].\n\nI can start [when] and would be glad to talk.' },
-        { h: 'Keep it honest and short', p: ['Under 300 words is plenty. Use the person’s name when the advert gives it. Replace every blank before sending: the robot view marks any that remain in your CV, and you should read the letter once more yourself.'] },
+        { h: 'Keep it honest and short', p: ['Under 300 words is plenty. Use the person’s name when the advert gives it. Replace every blank before sending: the text view marks any that remain in your CV, and you should read the letter once more yourself.'] },
       ],
     },
     pl: {
@@ -130,5 +135,11 @@ export const GUIDES: Guide[] = [
 function CLAUSE_PL_TEXT() {
   return 'Wyrażam zgodę na przetwarzanie moich danych osobowych zawartych w CV przez [nazwa pracodawcy] w celu prowadzenia rekrutacji na stanowisko [nazwa stanowiska], zgodnie z art. 6 ust. 1 lit. a rozporządzenia (UE) 2016/679 (RODO).';
 }
+
+const extended = (g: Guide, lang: Locale): GuideText => {
+  const more = GUIDE_EXTRA[g.id]?.[lang];
+  return more ? { ...g[lang], sections: [...g[lang].sections, ...more.sections], faq: more.faq } : g[lang];
+};
+export const GUIDES: Guide[] = [...BASE.map((g) => ({ ...g, en: extended(g, 'en'), pl: extended(g, 'pl') })), ...MORE_GUIDES];
 
 export const findGuide = (lang: Locale, slug: string) => GUIDES.find((g) => g[lang].slug === slug);

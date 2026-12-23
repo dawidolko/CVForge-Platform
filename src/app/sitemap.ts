@@ -9,7 +9,7 @@ import { TEMPLATES } from '@/lib/templates';
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date().toISOString().slice(0, 10);
+  const lastModified = process.env.SITE_LASTMOD ?? '2026-12-23';
   const pairs = [
     ...Object.values(ROUTES),
     ...TEMPLATES.map((t) => templatePaths(t.id)),

@@ -2,7 +2,10 @@
 import type { Locale } from '@/lib/model';
 import { otherLang, ROUTES, SITE } from '@/lib/routes';
 import { SITE_COPY } from '@/content/site';
+import { navigation } from '@/content/nav';
 import { SiteHeader } from './SiteHeader';
+import { Icon } from './ui/icons';
+import './site.css';
 import { SiteFooter } from './SiteFooter';
 
 export function JsonLd({ data }: { data: object }) {
@@ -23,10 +26,8 @@ export function Page({ lang, paths, children }: { lang: Locale; paths: Record<Lo
   const other = paths[otherLang(lang)];
   return (
     <>
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[60] focus:bg-saffron focus:px-4 focus:py-2 focus:text-on-saffron">
-        {SITE_COPY[lang].skip}
-      </a>
-      <SiteHeader lang={lang} otherPath={other} />
+      <a href="#main-content" className="skip">{SITE_COPY[lang].skip}</a>
+      <SiteHeader lang={lang} otherPath={other} path={paths[lang]} builder={ROUTES.builder[lang]} {...navigation(lang)} />
       <main id="main-content">{children}</main>
       <SiteFooter lang={lang} otherPath={other} />
     </>
@@ -36,15 +37,18 @@ export function Page({ lang, paths, children }: { lang: Locale; paths: Record<Lo
 export function Crumbs({ lang, trail }: { lang: Locale; trail: [string, string][] }) {
   const all: [string, string][] = [[SITE_COPY[lang].home, ROUTES.home[lang]], ...trail];
   return (
-    <nav aria-label="Breadcrumb" className="text-sm text-ink-3">
-      <ol className="flex flex-wrap items-center gap-x-2">
-        {all.map(([name, path], i) => (
-          <li key={path} className="flex items-center gap-2">
-            {i > 0 && <span aria-hidden="true">/</span>}
-            {i === all.length - 1 ? <span aria-current="page">{name}</span> : <a href={path} className="inline-flex min-h-8 items-center underline underline-offset-4 pointer-coarse:min-h-11">{name}</a>}
-          </li>
-        ))}
-      </ol>
+    <nav aria-label={lang === 'pl' ? 'Ścieżka' : 'Breadcrumb'} className="crumbs">
+      <ol>{all.map(([name, path], i) => <li key={path}>{i === all.length - 1 ? <span aria-current="page">{name}</span> : <a href={path}>{name}</a>}</li>)}</ol>
     </nav>
+  );
+}
+
+/** Questions as native disclosures, readable without scripts, with matching structured data. */
+export function Faq({ title, items }: { title: string; items: [string, string][] }) {
+  return (
+    <section className="faq"><h2>{title}</h2>
+      {items.map(([q, a]) => <details key={q}><summary>{q}<Icon name="down" /></summary><p>{a}</p></details>)}
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }} />
+    </section>
   );
 }

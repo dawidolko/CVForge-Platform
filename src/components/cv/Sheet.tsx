@@ -1,210 +1,173 @@
-/* Draws one CV as A4 markup; the template decides the classes and columns, cv.css the look. */
-import type { Locale, Resume, SectionKey, Settings } from '@/lib/model';
-import { contactRows, dateRange, descriptionLines, sectionHasContent, sectionOrder } from '@/lib/model';
-import { LABELS } from '@/lib/labels';
+/* Draws one CV as markup. The template picks the parts and classes, cv.css the look; the editor passes its own text component. */
+import type { ContactKey, Locale, Resume, Section, Settings } from '@/lib/model';
+import { BULLETED, contactRows, dateRange, entryHasContent, FONTS, href, inSide, SHAPE, visibleSections } from '@/lib/model';
+import { LABELS, levelText, sectionTitle } from '@/lib/labels';
 import { templateInfo } from '@/lib/templates';
+import { Qr } from './Qr';
+import { StaticText, type TextComponent } from './text';
 
-const ASIDE: SectionKey[] = ['skills', 'languages'];
+const ICONS: Record<ContactKey, string> = {
+  email: 'M2 4h12v8.5H2zM2.4 4.4 8 9l5.6-4.6', phone: 'M3 2.5h2.6l1.2 3-1.6 1.2a8 8 0 0 0 4 4l1.3-1.6 3 1.2v2.6a1 1 0 0 1-1 1A10.6 10.6 0 0 1 2 3.5a1 1 0 0 1 1-1z',
+  location: 'M8 14.2S3.2 9.8 3.2 6.6a4.8 4.8 0 0 1 9.6 0C12.8 9.8 8 14.2 8 14.2zM8 8.2a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4z',
+  website: 'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12zM2 8h12M8 2c2 2 2.4 4 2.4 6S10 12 8 14M8 2C6 4 5.600 6 5.600 8S6 12 8 14', linkedin: 'M2.500 2.500h11v11h-11zM5 7v4M5 4.800v.1M7.800 11V7M7.800 8.800c0-2.200 3.200-2.400 3.200 0V11',
+  github: 'M6 13.500c-3 .8-3-1.500-4-1.800M10 14v-2.200c0-.7-.2-1.200-.5-1.500 1.900-.2 3.700-.9 3.700-4 0-.9-.3-1.600-.8-2.200.1-.4.300-1.200-.1-2.100 0 0-.8-.2-2.300.8a8 8 0 0 0-4 0C4.500 1.800 3.700 2 3.700 2c-.4.9-.2 1.700-.1 2.100-.5.600-.8 1.300-.8 2.200 0 3.100 1.800 3.800 3.700 4-.3.300-.5.700-.5 1.300V14',
+};
+const Icon = ({ name }: { name: ContactKey }) => (
+  <svg className="cv-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.300" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>
+);
 
-export function sheetClass(settings: Settings): string {
-  return `cv cv-t-${settings.template} cv-f-${settings.fontPair} cv-d-${settings.density}`;
+export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+export function sheetClass(s: Settings): string {
+  const t = templateInfo(s.template);
+  return `cv t-${t.id} l-${t.layout} h-${t.head} k-${s.heading === 'auto' ? t.heading : s.heading} n-${t.entry} b-${s.bullets} g-${s.tags === 'auto' ? t.tags : s.tags} f-${s.format}`;
+}
+const family = (id: Settings['font']) => `'${FONTS[id][0]}', ${FONTS[id][1]}`;
+/** Black or white, whichever reads better on the colour. */
+export function onColor(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#15181e' : '#ffffff';
+}
+export function sheetStyle(s: Settings): React.CSSProperties {
+  return {
+    '--accent': s.accent, ...(s.mark ? { '--cv-mark': s.mark } : {}), '--on-accent': onColor(s.accent), '--text': s.text, '--paper': s.paper, '--size': `${s.size}pt`, '--leading': s.leading, '--m': `${s.margin}mm`,
+    '--gap': s.gap, '--side': `${s.side}%`, '--side-n': s.side / 100, '--font': family(s.font), '--head-font': family(s.headFont),
+  } as React.CSSProperties;
 }
 
-export function sheetStyle(settings: Settings): React.CSSProperties {
-  return { '--cv-accent': settings.accent, '--cv-scale': settings.fontScale } as React.CSSProperties;
-}
+type Props = { resume: Resume; settings: Settings; lang: Locale; T?: TextComponent; edit?: boolean };
 
-export function initials(name: string): string {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-}
+export function Sheet({ resume, settings, lang, T = StaticText, edit = false }: Props) {
+  const t = templateInfo(settings.template);
+  const L = LABELS[lang];
+  const { contact, photo } = resume;
+  const hint = (en: string, pl: string) => (edit ? (lang === 'pl' ? pl : en) : undefined);
+  const single = t.layout === 'single';
 
-export function CvHeader({ resume, settings, lang, withContacts }: { resume: Resume; settings: Settings; lang: Locale; withContacts: boolean }) {
-  const contacts = contactRows(resume);
-  return (
-    <div className="cv-header">
-      {settings.template === 'monogram' && resume.contact.fullName && (
-        <span className="cv-mono" aria-hidden="true">{initials(resume.contact.fullName)}</span>
-      )}
+  const photoShape = photo.shape === 'auto' ? t.photo.shape : photo.shape;
+  let place = photo.place === 'auto' ? t.photo.place : photo.place;
+  if (single && place === 'side') place = 'right';
+  if (t.head === 'side') place = 'side';
+  const hasPhoto = Boolean(photo.src) && !photo.hidden;
+  const picture = hasPhoto && (
+    <img className={`cv-photo p-${photoShape}`} data-photo="" src={photo.src} alt={`${L.photo}: ${contact.fullName}`} width={350} height={photoShape === 'portrait' ? 450 : 350}
+      style={{ '--ph': photo.size / 100, '--pb': `${photo.border}px` } as React.CSSProperties} />
+  );
+
+  const rows = edit ? contactRows(contact) : contactRows(contact);
+  const contacts = rows.length > 0 && (
+    <ul className="cv-contacts" data-block>
+      {rows.map(({ key, value }) => {
+        const link = !edit && href(value, key);
+        const text = <T path={`c:${key}`} value={value} label={L.fields[key]} />;
+        return <li key={key} data-contact={key}>{settings.icons && <Icon name={key} />}{link ? <a href={link}>{text}</a> : text}</li>;
+      })}
+    </ul>
+  );
+  const header = (
+    <div className={`cv-head${hasPhoto && place !== 'side' ? ` has-photo at-${place}` : ''}`} data-head="">
+      {place !== 'side' && picture}
+      {t.head === 'mono' && !(hasPhoto && place === 'left') && contact.fullName && <span className="cv-mono" aria-hidden="true">{initials(contact.fullName)}</span>}
       <div className="cv-id">
-        <p className="cv-name">{resume.contact.fullName}</p>
-        {resume.contact.jobTitle && <p className="cv-title">{resume.contact.jobTitle}</p>}
-        {withContacts && contacts.length > 0 && (
-          <ul className="cv-contacts">
-            {contacts.map((row) => (
-              <li key={row.key}>{row.value}</li>
-            ))}
-          </ul>
-        )}
+        <T as="p" className="cv-name" path="c:fullName" value={contact.fullName} hint={hint('First and last name', 'Imię i nazwisko')} label={hint('Name', 'Imię i nazwisko')} />
+        <T as="p" className="cv-title" path="c:jobTitle" value={contact.jobTitle} hint={hint('Job title', 'Stanowisko')} label={hint('Job title', 'Stanowisko')} />
       </div>
-      {resume.photo && (
-        <img className="cv-photo" src={resume.photo} alt={LABELS[lang].photo} width={400} height={400} />
-      )}
+      {t.contacts === 'head' && contacts}
     </div>
   );
-}
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-  return (
-    <div className="cv-sec" data-section={id}>
-      <p className="cv-h">{title}</p>
-      <div className="cv-body">{children}</div>
-    </div>
-  );
-}
-
-function renderSection(key: SectionKey, resume: Resume, settings: Settings, lang: Locale) {
-  if (!sectionHasContent(resume, key)) return null;
-  const labels = LABELS[lang];
-  const bullets = (text: string) => {
-    const lines = descriptionLines(text);
-    return lines.length > 0 ? (
+  const bullets = (owner: string, text: string) => {
+    const list = edit ? (text === '' ? [] : text.split('\n')) : text.split('\n').filter((l) => l.trim());
+    return list.length > 0 && (
       <ul className="cv-bullets">
-        {lines.map((line, i) => (
-          <li key={i} data-block>{line}</li>
-        ))}
+        {list.map((line, i) => <li key={i} data-block data-bullet={i} data-owner={owner}><T path={`b:${owner}:${i}`} value={line} hint={hint('What you did and what came of it', 'Co zrobiono i jaki był efekt')} /></li>)}
       </ul>
-    ) : null;
+    );
   };
 
-  switch (key) {
-    case 'summary':
+  const body = (s: Section) => {
+    const shape = SHAPE[s.kind];
+    const bulleted = BULLETED.includes(s.kind);
+    const entries = s.entries.filter((e) => (!e.hidden && (edit || entryHasContent(e))));
+    if (shape === 'text') {
+      return bulleted ? bullets(s.id, edit && !s.text ? ' ' : s.text)
+        : <div data-block><T as="p" className="cv-text" path={`s:${s.id}:text`} value={s.text} multi hint={hint('Three or four sentences about your trade, your years in it and what you look for.', 'Trzy lub cztery zdania: zawód, staż i to, czego szukasz.')} /></div>;
+    }
+    if (shape === 'qr') return <div className="cv-qrbox" data-block>{href(s.text) ? <Qr value={href(s.text)} label={`QR: ${s.text}`} /> : <span className="cv-dim">{hint('Add the address in the panel', 'Wpisz adres w panelu')}</span>}</div>;
+    if (shape === 'signature') return <div className="cv-sign" data-block>{/^data:image\//.test(s.text) ? <img src={s.text} alt={L.sections.signature} width={300} height={100} /> : <span className="cv-signline" />}<T path={`c:fullName`} value={contact.fullName} /></div>;
+    if (shape === 'tags' || shape === 'levels' || shape === 'links') {
+      const looks = settings.levels !== 'text';
       return (
-        <Section key={key} id={key} title={labels.summary}>
-          <p className="cv-summary" data-block>{resume.summary}</p>
-        </Section>
-      );
-    case 'experience':
-      return (
-        <Section key={key} id={key} title={labels.experience}>
-          {resume.experience.filter((e) => e.role || e.company || e.description).map((e) => (
-            <div key={e.id} className="cv-entry">
-              <div data-block data-keep={descriptionLines(e.description).length > 0 || undefined}>
-                <div className="cv-row">
-                  <p className="cv-role">{e.role}</p>
-                  <p className="cv-date">{dateRange(e.from, e.to, e.current, labels.present)}</p>
-                </div>
-                {e.company && <p className="cv-org">{e.company}</p>}
-              </div>
-              {bullets(e.description)}
-            </div>
-          ))}
-        </Section>
-      );
-    case 'education':
-      return (
-        <Section key={key} id={key} title={labels.education}>
-          {resume.education.filter((e) => e.course || e.school).map((e) => (
-            <div key={e.id} className="cv-entry" data-block>
-              <div className="cv-row">
-                <p className="cv-role">{e.course}</p>
-                <p className="cv-date">{dateRange(e.from, e.to, false, labels.present)}</p>
-              </div>
-              {e.school && <p className="cv-org">{e.school}</p>}
-              {e.description && <p className="cv-note">{e.description}</p>}
-            </div>
-          ))}
-        </Section>
-      );
-    case 'projects':
-      return (
-        <Section key={key} id={key} title={labels.projects}>
-          {resume.projects.filter((e) => e.name || e.description).map((e) => (
-            <div key={e.id} className="cv-entry">
-              <p className="cv-role" data-block data-keep={descriptionLines(e.description).length > 0 || undefined}>
-                {e.name} {e.link && <span className="cv-link">{e.link}</span>}
-              </p>
-              {bullets(e.description)}
-            </div>
-          ))}
-        </Section>
-      );
-    case 'skills':
-      return (
-        <Section key={key} id={key} title={labels.skills}>
-          <ul className={`cv-skills${settings.showSkillLevels ? ' cv-skills-levels' : ''}`} data-block>
-            {resume.skills.filter((e) => e.name.trim()).map((e) => (
-              <li key={e.id}>
-                <span>{e.name}</span>
-                {settings.showSkillLevels && (
-                  <span className="cv-level" aria-label={`${e.level}/5`}>
-                    {[1, 2, 3, 4, 5].map((step) => (
-                      <i key={step} data-on={step <= e.level || undefined} />
-                    ))}
-                  </span>
-                )}
+        <ul className={shape === 'levels' ? 'cv-langs' : shape === 'links' ? 'cv-links' : 'cv-tags'} data-block>
+          {entries.map((e) => {
+            const max = shape === 'levels' ? 6 : 5;
+            const link = !edit && href(e.link);
+            const text = <T path={`e:${e.id}:title`} value={e.title} hint={hint('Name', 'Nazwa')} />;
+            return (
+              <li key={e.id} data-entry={e.id}>
+                {link ? <a href={link}>{e.title ? text : e.link}</a> : text}
+                {shape === 'links' && e.title && e.link && <span className="cv-dim cv-url">{e.link.replace(/^https?:\/\//, '')}</span>}
+                {shape === 'levels' && e.level > 0 && <span className="cv-lev">{levelText(e.level, lang)}</span>}
+                {looks && e.level > 0 && <span className={`cv-meter m-${settings.levels}`} aria-hidden="true" style={{ '--v': `${(Math.min(e.level, max) / max) * 100}%` } as React.CSSProperties}>
+                  {settings.levels === 'dots' ? Array.from({ length: max }, (_, i) => <i key={i} className={i < e.level ? 'on' : ''} />) : <i />}</span>}
               </li>
-            ))}
-          </ul>
-        </Section>
-      );
-    case 'languages':
-      return (
-        <Section key={key} id={key} title={labels.languages}>
-          <ul className="cv-languages" data-block>
-            {resume.languages.filter((e) => e.name.trim()).map((e) => (
-              <li key={e.id}>
-                <span>{e.name}</span> <span className="cv-date">{e.level}</span>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      );
-    default: {
-      const section = resume.custom.find((c) => `custom:${c.id}` === key)!;
-      return (
-        <Section key={key} id={key} title={section.title}>
-          {bullets(section.body)}
-        </Section>
+            );
+          })}
+        </ul>
       );
     }
-  }
-}
-
-export function Sheet({ resume, settings, lang }: { resume: Resume; settings: Settings; lang: Locale }) {
-  const { layout } = templateInfo(settings.template);
-  const keys = sectionOrder(resume, settings).filter((key) => !settings.hidden.includes(key));
-  const clause = resume.clause.trim() && <p className="cv-clause" data-block>{resume.clause}</p>;
-
-  if (layout === 'single') {
-    return (
-      <div className={sheetClass(settings)} style={sheetStyle(settings)} lang={lang}>
-        <CvHeader resume={resume} settings={settings} lang={lang} withContacts />
-        <div className="cv-main" data-column="0">
-          {keys.map((key) => renderSection(key, resume, settings, lang))}
-          {clause}
+    return entries.map((e) => {
+      const date = dateRange(e, L.present, settings.dates, lang);
+      const link = !edit && href(e.link);
+      return (
+        <div key={e.id} className="cv-entry" data-entry={e.id}>
+          <div className="cv-eh" data-block data-keep={(bulleted && e.text.trim()) || undefined}>
+            {settings.logos && e.org && <span className="cv-logo" aria-hidden="true">{e.org.trim()[0]?.toUpperCase()}</span>}
+            <T as="p" className="cv-role" path={`e:${e.id}:title`} value={e.title} hint={hint('Position or title', 'Stanowisko lub nazwa')} />
+            {(date || edit) && <p className="cv-date" data-dates={e.id}>{date || hint('Dates', 'Daty')}</p>}
+            {(e.org || e.city || e.link || edit) && (
+              <p className="cv-org">
+                <T path={`e:${e.id}:org`} value={e.org} hint={hint('Company or school', 'Firma lub szkoła')} />
+                {e.city && <>{e.org && ', '}<T path={`e:${e.id}:city`} value={e.city} /></>}
+                {e.link && <>{(e.org || e.city) && ' · '}{link ? <a href={link}>{e.link.replace(/^https?:\/\//, '')}</a> : <T path={`e:${e.id}:link`} value={e.link} />}</>}
+              </p>
+            )}
+          </div>
+          {bulleted ? bullets(e.id, e.text) : (e.text || null) && <div data-block className="cv-note"><T as="p" className="cv-text" path={`e:${e.id}:text`} value={e.text} multi /></div>}
         </div>
-      </div>
-    );
-  }
+      );
+    });
+  };
 
-  const contacts = contactRows(resume);
-  const nameInAside = settings.template === 'sidebar';
-  const aside = (
-    <div className="cv-aside" data-column="1" key="aside">
-      {nameInAside && <CvHeader resume={resume} settings={settings} lang={lang} withContacts={false} />}
-      {contacts.length > 0 && (
-        <Section id="contact" title={LABELS[lang].contact}>
-          <ul className="cv-contacts" data-block>
-            {contacts.map((row) => (
-              <li key={row.key}>{row.value}</li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      {keys.filter((k) => ASIDE.includes(k)).map((key) => renderSection(key, resume, settings, lang))}
+  const section = (s: Section) => (
+    <div key={s.id} className={`cv-sec s-${s.kind}`} data-sec={s.id} data-shape={SHAPE[s.kind]} data-new-page={s.newPage || undefined}>
+      <T as="p" className="cv-h" path={`s:${s.id}:title`} value={sectionTitle(s, lang)} />
+      <div className="cv-body">{body(s)}</div>
+    </div>
+  );
+
+  const shown = edit ? resume.sections.filter((s) => !s.hidden) : visibleSections(resume);
+  const clause = resume.clause.trim() && <div className="cv-clause" data-block data-clause=""><T as="p" path="clause" value={resume.clause} multi /></div>;
+  const side = !single && (
+    <div className="cv-side" data-column="1" key="side">
+      {place === 'side' && picture && <div className="cv-sidephoto">{picture}</div>}
+      {t.head === 'side' && header}
+      {t.contacts === 'side' && contacts && <div className="cv-sec" data-contacts=""><p className="cv-h">{L.contact}</p><div className="cv-body">{contacts}</div></div>}
+      {shown.filter(inSide).map(section)}
     </div>
   );
   const main = (
     <div className="cv-main" data-column="0" key="main">
-      {keys.filter((k) => !ASIDE.includes(k)).map((key) => renderSection(key, resume, settings, lang))}
+      {t.head === 'left' && t.contacts === 'side' && header}
+      {(single ? shown : shown.filter((s) => !inSide(s))).map(section)}
       {clause}
     </div>
   );
-
+  const topHead = t.head !== 'side' && !(t.head === 'left' && t.contacts === 'side');
   return (
     <div className={sheetClass(settings)} style={sheetStyle(settings)} lang={lang}>
-      {!nameInAside && <CvHeader resume={resume} settings={settings} lang={lang} withContacts={false} />}
-      <div className="cv-columns">{layout === 'aside-left' ? [aside, main] : [main, aside]}</div>
+      {topHead && header}
+      <div className="cv-cols">{t.layout === 'left' ? [side, main] : [main, side]}</div>
     </div>
   );
 }

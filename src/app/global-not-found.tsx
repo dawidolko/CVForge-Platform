@@ -16,16 +16,16 @@ export default function GlobalNotFound() {
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-        <script src="/a11y/a11y-panel.js" data-accent="#a93c07" defer></script>
+       
       </head>
       <body>
-        <main id="main-content" className="forge on-soot flex min-h-dvh flex-col items-center justify-center px-4 py-16 text-center">
-          <h1 className="h-display title-xl !text-[#fbf5ee]">Page not found</h1>
+        <main id="main-content" className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-4 py-16 text-center">
+          <h1 className="text-4xl">Page not found</h1>
           <p className="mt-4 max-w-md text-lg">The address may be mistyped, or the page may have moved.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="/" className="btn !border-ember !bg-ember !text-[#170d06]">Home page</a>
-            <a href="/builder/" className="btn">Open the builder</a>
-            <a href="/pl/" lang="pl" hrefLang="pl" className="btn">Strona po polsku</a>
+            <a href="/" className="btn primary s44">Home page</a>
+            <a href="/builder/" className="btn s44">Open the builder</a>
+            <a href="/pl/" lang="pl" hrefLang="pl" className="btn s44">Strona po polsku</a>
           </div>
         </main>
       </body>

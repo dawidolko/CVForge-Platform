@@ -1,24 +1,18 @@
 # CVForge
 
-> CVForge is a free CV builder that runs entirely in the browser: a live A4 preview, ten templates, a view of the text an applicant tracking system reads, job advert matching, a cover letter, and PDF, DOCX, text and JSON Resume export. There is no account and nothing is uploaded.
+> Free CV builder that works on the sheet itself, in English and Polish. It runs in the browser: no account, no upload, no server that receives data.
 
-## Main pages
+Facts: 25 templates (one-column ones suit online forms), photo with crop, drag and drop of every part, a CV check of over 80 written-down rules without a single score, match with a job advert, export to PDF, DOCX, TXT, PNG and JSON, import from PDF, DOCX, LinkedIn data export and JSON Resume. MIT licence, author Dawid Olko.
 
-- [Home (English)](https://cvforge.dawidolko.pl/)
-- [CV builder (English)](https://cvforge.dawidolko.pl/builder/)
-- [CV templates](https://cvforge.dawidolko.pl/templates/): ten templates, each marked as single-column (reads cleanly) or made for human readers
-- [CV examples by job](https://cvforge.dawidolko.pl/examples/): twelve made-up example CVs with advice
-- [Guides](https://cvforge.dawidolko.pl/guides/): how to write a CV, CV for ATS, cover letter, the Polish consent clause
+## Tools
+- [CV builder](https://cvforge.dawidolko.pl/builder/): the editor
+- [CV checker](https://cvforge.dawidolko.pl/cv-checker/): reads a PDF or DOCX on the device and lists what to correct
+- [Kreator CV](https://cvforge.dawidolko.pl/pl/kreator/) and [Sprawdź CV](https://cvforge.dawidolko.pl/pl/sprawdz-cv/): the same in Polish
 
-## Polish
+## Content
+- [CV templates](https://cvforge.dawidolko.pl/templates/) and [Szablony CV](https://cvforge.dawidolko.pl/pl/szablony/)
+- [CV examples by job](https://cvforge.dawidolko.pl/examples/) and [Wzory CV](https://cvforge.dawidolko.pl/pl/przyklady-cv/): 24 jobs, made-up people
+- [Guides](https://cvforge.dawidolko.pl/guides/) and [Poradniki](https://cvforge.dawidolko.pl/pl/poradniki/): writing, ATS, cover letter, no experience, photo, CV in English, one page, skills, gaps, Polish consent clause
 
-- [Strona główna](https://cvforge.dawidolko.pl/pl/)
-- [Kreator CV](https://cvforge.dawidolko.pl/pl/kreator/)
-- [Szablony CV](https://cvforge.dawidolko.pl/pl/szablony/)
-- [Przykłady CV](https://cvforge.dawidolko.pl/pl/przyklady-cv/)
-- [Poradniki](https://cvforge.dawidolko.pl/pl/poradniki/)
-- [Klauzula do CV](https://cvforge.dawidolko.pl/pl/poradniki/klauzula-do-cv/)
-
-## Author
-
-- [Dawid Olko](https://dawidolko.pl): Fullstack / AI Developer who built this site
+## Source
+- [Code](https://github.com/dawidolko/CVForge-Platform)
