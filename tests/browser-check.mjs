@@ -38,7 +38,7 @@ async function dragTo(p, from, to, dy = -3) {
 
 const p = await open('/pl/kreator/');
 await p.locator('.starts button').nth(2).click();
-await step('typing on the sheet reaches the form', async () => { await at(p, 'c:jobTitle').click(); await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.type('Kierowniczka transportu'); await p.locator('.ed-left .row.first').first().click(); assert.equal(await p.getByLabel('Stanowisko', { exact: true }).first().inputValue(), 'Kierowniczka transportu'); });
+await step('typing on the sheet reaches the form', async () => { await at(p, 'c:jobTitle').click(); await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.type('Kierowniczka transportu'); await p.locator('.ed-left .row.first').nth(1).click(); assert.equal(await p.getByLabel('Stanowisko', { exact: true }).first().inputValue(), 'Kierowniczka transportu'); });
 await step('typing in the form reaches the sheet', async () => { await p.locator('.ed-left').getByLabel('Miejscowość').fill('Krosno'); assert.equal(await at(p, 'c:location').innerText(), 'Krosno'); });
 await step('undo and redo', async () => { await p.keyboard.press('ControlOrMeta+z'); assert.equal(await at(p, 'c:location').innerText(), 'Rzeszów'); await p.keyboard.press('ControlOrMeta+Shift+z'); assert.equal(await at(p, 'c:location').innerText(), 'Krosno'); });
 await step('Enter splits a point, Backspace joins it', async () => { await at(p, 'b:x1:0').click(); await toEnd(p); await p.keyboard.press('Enter'); await p.keyboard.type('Nowy punkt'); assert.match(entry(await doc(p), 'x1').text, /tygodniowo\nNowy punkt\n/); await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.press('Backspace'); await p.keyboard.press('Backspace'); assert.equal(entry(await doc(p), 'x1').text.split('\n').length, 2); });
@@ -73,13 +73,13 @@ await step('phone: tap, move, sheet, accessibility from the menu', async () => {
   await m.locator('.ed-right .tpl').nth(4).tap();
   assert.equal((await doc(m)).settings.template, 'modern');
   await m.locator('.ed-grab').tap();
-  await m.locator('.ed-logo').tap();
+  await m.locator('.ed-menu').tap();
   await m.getByRole('menuitem', { name: 'Accessibility' }).tap();
   await m.locator('#a11yp-panel').waitFor({ state: 'visible', timeout: 4000 });
 });
 await step('versions and one-page fit', async () => {
   await m.reload({ waitUntil: 'networkidle' });
-  await m.locator('.ed-logo').tap(); await m.getByRole('menuitem', { name: 'Versions' }).tap();
+  await m.locator('.ed-menu').tap(); await m.getByRole('menuitem', { name: 'Versions' }).tap();
   await m.locator('.dlg input').fill('Sent'); await m.locator('.dlg form .primary').tap();
   assert.equal((await doc(m)).versions[0].name, 'Sent');
   await m.locator('.dlg header .btn').tap();
@@ -99,7 +99,28 @@ await c.context().close();
 
 const h = await open('/pl/', 1440, 900);
 await step('menus open, close with Escape and hold every example', async () => { await h.locator('#nav-examples').click(); assert.equal(await h.locator('#menu-examples li a').count(), 24); await h.keyboard.press('Escape'); assert.equal(await h.locator('#menu-examples').isVisible(), false); assert.equal(await h.evaluate(() => document.activeElement.id), 'nav-examples'); await h.locator('#nav-templates').click(); assert.ok(await h.locator('#menu-templates img').first().isVisible()); await h.keyboard.press('Escape'); });
-await step('the sheet of the home page carries over to the editor', async () => { await h.locator('.demotabs button').nth(2).click(); await h.locator('.demobar .swatch').nth(1).click(); await h.locator('.demofoot input').first().fill('Ewa Lis'); await h.locator('.demofoot .btn').click(); await h.waitForSelector('#live-sheet'); const d = await doc(h); assert.deepEqual([d.settings.template, d.settings.accent, d.resume.contact.fullName], ['modern', '#1f3a5f', 'Ewa Lis']); });
+await step('the sheet of the home page is editable and carries over to the editor', async () => {
+  await h.locator('.hpicks label').nth(1).click(); await h.locator('.hcolours label').nth(1).click();
+  await h.locator('.livesheet').hover();
+  await h.locator('.livesheet [data-path="c:fullName"]').click(); await h.keyboard.press('ControlOrMeta+a'); await h.keyboard.type('Ewa Lis');
+  await h.locator('.ctas a').click(); await h.waitForSelector('#live-sheet');
+  const d = await doc(h);
+  assert.deepEqual([d.settings.template, d.settings.accent, d.resume.contact.fullName], ['modern', '#1f3a5f', 'Ewa Lis']);
+});
+await step('a CV file opened on the home page joins the saved ones', async () => {
+  await h.goto(`${base}/pl/`, { waitUntil: 'networkidle' });
+  await h.locator('.hero input[type=file]').setInputFiles(join(dir, 'cv.pdf'));
+  await h.waitForSelector('#live-sheet');
+  assert.equal((await doc(h)).resume.contact.fullName, 'Alicja Wrzosek');
+  assert.equal(await h.evaluate(() => JSON.parse(localStorage.getItem('cvforge:library')).docs.length), 2);
+});
+await step('an empty sheet replaces the sample of the first visit', async () => {
+  await h.evaluate(() => localStorage.removeItem('cvforge:library'));
+  const e = await open('/pl/kreator/'); await e.locator('.starts button').first().click();
+  const d = await doc(e);
+  assert.equal(d.resume.contact.fullName, ''); assert.equal(await e.evaluate(() => JSON.parse(localStorage.getItem('cvforge:library')).docs.length), 1);
+  await e.context().close();
+});
 await h.context().close();
 const n = await open('/pl/', 390, 844);
 await step('phone: open accessibility panel hides the support button', async () => { assert.equal(await n.locator('.supb').isVisible(), true); await n.locator('.a11yp__toggle').tap(); await n.waitForTimeout(300); assert.equal(await n.evaluate(() => getComputedStyle(document.querySelector('.supb')).visibility), 'hidden'); await n.locator('.a11yp__toggle').tap(); await n.waitForTimeout(300); assert.equal(await n.locator('.supb').isVisible(), true); });

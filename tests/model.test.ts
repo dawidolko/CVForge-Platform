@@ -7,8 +7,8 @@ import { fileName } from '../src/lib/files';
 import { push, redo, startHistory, undo } from '../src/lib/history';
 import { docxText, fromLinkedIn, fromText, importFile, parseCsv } from '../src/lib/importFile';
 import { fromJsonResume, toJsonResume } from '../src/lib/jsonresume';
-import { addVersion, deleteDoc, duplicateDoc, makeDoc, parseLibrary, restoreVersion } from '../src/lib/library';
-import { DEFAULT_SETTINGS, dateRange, formatDate, href, languageLevel, normaliseResume, normaliseSettings, parseDate, plain, TEMPLATE_IDS } from '../src/lib/model';
+import { addVersion, deleteDoc, duplicateDoc, makeDoc, parseLibrary, restoreVersion, storeDoc } from '../src/lib/library';
+import { DEFAULT_SETTINGS, dateRange, formatDate, href, languageLevel, normaliseResume, normaliseSettings, parseDate, plain, TEMPLATE_IDS, visibleSections } from '../src/lib/model';
 import { addAfter, bulletsOf, duplicate, hide, nudge, placeBullet, placeContact, placeEntry, placeSection, remove, setPath, toggleList } from '../src/lib/ops';
 import { pageCount, pageSpacers } from '../src/lib/paginate';
 import { templateSlug } from '../src/lib/routes';
@@ -16,7 +16,7 @@ import { GROUPS, TEMPLATES } from '../src/lib/templates';
 import { letterLines, letterText, plainText, textLines } from '../src/lib/text';
 import { EXAMPLES } from '../src/content/examples';
 import { GUIDES } from '../src/content/guides';
-import { sampleResume } from '../src/content/sample';
+import { SAMPLE, sampleResume } from '../src/content/sample';
 import { fieldOf, TRADES } from '../src/content/trades';
 
 const ids = (r: ReturnType<typeof sampleResume>) => r.sections.map((s) => s.id);
@@ -171,4 +171,21 @@ test('a DOCX link leads only to a web, mail or phone address', async () => {
   const links: string[] = [];
   runs('[site](https://example.com)', links);
   assert.deepEqual(links, ['https://example.com']);
+});
+
+test('documents made outside the editor are added to what is saved', () => {
+  const kept = new Map<string, string>();
+  Object.assign(globalThis, { localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) } });
+  storeDoc('pl', makeDoc('Pierwsze', 'pl'));
+  storeDoc('pl', makeDoc('Drugie', 'pl'), makeDoc('Trzecie', 'pl'));
+  const library = parseLibrary(kept.values().next().value!, 'pl')!;
+  assert.deepEqual(library.docs.map((d) => d.name), ['Pierwsze', 'Drugie', 'Trzecie']);
+  assert.equal(library.docs.find((d) => d.id === library.activeId)!.name, 'Trzecie');
+  assert.equal(new Set(library.docs.map((d) => d.id)).size, 3);
+});
+
+test('an empty sheet offers a place for skills and languages, and prints none of it', () => {
+  const blank = SAMPLE.blank('en');
+  assert.deepEqual(blank.sections.filter((s) => s.entries.length).map((s) => s.kind), ['experience', 'education', 'skills', 'languages']);
+  assert.equal(visibleSections(blank).length, 0);
 });
