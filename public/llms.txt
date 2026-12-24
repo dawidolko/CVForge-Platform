@@ -1,6 +1,6 @@
 # CVForge
 
-> Free CV builder that works on the sheet itself, in English and Polish. It runs in the browser: no account, no upload, no server that receives data.
+> Free CV builder that lets you write on the finished page, in English and Polish. It runs in the browser: no account, no upload, no server that receives data.
 
 Facts: 25 templates (one-column ones suit online forms), photo with crop, drag and drop of every part, a CV check of over 80 written-down rules without a single score, match with a job advert, export to PDF, DOCX, TXT, PNG and JSON, import from PDF, DOCX, LinkedIn data export and JSON Resume. MIT licence, author Dawid Olko.
 

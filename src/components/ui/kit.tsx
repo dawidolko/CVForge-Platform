@@ -172,7 +172,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, t
   return (
     <div className="field">
       {!tabs && !hideLabel && <span className="lab">{label}</span>}
-      <div className="seg" role={tabs ? 'tablist' : 'radiogroup'} aria-label={label} onKeyDown={roving}>
+      <div className={tabs ? 'tabs' : 'seg'} role={tabs ? 'tablist' : 'radiogroup'} aria-label={label} onKeyDown={roving}>
         {options.map((o) => <button key={o.value} type="button" role={tabs ? 'tab' : 'radio'} {...(tabs ? { 'aria-selected': o.value === value } : { 'aria-checked': o.value === value })} tabIndex={o.value === value ? 0 : -1} onClick={() => onChange(o.value)}>{o.icon && <Icon name={o.icon} />}{o.label}</button>)}
       </div>
     </div>

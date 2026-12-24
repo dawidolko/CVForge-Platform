@@ -15,14 +15,14 @@ export const rootMetadata: Metadata = {
   referrer: 'strict-origin-when-cross-origin',
 };
 
-export const rootViewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#ffffff' }, { media: '(prefers-color-scheme: dark)', color: '#2a2e33' }] };
+export const rootViewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#ffffff' }, { media: '(prefers-color-scheme: dark)', color: '#1b1f1e' }] };
 
 export function Document({ lang, children }: { lang: Locale; children: React.ReactNode }) {
   return (
     <html lang={lang} suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
-        <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/ui.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* Plain files from public/, shared with other sites; linked so their scripts do not add them late. */}
         {/* eslint-disable @next/next/no-css-tags */}
         <link rel="stylesheet" href="/support/support-button.css" />

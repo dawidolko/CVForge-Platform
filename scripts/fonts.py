@@ -1,5 +1,7 @@
 # Cuts the variable fonts of Google Fonts (TTF files in the folder T/ttf) down to one WOFF2 per family with Latin and Polish letters.
 # One file matters: with letters split over two files a PDF holds broken words and recruiting software reads "sta z em".
+# mona-sans.ttf becomes ui.woff2, the face of the interface: it keeps its width axis from 100 to 125 for headings
+# and is renamed, because its licence reserves the name "Mona" for the unmodified font.
 # Usage: T=/folder python scripts/fonts.py public/fonts    (needs fonttools and brotli)
 import io
 import os,sys
@@ -14,6 +16,11 @@ for f in sorted(os.listdir(T+'/ttf')):
     s=subset.Subsetter(o); s.populate(unicodes=u); s.subset(font); b=io.BytesIO(); font.save(b); b.seek(0); font=TTFont(b)
     pin={}
     if 'opsz' in axes: pin['opsz']=14
-    if 'wdth' in axes: pin['wdth']=100
+    ui=n=='mona-sans'
+    if 'wdth' in axes: pin['wdth']=(100,100,125) if ui else 100
+    if ui:
+        pin['wght']=(400,400,800); n='ui'
+        for r in font['name'].names:
+            if r.nameID not in (0,13,14): r.string=str(r).replace('Mona','CVForge')
     if pin: font=instancer.instantiateVariableFont(font,pin)
     font.flavor='woff2'; p=f'{out}/{n}.woff2'; font.save(p); print(n,os.path.getsize(p))

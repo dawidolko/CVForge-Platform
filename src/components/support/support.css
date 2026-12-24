@@ -1,6 +1,6 @@
 /*
  * Support block in the footer, the navbar support entry and its phone-menu
- * section, in the CVForge tokens (paper, ink and the saffron accent).
+ * section, in the CVForge tokens (paper, ink and the green accent).
  */
 .sk-support {
   --sk-fg: var(--ink);
@@ -10,7 +10,7 @@
   --sk-border: var(--line-2);
   --sk-accent: #c2255c;
   --sk-focus: var(--primary);
-  --sk-radius: 8px;
+  --sk-radius: var(--r);
 }
 
 .site-support {

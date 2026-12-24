@@ -20,7 +20,7 @@ export function CheckerPage({ lang }: { lang: Locale }) {
       <JsonLd data={breadcrumbs(lang, trail)} />
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'WebApplication', name: h1, url: SITE + ROUTES.checker[lang], description, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: lang, isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: lang === 'pl' ? 'PLN' : 'USD' } }} />
       <div className="wrap checktop"><div className="pagehead"><Crumbs lang={lang} trail={trail} /><h1>{nb(h1)}</h1><p className="lead">{nb(lead)}</p><CheckDrop lang={lang} t={tool} builder={ROUTES.builder[lang]} /></div>
-        <figure><img src={`/shots/check-${lang}.webp`} alt={shot} width={1560} height={1066} fetchPriority="low" /><figcaption>{shot}</figcaption></figure></div>
+        <figure><img src={`/shots/check-${lang}.webp`} alt={shot} width={660} height={520} fetchPriority="low" /><figcaption>{shot}</figcaption></figure></div>
       <div className="wrap checktext"><div className="prose">
         <h2>{whatH}</h2><p>{what}</p>
         <div className="tablebox" tabIndex={0} role="region" aria-label={whatH}><table><thead><tr>{head.map((x) => <th key={x} scope="col">{x}</th>)}</tr></thead><tbody>{AREAS.map((a) => <tr key={a}><th scope="row">{AREA_TEXT[lang][a][0]}</th><td>{RULES.filter((r) => r.area === a && (!r.only || r.only === lang)).length}</td><td>{ex[a]}</td></tr>)}</tbody></table></div>

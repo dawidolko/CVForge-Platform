@@ -15,16 +15,9 @@ export function SiteHeader({ lang, otherPath, path, groups, direct, builder }: {
   const t = SITE_COPY[lang];
   const [open, setOpen] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
-  const [stuck, setStuck] = useState(false);
   const bar = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    const scroll = () => setStuck(scrollY > 4);
-    scroll();
-    addEventListener('scroll', scroll, { passive: true });
-    return () => removeEventListener('scroll', scroll);
-  }, []);
   useEffect(() => {
     if (!open && !sheet) return;
     const key = (e: KeyboardEvent) => {
@@ -45,7 +38,7 @@ export function SiteHeader({ lang, otherPath, path, groups, direct, builder }: {
   const here = (href: string) => (path === href ? 'page' as const : path.startsWith(href) && href !== '/' && href !== '/pl/' ? 'true' as const : undefined);
   const language = <a href={otherPath} hrefLang={otherLang(lang)} lang={otherLang(lang)} className="navlink lang"><Icon name="globe" />{t.other}</a>;
   return (
-    <header ref={bar} className={`nav no-print ${stuck ? 'stuck' : ''}`} onBlur={(e) => { if (open && !e.currentTarget.contains(e.relatedTarget)) setOpen(null); }}>
+    <header ref={bar} className="nav no-print" onBlur={(e) => { if (open && !e.currentTarget.contains(e.relatedTarget)) setOpen(null); }}>
       <div className="wrap navrow">
         <a href={lang === 'pl' ? '/pl/' : '/'} className="brand"><LogoMark /><span>CVForge</span></a>
         <nav aria-label={t.nav} className="navmain">
@@ -55,8 +48,8 @@ export function SiteHeader({ lang, otherPath, path, groups, direct, builder }: {
                 <button id={`nav-${g.id}`} type="button" className="navlink" aria-expanded={open === g.id} aria-controls={`menu-${g.id}`} data-here={here(g.href)} onClick={() => setOpen(open === g.id ? null : g.id)}>{g.label}<Icon name="down" /></button>
                 <div id={`menu-${g.id}`} className={`mega ${g.wide ? 'wide' : ''}`} hidden={open !== g.id}>
                   {g.columns && <div className="megacols">{g.columns.map((c) => <div key={c.title}><p>{c.title}</p><ul>{c.links.map((l) => <li key={l.href}><a href={l.href} aria-current={here(l.href)}>{l.label}</a></li>)}</ul></div>)}</div>}
-                  {g.links.length > 0 && <ul className={g.links.some((l) => l.img) ? 'pics' : ''}>{g.links.map((l) => <li key={l.href}><a href={l.href} aria-current={here(l.href)}>{l.img && open === g.id && <img src={l.img} alt="" width={56} height={79} />}<span><b>{l.label}</b>{l.hint && <small>{l.hint}</small>}</span></a></li>)}</ul>}
-                  <div className="megafoot"><a className="megaall" href={g.href}>{g.all}<Icon name="right" /></a>{g.more?.map((l) => <a key={l.href} href={l.href} onClick={() => setOpen(null)}>{l.label}</a>)}</div>
+                  {g.links.length > 0 && <ul className={g.links.some((l) => l.img) ? 'pics' : ''}>{g.links.map((l) => <li key={l.href}><a href={l.href} aria-current={here(l.href)}>{l.img && open === g.id && <img src={l.img} alt="" width={64} height={91} />}<span><b>{l.label}</b>{l.hint && <small>{l.hint}</small>}</span></a></li>)}</ul>}
+                  <div className="megafoot"><a className="megaall" href={g.href}>{g.all}</a>{g.more?.map((l) => <a key={l.href} href={l.href} onClick={() => setOpen(null)}>{l.label}</a>)}</div>
                 </div>
               </li>
             ))}
@@ -71,7 +64,7 @@ export function SiteHeader({ lang, otherPath, path, groups, direct, builder }: {
         </div>
       </div>
       <nav id="mobile-menu" className="navsheet" hidden={!sheet} aria-label={t.nav}>
-        {direct.map((l) => <a key={l.href} href={l.href} className="big" aria-current={here(l.href)}>{l.label}<Icon name="right" /></a>)}
+        {direct.map((l) => <a key={l.href} href={l.href} className="big" aria-current={here(l.href)}>{l.label}</a>)}
         {groups.map((g) => (
           <details key={g.id}><summary>{g.label}<Icon name="down" /></summary>
             {g.columns?.map((c) => <div key={c.title}><p>{c.title}</p><ul>{c.links.map((l) => <li key={l.href}><a href={l.href} aria-current={here(l.href)}>{l.label}</a></li>)}</ul></div>)}

@@ -1,5 +1,7 @@
 ===== Source Sans 3 / Source Serif 4: Copyright 2010-2024 Adobe (http://www.adobe.com/), with Reserved Font Name Source =====
 
+===== ui (CVForge Sans, a subset of Mona Sans under another name) =====
+Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
 ===== instrument-sans =====
 Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) InstrumentSans-Italic[wdth,wght].ttf: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
 ===== source-sans-3 =====

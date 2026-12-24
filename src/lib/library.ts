@@ -1,4 +1,7 @@
-/* Several CV versions side by side, saved on this device, with migration from the older formats. */
+/*
+ * Several CV versions side by side, saved on this device, with migration from the older formats.
+ * storeDoc adds documents made outside the editor; the last one is open when the editor starts.
+ */
 import type { CvDoc, Locale, Resume, Settings, Version } from './model';
 import { DEFAULT_SETTINGS, emptyLetter, emptyResume, newId, normaliseResume, normaliseSettings } from './model';
 
@@ -67,4 +70,9 @@ export function loadLibrary(lang: Locale, sample: () => CvDoc): { library: Libra
 /** Returns false when the browser refused to store it. */
 export function saveLibrary(library: Library): boolean {
   try { localStorage.setItem(LIBRARY_KEY, JSON.stringify(library)); return true; } catch { return false; }
+}
+export function storeDoc(lang: Locale, ...made: CvDoc[]): void {
+  const docs = made.map((d) => ({ ...parseDoc(d, lang), id: newId() }));
+  const { library, fresh } = loadLibrary(lang, () => docs[0]);
+  saveLibrary(docs.slice(fresh ? 1 : 0).reduce(addDoc, library));
 }
