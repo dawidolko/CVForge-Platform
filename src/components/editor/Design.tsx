@@ -1,10 +1,14 @@
 'use client';
-/* Right panel: the design of the document and the properties of what is selected on the sheet. */
+/*
+ * Right panel: the design of the document and the properties of what is selected on the sheet.
+ * Template thumbnails show the person's own data, or the sample while the sheet is still nearly empty.
+ */
 import { useMemo, useRef, useState } from 'react';
 import type { Resume, Settings } from '@/lib/model';
-import { BULLETED, BULLETS, DATES, FONT_IDS, FONTS, HEADINGS, inSide, PAPERS, SHAPE, TAG_LOOKS } from '@/lib/model';
+import { BULLETED, BULLETS, DATES, FONT_IDS, FONTS, HEADINGS, inSide, PAPERS, SHAPE, TAG_LOOKS, visibleSections } from '@/lib/model';
 import { findEntry, hide, mapEntry, mapSection, toggleList } from '@/lib/ops';
 import { GROUP_NAMES, GROUPS, isSafe, templateInfo, TEMPLATES, templateSettings, type Group } from '@/lib/templates';
+import { sampleResume } from '@/content/sample';
 import { Sheet } from '../cv/Sheet';
 import { Icon } from '../ui/icons';
 import { Button, Dialog, Field, IconButton, Segmented, Select, Slider, Swatches, Switch } from '../ui/kit';
@@ -20,8 +24,7 @@ export function TemplatePicker({ onPick }: { onPick?: () => void }) {
   const { t, uiLang, doc, set, lang } = useEditor();
   const [group, setGroup] = useState<Group | 'all'>('all');
   const shown = TEMPLATES.filter((x) => group === 'all' || x.group === group || (group === 'photo' && ['passport', 'sidebar', 'slate'].includes(x.id)));
-  // Thumbnails show the person's own data; only the first page matters.
-  const resume = useMemo<Resume>(() => doc.resume, [doc.resume]);
+  const resume = useMemo<Resume>(() => (visibleSections(doc.resume).length > 1 ? doc.resume : sampleResume(lang)), [doc.resume, lang]);
   return (
     <>
       <Select label={t('Kind of template', 'Rodzaj szablonu')} hideLabel value={group} onChange={setGroup} options={[{ value: 'all' as const, label: t('All templates', 'Wszystkie szablony') }, ...GROUPS.map((g) => ({ value: g, label: GROUP_NAMES[uiLang][g] }))]} />
@@ -29,7 +32,7 @@ export function TemplatePicker({ onPick }: { onPick?: () => void }) {
         {shown.map((x) => (
           <button key={x.id} type="button" role="radio" aria-checked={doc.settings.template === x.id} className="tpl" onClick={() => { set(templateSettings(x.id, doc.settings)); onPick?.(); }}>
             <span className="thumb" aria-hidden="true" inert><Sheet resume={resume} settings={templateSettings(x.id, doc.settings)} lang={lang} /></span>
-            {isSafe(x) && <small className="ats" title={t('One text column, read in order by parsers', 'Jedna kolumna tekstu, czytana po kolei przez systemy')}>ATS</small>}<span className="tname">{x.name[uiLang]}</span>
+            <span className="tname">{x.name[uiLang]}{isSafe(x) && <small title={t('One text column, read in order by parsers', 'Jedna kolumna tekstu, czytana po kolei przez systemy')}>ATS</small>}</span>
           </button>
         ))}
       </div>
@@ -143,7 +146,7 @@ export function PropertiesPanel() {
           <form onSubmit={(e) => { e.preventDefault(); putLink(); }}><Field autoFocus label={t('Address', 'Adres')} placeholder="portfolio.example.com" value={link} onChange={setLink} hint={t('A page or an e-mail address', 'Strona albo adres e-mail')} /></form>
         </Dialog>
       )}
-      <div className="formhead" style={{ margin: '-4px -6px 0 0' }}><h2>{targetName(resume, x, lang, t)}</h2><IconButton icon="close" kind="quiet" end label={t('Back to design', 'Wróć do wyglądu')} onClick={() => ed.select(null)} /></div>
+      <div className="prophead"><Button icon="back" kind="quiet" size={36} onClick={() => ed.select(null)}>{t('Look of the CV', 'Wygląd CV')}</Button><h2>{targetName(resume, x, lang, t)}</h2></div>
       {x.type !== 'photo' && x.type !== 'header' && x.type !== 'contact' && (
         <div className="field"><span className="lab">{t('Selected text', 'Zaznaczony tekst')}</span>
           <div style={{ display: 'flex', gap: 6 }} onPointerDown={(e) => e.preventDefault()}>

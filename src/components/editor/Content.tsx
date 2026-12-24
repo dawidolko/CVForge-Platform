@@ -68,13 +68,14 @@ export function Outline() {
   const usual = KINDS.filter((k) => !['list', 'timeline', 'text', 'tags'].includes(k));
   const own: [Kind, string, string][] = [['list', t('List of points', 'Lista punktów'), t('One point per line', 'Jeden punkt w wierszu')], ['timeline', t('Entries with dates', 'Wpisy z datami'), t('Title, place, dates, points', 'Tytuł, miejsce, daty, punkty')], ['text', t('Plain text', 'Zwykły tekst'), t('One or more paragraphs', 'Jeden lub kilka akapitów')], ['tags', t('Tags', 'Etykiety'), t('Short words side by side', 'Krótkie hasła obok siebie')]];
   return (
-    <div className="pad">
-      <button type="button" className={`photocard ${resume.photo.src ? 'has' : ''}`} onClick={() => ed.openPhoto()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) ed.openPhoto(f); }}>
-        {resume.photo.src ? <img src={resume.photo.src} alt="" width={48} height={48} /> : <span className="ph"><Icon name="photo" /></span>}
-        <span><b>{resume.photo.src ? t('Your photo', 'Twoje zdjęcie') : t('Add a photo', 'Dodaj zdjęcie')}</b><small>{resume.photo.src ? t('Crop, shape, place', 'Kadr, kształt, miejsce') : t('Drop, paste or choose a file', 'Upuść, wklej lub wybierz plik')}</small></span>
+    <div className="pad toc">
+      <h2 className="ptitle">{t('Top of the sheet', 'Góra kartki')}</h2>
+      <button type="button" className={`row first photocard ${resume.photo.src ? 'has' : ''}`} onClick={() => ed.openPhoto()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) ed.openPhoto(f); }}>
+        <Icon name="photo" /><span>{resume.photo.src ? t('Photo', 'Zdjęcie') : t('Add a photo', 'Dodaj zdjęcie')}</span>
+        {resume.photo.src ? <img src={resume.photo.src} alt="" width={30} height={38} /> : <small>JPG, PNG</small>}
       </button>
-      <h2 className="ptitle">{t('Contents', 'Zawartość')}</h2>
-      <button type="button" className="row first" onClick={() => { ed.openForm('contact'); ed.select({ type: 'header' }); }}><Icon name="user" /><span>{t('Name and contact', 'Nazwisko i kontakt')}</span><Icon name="right" className="go" /></button>
+      <button type="button" className="row first" onClick={() => { ed.openForm('contact'); ed.select({ type: 'header' }); }}><Icon name="user" /><span>{t('Name and contact', 'Nazwisko i kontakt')}</span></button>
+      <h2 className="ptitle">{t('Sections', 'Sekcje')}</h2>
       <SortList ids={resume.sections.map((s) => s.id)} label={t('Move: drag or use the arrow keys', 'Przenieś: przeciągnij lub użyj strzałek')} onMove={(id, before) => ed.setResume((r) => placeSection(r, id, before), false)}
         render={(id, handle) => {
           const s = resume.sections.find((x) => x.id === id)!;
@@ -83,15 +84,16 @@ export function Outline() {
             <div className={`row ${s.hidden ? 'off' : ''} ${ed.selected?.type === 'section' && ed.selected.id === id ? 'cur' : ''}`}>
               {handle}
               <button type="button" className="name" onClick={() => { ed.openForm(id); ed.select({ type: 'section', id }); }}><Icon name={KIND_ICON[s.kind]} /><span>{sectionTitle(s, lang)}</span>{n > 0 && <small>{n}</small>}</button>
-              <button type="button" className="mini" aria-pressed={s.hidden} aria-label={`${s.hidden ? t('Show', 'Pokaż') : t('Hide', 'Ukryj')}: ${sectionTitle(s, lang)}`} onClick={() => ed.setResume((r) => mapSection(r, id, (x) => ({ ...x, hidden: !x.hidden })), false)}><Icon name={s.hidden ? 'eyeOff' : 'eye'} /></button>
+              <button type="button" className="mini eye" aria-pressed={s.hidden} aria-label={`${s.hidden ? t('Show', 'Pokaż') : t('Hide', 'Ukryj')}: ${sectionTitle(s, lang)}`} onClick={() => ed.setResume((r) => mapSection(r, id, (x) => ({ ...x, hidden: !x.hidden })), false)}><Icon name={s.hidden ? 'eyeOff' : 'eye'} /></button>
             </div>
           );
         }} />
-      <button type="button" className="row first" onClick={() => ed.openForm('clause')}><Icon name="shield" /><span>{t('Consent clause', 'Klauzula RODO')}</span><small>{resume.clause ? t('on', 'jest') : t('off', 'brak')}</small></button>
-      <div style={{ marginTop: 12, display: 'grid' }}>
+      <div className="addsec">
         <Menu label={t('Add a section', 'Dodaj sekcję')} button={(p) => <Button {...p} icon="plus" size={40}>{t('Add a section', 'Dodaj sekcję')}</Button>}
           items={[...usual.filter((k) => !has(k)).map((k) => ({ label: LABELS[ed.uiLang].sections[k], icon: KIND_ICON[k], onPick: () => add(k) })), { group: t('Your own section', 'Własna sekcja') }, ...own.map(([k, label, hint]) => ({ label, hint, icon: KIND_ICON[k], onPick: () => add(k) }))]} />
       </div>
+      <h2 className="ptitle">{t('Foot of the sheet', 'Dół kartki')}</h2>
+      <button type="button" className="row first" onClick={() => ed.openForm('clause')}><Icon name="shield" /><span>{t('Consent clause', 'Klauzula RODO')}</span><small>{resume.clause ? t('on', 'jest') : t('off', 'brak')}</small></button>
     </div>
   );
 }

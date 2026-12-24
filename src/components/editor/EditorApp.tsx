@@ -1,9 +1,13 @@
 'use client';
-/* The full-screen editor: outline or form on the left, the sheet in the middle, design or properties on the right; bars and sheets on a phone. */
+/*
+ * The full-screen editor: outline or form on the left, the sheet in the middle, design or properties on the right; bars and sheets on a phone.
+ * Words changed on the home page make a new CV; a mere choice of template there dresses the one that is open.
+ * On a first visit the sample behind the start dialog is a placeholder, so whatever is chosen first takes its place.
+ */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CvDoc, Locale, Resume, Settings, TemplateId } from '@/lib/model';
-import { TEMPLATE_IDS } from '@/lib/model';
+import { newId, normaliseResume, TEMPLATE_IDS } from '@/lib/model';
 import type { Path, Target } from '@/lib/ops';
 import { push, redo, startHistory, undo, type History } from '@/lib/history';
 import { addDoc, addVersion, deleteDoc, docName, duplicateDoc, loadLibrary, makeDoc, parseDoc, restoreVersion, saveLibrary, updateDoc, type Library } from '@/lib/library';
@@ -12,7 +16,7 @@ import { download, fileName, photoBytes, sheetPng } from '@/lib/files';
 import { ImportError, importFile } from '@/lib/importFile';
 import { toJsonResume } from '@/lib/jsonresume';
 import { letterLines, letterText, plainText, textLines } from '@/lib/text';
-import { templateSettings } from '@/lib/templates';
+import { templateInfo, templateSettings } from '@/lib/templates';
 import { otherLang, ROUTES } from '@/lib/routes';
 import { SAMPLE, sampleResume } from '@/content/sample';
 import { Letter } from '../cv/Letter';
@@ -35,11 +39,11 @@ type Pane = 'content' | 'design' | 'check' | null;
 type DialogName = 'start' | 'export' | 'versions' | 'rename' | null;
 
 /** What was chosen on the sheet of the home page; read once. */
-function startChoice(): { accent: string; name: string; photo: boolean } | null {
+function startChoice(): { accent: string; resume?: Resume } | null {
   try {
-    const x = JSON.parse(sessionStorage.getItem('cvforge:start') ?? 'null') as { accent?: unknown; name?: unknown; photo?: unknown } | null;
+    const x = JSON.parse(sessionStorage.getItem('cvforge:start') ?? 'null') as { accent?: unknown; resume?: unknown } | null;
     sessionStorage.removeItem('cvforge:start');
-    return x && /^#[0-9a-f]{6}$/i.test(String(x.accent)) ? { accent: String(x.accent), name: String(x.name ?? '').slice(0, 40), photo: x.photo !== false } : null;
+    return x && /^#[0-9a-f]{6}$/i.test(String(x.accent)) ? { accent: String(x.accent), ...(x.resume ? { resume: normaliseResume(x.resume) } : {}) } : null;
   } catch { return null; }
 }
 const narrow = () => matchMedia('(max-width: 999px)').matches;
@@ -62,22 +66,22 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
   const [printing, setPrinting] = useState(false);
   const [rev, setRev] = useState(0);
   const [saved, setSaved] = useState(true);
+  const [look, setLook] = useState<TemplateId>('passport');
+  const [placeholder, setPlaceholder] = useState(false);
   const [atStart, setAtStart] = useState<{ result: CheckResult } | null>(null);
   const [busy, setBusy] = useState('');
   const toast = useToast();
   const fileInput = useRef<HTMLInputElement>(null);
+  const showToast = toast.show;
   const t = useCallback((en: string, pl: string) => (uiLang === 'pl' ? pl : en), [uiLang]);
+  const readNote = t('Read. Check dates and headings; layouts differ', 'Wczytano. Sprawdź daty i nagłówki, bo układy bywają różne');
 
   useEffect(() => {
     const query = new URLSearchParams(location.search);
     const wanted = query.get('template') as TemplateId | null;
     const template = wanted && TEMPLATE_IDS.includes(wanted) ? wanted : null;
     const picked = template ? startChoice() : null;
-    const sample = () => {
-      const base = sampleResume(uiLang);
-      const resume = picked ? { ...base, contact: { ...base.contact, fullName: picked.name || base.contact.fullName }, photo: { ...base.photo, hidden: !picked.photo } } : base;
-      return makeDoc(docName(uiLang), uiLang, resume, { ...templateSettings(template ?? 'passport'), ...(picked ? { accent: picked.accent } : {}) });
-    };
+    const sample = () => makeDoc(docName(uiLang), uiLang, picked?.resume ?? sampleResume(uiLang), { ...templateSettings(template ?? 'passport'), ...(picked ? { accent: picked.accent } : {}) });
     const { library: first, fresh } = loadLibrary(uiLang, sample);
     let library = first;
     const example = query.get('example');
@@ -86,8 +90,9 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
       if (location.hash === '#check') setMode('check');
       if (location.hash === '#letter') setMode('letter');
       if (location.hash === '#photo') setPhoto({});
-      if (fresh && !example && !template && !location.hash) setDialog('start');
-      if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+      if (fresh && !example && !template && !location.hash) { setPlaceholder(true); setDialog('start'); }
+      if (location.hash === '#imported') showToast({ text: readNote });
+      if (location.search || location.hash === '#imported') history.replaceState(null, '', location.pathname + (location.hash === '#imported' ? '' : location.hash));
     };
     if (example) {
       void import('@/content/examples').then(({ EXAMPLES, exampleResume }) => {
@@ -97,9 +102,10 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
       });
       return;
     }
-    if (template && !fresh) library = updateDoc(library, library.activeId, (d) => ({ ...d, settings: { ...templateSettings(template, d.settings), ...(picked ? { accent: picked.accent } : {}) } }));
+    if (template && !fresh && picked?.resume) library = addDoc(library, sample());
+    else if (template && !fresh) library = updateDoc(library, library.activeId, (d) => ({ ...d, settings: { ...templateSettings(template, d.settings), ...(picked ? { accent: picked.accent } : {}) } }));
     ready(library);
-  }, [uiLang]);
+  }, [uiLang, showToast, readNote]);
 
   const library = state?.present;
   const doc = library?.docs.find((d) => d.id === library.activeId);
@@ -161,7 +167,6 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
 
   const setResume = useCallback((fn: (r: Resume) => Resume, merge = true) => edit((d) => { const resume = fn(d.resume); return resume === d.resume ? d : { ...d, resume }; }, merge), [edit]);
   const set = useCallback((settings: Partial<Settings>) => edit((d) => ({ ...d, settings: { ...d.settings, ...settings } })), [edit]);
-  const showToast = toast.show;
   const api = useMemo<EditorApi | null>(() => doc ? {
     doc, lang: doc.lang, uiLang, t, edit, setResume, set, selected, select, undo: doUndo, rev, toast: showToast,
     openForm: (id) => { setForm(id); if (id) setPane('content'); },
@@ -173,16 +178,18 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
 
   const openCheck = () => { setAtStart({ result: runCheck({ resume: doc.resume, settings: doc.settings, lang: doc.lang, pages, ignored: doc.ignored }) }); setMode('check'); select(null); setPane('check'); };
   const goto = (m: Mode) => { if (m === mode) return; if (m === 'check') return openCheck(); setMode(m); setMarks([]); setPane(m === 'letter' ? 'content' : null); };
-  const add = (next: CvDoc) => { change((l) => addDoc(l, next)); setForm(null); select(null); };
+  const unused = placeholder && !state.past.length && library.docs.length === 1;
+  const others = (l: Library): Library => (unused ? { activeId: '', docs: [] } : l);
+  const add = (next: CvDoc) => { change((l) => addDoc(others(l), next)); setForm(null); select(null); };
   const take = async (file?: File | null) => {
     if (!file) return;
     setBusy('import');
     try {
       const got = await importFile(file);
-      if (got.docs) change((l) => got.docs!.reduce((x, d) => addDoc(x, { ...parseDoc(d, uiLang), id: Math.random().toString(36).slice(2, 10) }), l));
+      if (got.docs) change((l) => got.docs!.reduce((x, d) => addDoc(x, { ...parseDoc(d, uiLang), id: newId() }), others(l)));
       else add(makeDoc(got.resume.contact.fullName || file.name.replace(/\.\w+$/, ''), uiLang, got.resume, got.settings ?? templateSettings('classic')));
       setDialog(null);
-      toast.show({ text: got.from === 'pdf' || got.from === 'docx' ? t('Read. Check dates and headings; layouts differ', 'Wczytano. Sprawdź daty i nagłówki, bo układy bywają różne') : t('Imported', 'Wczytano') });
+      toast.show({ text: got.from === 'pdf' || got.from === 'docx' ? readNote : t('Imported', 'Wczytano') });
     } catch (e) {
       const why = e instanceof ImportError ? e.reason : 'broken';
       toast.show({ text: { type: t('Choose a PDF, DOCX, JSON or LinkedIn ZIP file', 'Wybierz plik PDF, DOCX, JSON lub ZIP z LinkedIn'), empty: t('There is no text in this file. It may be a scan', 'W tym pliku nie ma tekstu. To może być skan'), broken: t('This file could not be read', 'Nie udało się odczytać pliku') }[why] });
@@ -245,9 +252,12 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
   const left = mode === 'check' ? <CheckView key={doc.id} pages={pages} setMarks={setMarks} start={atStart} onShow={() => { if (!matchMedia('(min-width: 1000px)').matches) setPane(null); }} /> : mode === 'letter' ? <LetterForm /> : form ? <FormPanel id={form} /> : <Outline />;
   const right = selected && mode === 'edit' && pane !== 'design' ? <PropertiesPanel /> : <DesignPanel onFit={fit} />;
   const plainSheet = mode === 'letter' ? <Letter letter={doc.letter} resume={doc.resume} settings={doc.settings} lang={doc.lang} /> : <Sheet resume={doc.resume} settings={doc.settings} lang={doc.lang} />;
-  const bar: [Pane | 'photo' | 'file', string, IconName, () => void][] = [
-    ['content', t('Content', 'Treść'), 'list', () => { if (mode === 'check') setMode('edit'); setPane(pane === 'content' ? null : 'content'); }], ['design', t('Design', 'Wygląd'), 'design', () => { select(null); if (mode === 'check') setMode('edit'); setPane(pane === 'design' ? null : 'design'); }],
-    ['photo', t('Photo', 'Zdjęcie'), 'photo', () => setPhoto({})], ['check', t('Check', 'Sprawdź'), 'shield', () => { if (mode === 'check') setPane(pane === 'check' ? null : 'check'); else openCheck(); }], ['file', t('Download', 'Pobierz'), 'download', () => setDialog('export')],
+  const toggle = (id: Pane) => setPane(pane === id ? null : id);
+  const bar: { id: string; pane?: Pane; label: string; icon: IconName; run: () => void }[] = [
+    mode === 'check' ? { id: 'check', pane: 'check', label: t('Findings', 'Uwagi'), icon: 'list', run: () => toggle('check') } : { id: 'content', pane: 'content', label: t('Content', 'Treść'), icon: 'list', run: () => toggle('content') },
+    { id: 'design', pane: 'design', label: t('Design', 'Wygląd'), icon: 'design', run: () => { select(null); if (mode === 'check') { setMode('edit'); setMarks([]); } toggle('design'); } },
+    ...(mode === 'letter' ? [] : [{ id: 'photo', label: t('Photo', 'Zdjęcie'), icon: 'photo' as const, run: () => setPhoto({}) }]),
+    { id: 'file', label: t('Download', 'Pobierz'), icon: 'download', run: () => setDialog('export') },
   ];
 
   return (
@@ -255,14 +265,17 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
       <div className="editor" data-mode={mode} data-pane={pane ?? undefined}
         onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); }} onDrop={(e) => { const f = e.dataTransfer.files[0]; if (!f || e.defaultPrevented) return; e.preventDefault(); if (f.type.startsWith('image/')) setPhoto({ file: f }); else void take(f); }}>
         <header className="ed-top">
-          <Menu label={t('Main menu', 'Menu główne')} items={main} button={(p) => <button {...p} type="button" className="ed-logo" aria-label={t('Main menu', 'Menu główne')}><LogoMark /><Icon name="down" /></button>} />
-          <Menu label={t('Your CVs', 'Twoje CV')} items={docs} button={(p) => <button {...p} type="button" className="ed-doc"><span>{doc.name}</span><Icon name="down" /></button>} />
-          <span className="ed-saved" role="status">{saved ? t('Saved on this device', 'Zapisano na tym urządzeniu') : t('Not saved: storage is full or blocked', 'Nie zapisano: brak miejsca lub blokada')}</span>
+          <div className="ed-who">
+            <a href={ROUTES.home[uiLang]} className="brand"><LogoMark /><span>CVForge</span><span className="sr-only">, {t('home page', 'strona główna')}</span></a>
+            <Menu label={t('Main menu', 'Menu główne')} items={main} button={(p) => <button {...p} type="button" className="ed-menu" aria-label={t('Main menu', 'Menu główne')}><Icon name="menu" /><span>Menu</span></button>} />
+            <Menu label={t('Your CVs', 'Twoje CV')} items={docs} button={(p) => <button {...p} type="button" className="ed-doc"><span>{doc.name}</span><Icon name="down" /></button>} />
+          </div>
           <h1 className="sr-only">{t('CV builder', 'Kreator CV')}</h1>
-          <div className="seg ed-modes" role="tablist" aria-label={t('View', 'Widok')}>{modes.map(([m, label, icon]) => <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => goto(m)}><Icon name={icon} />{label}</button>)}</div>
+          <div className="tabs ed-modes" role="tablist" aria-label={t('View', 'Widok')}>{modes.map(([m, label, icon]) => <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => goto(m)}><Icon name={icon} />{label}</button>)}</div>
           <div className="ed-tools">
-            <IconButton icon="undo" kind="quiet" label={t('Undo', 'Cofnij')} disabled={!state.past.length} onClick={doUndo} /><IconButton icon="redo" kind="quiet" label={t('Redo', 'Ponów')} disabled={!state.future.length} onClick={doRedo} />
-            <Button className="ed-export" kind="primary" icon="download" onClick={() => setDialog('export')}>{t('Download', 'Pobierz')}</Button>
+            <IconButton icon="undo" kind="quiet" size={40} label={t('Undo', 'Cofnij')} disabled={!state.past.length} onClick={doUndo} /><IconButton icon="redo" kind="quiet" size={40} label={t('Redo', 'Ponów')} disabled={!state.future.length} onClick={doRedo} />
+            <a className="btn quiet s40 ed-wide" href={ROUTES.builder[other]} hrefLang={other} lang={other}><Icon name="globe" />{other === 'pl' ? 'Polski' : 'English'}</a><span className="ed-wide"><IconButton icon="sun" kind="quiet" size={40} label={t('Light or dark', 'Jasny lub ciemny')} onClick={theme} /></span>
+            <Button className="ed-export" kind="primary" size={40} icon="download" onClick={() => setDialog('export')}>{t('Download', 'Pobierz')}</Button>
           </div>
         </header>
         <aside className="ed-left" aria-label={mode === 'check' ? t('Check', 'Sprawdzenie') : t('Content', 'Treść')}>{left}</aside>
@@ -272,21 +285,34 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
               {mode === 'letter' ? <Paper settings={doc.settings} zoom={zoom} stamp={doc} onPages={setPages} onScale={setScale} id="live-sheet"><Letter letter={doc.letter} resume={doc.resume} settings={doc.settings} lang={doc.lang} T={LetterText} /></Paper> : <Canvas zoom={zoom} onPages={setPages} onScale={setScale} marks={mode === 'check' ? marks : undefined} readOnly={mode === 'check'} onType={near} />}
             </div>
           </div>
-          <div className="ed-zoom"><span>{t(`Pages: ${pages}`, `Strony: ${pages}`)}</span><IconButton icon="minus" kind="quiet" size={32} label={t('Smaller', 'Pomniejsz')} onClick={() => setZoom(Math.max(0.3, Math.round((scale - 0.1) * 10) / 10))} /><button type="button" className="btn quiet s32" onClick={() => setZoom(null)} aria-label={t('Fit to the window', 'Dopasuj do okna')}>{Math.round(scale * 100)}%</button><IconButton icon="plus" kind="quiet" size={32} end label={t('Larger', 'Powiększ')} onClick={() => setZoom(Math.min(2.5, Math.round((scale + 0.1) * 10) / 10))} /></div>
+          <div className="ed-zoom">
+            <span className={`ed-saved ${saved ? '' : 'bad'}`} role="status">{saved ? <><Icon name="check" />{t('Saved on this device', 'Zapisano na tym urządzeniu')}</> : t('Not saved: storage is full or blocked', 'Nie zapisano: brak miejsca lub blokada')}</span>
+            <span className="ed-pages">{t(`Pages: ${pages}`, `Strony: ${pages}`)}</span>
+            <IconButton icon="minus" kind="quiet" size={32} label={t('Smaller', 'Pomniejsz')} onClick={() => setZoom(Math.max(0.3, Math.round((scale - 0.1) * 10) / 10))} /><button type="button" className="btn quiet s32" onClick={() => setZoom(null)} aria-label={t('Fit to the window', 'Dopasuj do okna')}>{Math.round(scale * 100)}%</button><IconButton icon="plus" kind="quiet" size={32} end label={t('Larger', 'Powiększ')} onClick={() => setZoom(Math.min(2.5, Math.round((scale + 0.1) * 10) / 10))} />
+          </div>
         </main>
         {mode !== 'check' && <aside className="ed-right" aria-label={t('Design', 'Wygląd')}>{right}</aside>}
-        {pane && <button type="button" className="ed-grab" aria-label={t('Close the panel', 'Zamknij panel')} onClick={() => setPane(null)} />}
-        <nav className="ed-bar" aria-label={t('Tools', 'Narzędzia')}>{bar.map(([id, label, icon, run]) => <button key={id} type="button" aria-pressed={pane === id || undefined} onClick={run}><Icon name={icon} />{label}</button>)}</nav>
+        {pane && <button type="button" className="ed-grab" onClick={() => setPane(null)}><span>{t('Done', 'Gotowe')}</span></button>}
+        <nav className="ed-bar" aria-label={t('Tools', 'Narzędzia')}>{bar.map((b) => <button key={b.id} type="button" className={b.id === 'file' ? 'main' : ''} aria-pressed={b.pane ? pane === b.pane : undefined} onClick={b.run}><Icon name={b.icon} />{b.label}</button>)}</nav>
       </div>
       <input ref={fileInput} type="file" hidden accept=".pdf,.docx,.json,.zip,.csv" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
       <button id="ed-install" type="button" hidden data-pwa-install="" aria-controls="ed-install-hint" /><p id="ed-install-hint" data-pwa-hint="" hidden />
       {photo && <PhotoDialog first={photo.file} onClose={() => setPhoto(null)} />}
       {dialog === 'start' && (
-        <Dialog title={t('How do you want to start?', 'Od czego zaczynamy?')} closeLabel={t('Close', 'Zamknij')} onClose={() => setDialog(null)} width={600}>
-          <div className="starts">
-            <button type="button" onClick={() => { add(makeDoc(docName(uiLang), uiLang, { ...sampleResume(uiLang), ...SAMPLE.blank(uiLang) }, doc.settings)); setDialog(null); setForm('contact'); }}><Icon name="page" /><b>{t('Empty sheet', 'Pusta kartka')}</b><span>{t('Write from scratch, section by section', 'Pisz od zera, sekcja po sekcji')}</span></button>
-            <button type="button" onClick={() => fileInput.current?.click()} aria-busy={busy === 'import' || undefined}><Icon name="upload" /><b>{t('My present CV', 'Moje obecne CV')}</b><span>{t('PDF, DOCX, JSON or LinkedIn export', 'PDF, DOCX, JSON lub eksport z LinkedIn')}</span></button>
-            <button type="button" onClick={() => { if (state.past.length || library.docs.length > 1) add(makeDoc(docName(uiLang), uiLang, sampleResume(uiLang), templateSettings('passport'))); setDialog(null); }}><Icon name="user" /><b>{t('A filled-in example', 'Wypełniony przykład')}</b><span>{t('Replace a made-up person’s data with yours', 'Zamień dane zmyślonej osoby na swoje')}</span></button>
+        <Dialog title={t('How do you want to start?', 'Od czego zaczynamy?')} closeLabel={t('Close', 'Zamknij')} onClose={() => setDialog(null)} width={820}>
+          <div className="startbox">
+            <div className="starts">
+              <button type="button" onClick={() => { add(makeDoc(docName(uiLang), uiLang, { ...sampleResume(uiLang), ...SAMPLE.blank(uiLang) }, templateSettings(look, doc.settings))); setDialog(null); setForm('contact'); if (narrow()) setPane('content'); }}><Icon name="page" /><b>{t('Empty sheet', 'Pusta kartka')}</b><span>{t('Write from scratch, section by section', 'Pisz od zera, sekcja po sekcji')}</span></button>
+              <button type="button" onClick={() => fileInput.current?.click()} aria-busy={busy === 'import' || undefined}><Icon name="upload" /><b>{t('My present CV', 'Moje obecne CV')}</b><span>{t('PDF, DOCX, JSON or LinkedIn export', 'PDF, DOCX, JSON lub eksport z LinkedIn')}</span></button>
+              <button type="button" onClick={() => { if (unused) set(templateSettings(look)); else add(makeDoc(docName(uiLang), uiLang, sampleResume(uiLang), templateSettings(look))); setDialog(null); }}><Icon name="user" /><b>{t('A filled-in example', 'Wypełniony przykład')}</b><span>{t('Replace a made-up person’s data with yours', 'Zamień dane zmyślonej osoby na swoje')}</span></button>
+            </div>
+            <div className="looks">
+              <p className="lab" id="looks-l">{t('Look to begin with', 'Wygląd na początek')}</p>
+              <div className="tpls" role="radiogroup" aria-labelledby="looks-l">{(['passport', 'classic', 'sidebar', 'modern'] as const).map((id) => (
+                <button key={id} type="button" role="radio" aria-checked={look === id} className="tpl" onClick={() => setLook(id)}><span className="thumb" aria-hidden="true" inert><Sheet resume={sampleResume(uiLang)} settings={templateSettings(id)} lang={uiLang} /></span><span className="tname">{templateInfo(id).name[uiLang]}</span></button>
+              ))}</div>
+              <p className="note">{t('You can change it at any time among 25 templates.', 'Zmienisz go w każdej chwili na jeden z 25 szablonów.')}</p>
+            </div>
           </div>
         </Dialog>
       )}

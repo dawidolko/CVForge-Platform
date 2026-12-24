@@ -102,7 +102,7 @@ export function Sheet({ resume, settings, lang, T = StaticText, edit = false }: 
           {entries.map((e) => {
             const max = shape === 'levels' ? 6 : 5;
             const link = !edit && href(e.link);
-            const text = <T path={`e:${e.id}:title`} value={e.title} hint={hint('Name', 'Nazwa')} />;
+            const text = <T path={`e:${e.id}:title`} value={e.title} hint={s.kind === 'skills' ? hint('Skill', 'Umiejętność') : s.kind === 'languages' ? hint('Language', 'Język') : hint('Name', 'Nazwa')} />;
             return (
               <li key={e.id} data-entry={e.id}>
                 {link ? <a href={link}>{e.title ? text : e.link}</a> : text}
@@ -123,11 +123,11 @@ export function Sheet({ resume, settings, lang, T = StaticText, edit = false }: 
         <div key={e.id} className="cv-entry" data-entry={e.id}>
           <div className="cv-eh" data-block data-keep={(bulleted && e.text.trim()) || undefined}>
             {settings.logos && e.org && <span className="cv-logo" aria-hidden="true">{e.org.trim()[0]?.toUpperCase()}</span>}
-            <T as="p" className="cv-role" path={`e:${e.id}:title`} value={e.title} hint={hint('Position or title', 'Stanowisko lub nazwa')} />
+            <T as="p" className="cv-role" path={`e:${e.id}:title`} value={e.title} hint={s.kind === 'experience' ? hint('Position', 'Stanowisko') : s.kind === 'education' ? hint('Course or degree', 'Kierunek lub tytuł') : hint('Title', 'Nazwa')} />
             {(date || edit) && <p className="cv-date" data-dates={e.id}>{date || hint('Dates', 'Daty')}</p>}
             {(e.org || e.city || e.link || edit) && (
               <p className="cv-org">
-                <T path={`e:${e.id}:org`} value={e.org} hint={hint('Company or school', 'Firma lub szkoła')} />
+                <T path={`e:${e.id}:org`} value={e.org} hint={s.kind === 'experience' ? hint('Company', 'Firma') : s.kind === 'education' ? hint('School', 'Szkoła') : hint('Place', 'Miejsce')} />
                 {e.city && <>{e.org && ', '}<T path={`e:${e.id}:city`} value={e.city} /></>}
                 {e.link && <>{(e.org || e.city) && ' · '}{link ? <a href={link}>{e.link.replace(/^https?:\/\//, '')}</a> : <T path={`e:${e.id}:link`} value={e.link} />}</>}
               </p>
