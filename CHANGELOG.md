@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.1.0 (2026-12-24)
+
+### Added
+- The home page opens with a real, full-size CV on a cutting mat with a centimetre scale. Its texts can be rewritten in place, the template and colour change beside it, and all of it goes along into the editor. A file can be opened there too.
+- Six templates on the home page, each filled with the CV of another trade and large enough to read.
+- A choice of look in the start window, and the empty contact form opened at once on a phone.
+- Places for the first skill and language on an empty sheet; hints that fit the section (course and school, position and company).
+
+### Changed
+- A new look for the site and the editor: one wide typeface (a subset of Mona Sans), a neutral desk, sharper corners, underlined tabs, black for what is chosen and green for what to do next.
+- The editor's top bar has the document on the left, the three views in the middle and the actions on the right; saving, pages and zoom are in a strip under the sheet. The outline is grouped into top, sections and foot of the sheet.
+- On a phone the views are tabs under the bar, the panels close with Done, and the bottom bar follows the view that is open.
+- The example CVs show real photographs (CC0, sources in `public/portraits/CREDITS.txt`) instead of drawn faces.
+- The accessibility and support buttons stand on the right, away from where text and controls begin.
+- New share pictures, screenshots and README banner; `npm run images shots` redraws only the screens.
+
+### Fixed
+- Starting from an empty sheet or a file no longer leaves the sample CV of the first visit in the list, and "A filled-in example" no longer changes the look of a CV saved earlier.
+- Template thumbnails show the sample while the CV is still empty, instead of blank pages.
+
 ## 3.0.0 (2026-12-24)
 
 ### Added

@@ -24,6 +24,7 @@ There is no backend, no account and no upload. The site is prerendered to files 
 
 ## 🎯 Key Features
 
+- **Try it before you start**: the CV on the home page is the product itself. Change its texts, template and colour there and take it into the editor.
 - **Edit in place**: every text on the sheet is editable, with bold, italic and links; the form beside it stays in step.
 - **Drag anything**: sections, entries, points, skills and contact items, between columns and pages, with an insertion line. Alt and the arrow keys do the same.
 - **Photo**: drop, paste or choose; crop, zoom, turn, brightness, four shapes including 35:45. EXIF is removed and every template has a designed place for it.
@@ -83,7 +84,7 @@ The result is a count of rules met per area, never one score: no tool knows how 
 
 ## 🎨 Design
 
-A light, precise document tool: cool grey workspace, white panels, one deep green for actions, marker yellow only for "look here" on the sheet, red and amber only for findings. The interface is set in Instrument Sans; character comes from the documents. The dark theme uses neutral greys and keeps the sheet white, because that is what the printer produces.
+The CV lies on a green cutting mat with a centimetre scale, because it is a piece of paper before it is a file. The editor around it stays neutral: white panels, one deep green for the next step, black for what is chosen, marker yellow only for "look here" on the sheet, red and amber only for findings. The interface is set in one typeface, a subset of Mona Sans with a width axis, wide in headings and normal in controls; character comes from the documents. The dark theme uses neutral greys and keeps the sheet white, because that is what the printer produces.
 
 ---
 
@@ -105,7 +106,7 @@ src/
   components/   cv/ (the sheet and its looks), editor/, ui/ (controls), pages and navigation
   content/      copy in both languages, example CVs, guides, the sample person
   app/          two root layouts (en, pl), pages, sitemap, share-picture list
-scripts/        fonts.py, portraits.mjs, render-images.mjs, copy-pdfjs.mjs
+scripts/        fonts.py, render-images.mjs, copy-pdfjs.mjs
 tests/          node:test unit tests, export check, browser walk-through
 docs/seo.md     phrases, the page answering each, titles and descriptions
 ```
@@ -127,7 +128,7 @@ npm run dev        # http://localhost:3000
 npm run verify     # types, lint, unit tests, build, export check
 ```
 
-Pictures of templates, share pictures, screenshots and icons are committed. After changing a template or the editor, redraw them from a build:
+Pictures of templates, share pictures, screenshots and icons are committed. After changing a template or the editor, redraw them from a build (`npm run images shots` redraws only the screens):
 
 ```bash
 npm run build && PLAYWRIGHT_CORE=/path/to/playwright-core/index.mjs CHROME_PATH=/path/to/headless-chromium npm run images && npm run build
@@ -135,7 +136,7 @@ npm run build && PLAYWRIGHT_CORE=/path/to/playwright-core/index.mjs CHROME_PATH=
 
 The browser walk-through needs a server on `out/`: `BASE=http://localhost:3000 AXE=/path/to/axe.min.js node tests/browser-check.mjs`.
 
-Fonts are under the SIL Open Font License; the texts are in `public/fonts/OFL.txt`. The portraits are drawn by `scripts/portraits.mjs`.
+Fonts are under the SIL Open Font License; the texts are in `public/fonts/OFL.txt`. The photographs in the example CVs are CC0, by Martin Miranda, Warren Wong, Gabriel Silvério and Foto Sushi; the source of each one is in `public/portraits/CREDITS.txt`. The people in them have nothing to do with the made-up names beside them.
 
 ---
 
