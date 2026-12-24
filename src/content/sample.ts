@@ -1,4 +1,4 @@
-/* The made-up person shown in templates and in a new editor, one per language, with a drawn portrait. */
+/* The made-up person shown in templates and in a new editor, one per language, with a CC0 photograph (public/portraits/CREDITS.txt). */
 import type { Locale, Resume } from '@/lib/model';
 import { emptyContact, emptyEntry, emptyPhoto, emptyResume, makeSection } from '@/lib/model';
 import { CLAUSE } from './person';
@@ -27,4 +27,8 @@ export function sampleResume(lang: Locale, photo = `/portraits/${lang === 'pl' ?
     ],
   };
 }
-export const SAMPLE = { blank: (lang: Locale): Resume => ({ ...emptyResume(), clause: CLAUSE[lang] }) };
+function blank(lang: Locale): Resume {
+  const base = emptyResume();
+  return { ...base, clause: CLAUSE[lang], sections: base.sections.map((s) => (s.kind === 'skills' || s.kind === 'languages' ? { ...s, entries: [emptyEntry()] } : s)) };
+}
+export const SAMPLE = { blank };
