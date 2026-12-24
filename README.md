@@ -4,7 +4,7 @@
 
 # CVForge
 
-> 📄 **A CV builder that works on the sheet itself**: click a line to rewrite it, drag any part, add a photo, check it, print it.
+> **A CV builder that works on the sheet itself**: click a line to rewrite it, drag any part, add a photo, check it, print it.
 
 **CVForge** has no separate form and preview. The text you click is the text on the paper. It comes with 25 templates, a CV check of 86 written-down rules in Polish and English, and exports to PDF, DOCX, TXT, PNG and JSON.
 
@@ -18,11 +18,9 @@ There is no backend, no account and no upload. The site is prerendered to files 
 ![WCAG](https://img.shields.io/badge/WCAG%202.2-AA-16A34A?logo=accessibleicon&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-**[Live site](https://cvforge.dawidolko.pl/)** · [Screenshots](#️-screenshots) · [Getting started](#-getting-started)
+**[Live site](https://cvforge.dawidolko.pl/)** · [Screenshots](#screenshots) · [Getting started](#getting-started)
 
----
-
-## 🎯 Key Features
+## Features
 
 - **Try it before you start**: the CV on the home page is the product itself. Change its texts, template and colour there and take it into the editor.
 - **Edit in place**: every text on the sheet is editable, with bold, italic and links; the form beside it stays in step.
@@ -37,9 +35,7 @@ There is no backend, no account and no upload. The site is prerendered to files 
 - **Several CVs**, named versions, undo and redo for everything, a cover letter in the same design, typed on its own sheet.
 - **Pages people search for**: every template, 24 example CVs with advert words, rewritten lines and questions for the job, ten guides and the open list of check rules, in English and Polish.
 
----
-
-## 🖼️ Screenshots
+## Screenshots
 
 | Home page | Photo |
 | --- | --- |
@@ -53,9 +49,7 @@ There is no backend, no account and no upload. The site is prerendered to files 
 | --- | --- |
 | ![The editor on a phone with its bottom bar](docs/screenshots/phone.webp) | ![A cook CV example with advice](docs/screenshots/example.webp) |
 
----
-
-## 🔎 The CV check
+## The CV check
 
 | Area | Looks at |
 | --- | --- |
@@ -68,9 +62,7 @@ There is no backend, no account and no upload. The site is prerendered to files 
 
 The result is a count of rules met per area, never one score: no tool knows how a given employer's system is set up. Rules live in `src/lib/check/rules.ts`, their words in `texts.ts`, and each has a test.
 
----
-
-## 🛠️ Technology stack
+## Technology Stack
 
 | Technology | Role |
 | --- | --- |
@@ -80,24 +72,18 @@ The result is a count of rules met per area, never one score: no tool knows how 
 | pdf.js, fflate, uqr | PDF import, DOCX and ZIP, QR codes; each loaded only when used |
 | GitHub Actions and Pages | Type check, lint, tests, build and export check before publishing |
 
----
-
-## 🎨 Design
+## Design
 
 The CV lies on a green cutting mat with a centimetre scale, because it is a piece of paper before it is a file. The editor around it stays neutral: white panels, one deep green for the next step, black for what is chosen, marker yellow only for "look here" on the sheet, red and amber only for findings. The interface is set in one typeface, a subset of Mona Sans with a width axis, wide in headings and normal in controls; character comes from the documents. The dark theme uses neutral greys and keeps the sheet white, because that is what the printer produces.
 
----
-
-## ♿ Accessibility
+## Accessibility
 
 - One set of controls (`components/ui/kit.tsx`) with labels, visible focus and 44 px targets on touch screens.
 - Everything that can be dragged can be moved with the keyboard; dialogs are native; messages are announced.
 - Reduced motion is respected. The shared accessibility panel changes text size, contrast, font and motion.
 - `tests/browser-check.mjs` runs axe-core on the main pages in both themes.
 
----
-
-## 📐 Architecture
+## Architecture
 
 ```
 src/
@@ -116,9 +102,7 @@ docs/seo.md     phrases, the page answering each, titles and descriptions
 - `Paper.tsx` measures the blocks and `lib/paginate.ts` decides which move to the next page, on screen and in print alike.
 - Each font is one file with Latin and Polish letters. Split files would break words inside the PDF.
 
----
-
-## 🚀 Getting started
+## Getting Started
 
 Node 22.15 or newer.
 
@@ -138,16 +122,16 @@ The browser walk-through needs a server on `out/`: `BASE=http://localhost:3000 A
 
 Fonts are under the SIL Open Font License; the texts are in `public/fonts/OFL.txt`. The photographs in the example CVs are CC0, by Martin Miranda, Warren Wong, Gabriel Silvério and Foto Sushi; the source of each one is in `public/portraits/CREDITS.txt`. The people in them have nothing to do with the made-up names beside them.
 
----
+## Support
 
-## 📄 License
+If CVForge was useful to you, you can support further work through [GitHub Sponsors](https://github.com/sponsors/dawidolko) or [Buy Coffee](https://buycoffee.to/dawidolko).
 
-MIT © [Dawid Olko](https://dawidolko.pl)
+## License
 
----
+[MIT](LICENSE) © [Dawid Olko](https://dawidolko.pl).
 
-## 👨‍💻 Author
+## Author
 
-**Dawid Olko** · Fullstack / AI Developer
+**Dawid Olko**, Fullstack / AI Developer
 
-[Portfolio](https://olkodawid.dawidolko.pl) · [CV](https://cv.dawidolko.pl) · [LinkedIn](https://www.linkedin.com/in/dawidolko/) · [GitHub](https://github.com/dawidolko)
+[Website](https://dawidolko.pl) · [Portfolio](https://olkodawid.dawidolko.pl) · [CV](https://cv.dawidolko.pl) · [LinkedIn](https://www.linkedin.com/in/dawidolko/) · [GitHub](https://github.com/dawidolko)
