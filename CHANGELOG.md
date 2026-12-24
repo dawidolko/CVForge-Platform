@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- On a phone the support button no longer covers the portrait of the first screen: it appears once the reader has scrolled past it.
+
 ## 3.1.0 (2026-12-24)
 
 ### Added
