@@ -5,6 +5,9 @@
 ### Fixed
 - The home page no longer scrolls sideways on a phone: the wall of templates is one column there.
 
+### Changed
+- Every shared page has a new picture: the page itself above a band with the logo, the name and the address.
+
 ## 3.1.1 (2026-12-25)
 
 A small fix for phones.

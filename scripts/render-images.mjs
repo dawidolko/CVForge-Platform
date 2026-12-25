@@ -1,6 +1,8 @@
 /*
- * Photographs the templates, the example CVs, the home page pictures, the share pictures, the README pictures and the app icons
+ * Photographs the templates, the example CVs, the home page pictures, the README pictures and the app icons
  * from the built site. Run after `npm run build`: npm run images, then build again. `npm run images shots` redraws only the screens.
+ * The pictures of shared links (public/og) are not drawn here:
+ * standard/share in github.com/dawidolko/dawidolko photographs the pages and adds the band.
  * PLAYWRIGHT_CORE and CHROME_PATH point to an existing Playwright and headless Chromium.
  */
 import { createServer } from 'node:http';
@@ -22,11 +24,10 @@ const server = createServer((req, res) => {
 }).listen(0);
 const base = `http://localhost:${server.address().port}`;
 
-const { list: pages, templates: TEMPLATES, examples: EXAMPLES } = JSON.parse(readFileSync(join(root, 'og-pages.json'), 'utf8'));
+const { templates: TEMPLATES, examples: EXAMPLES } = JSON.parse(readFileSync(join(root, 'render-list.json'), 'utf8'));
 const only = process.argv[2];
 
 mkdirSync('public/renders', { recursive: true });
-mkdirSync('public/og', { recursive: true });
 mkdirSync('public/shots', { recursive: true });
 mkdirSync('docs/screenshots', { recursive: true });
 mkdirSync('docs/readme', { recursive: true });
@@ -79,14 +80,6 @@ if (only !== 'shots') {
   }
   await wall.close();
 
-  /* Share pictures: the page heading beside the real sheet it shows. */
-  const card = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-  for (const { file, title, sheets } of pages) {
-    const img = sheets.slice(0, 2).reverse().map((s, i, all) => `<img src="data:image/webp;base64,${pictures[s].toString('base64')}" style="left:${all.length === 1 ? 700 : i ? 660 : 880}px;top:${all.length === 1 ? 56 : i ? 56 : 116}px">`).join('');
-    await card.setContent(`<style>${face}body{margin:0;width:1200px;height:630px;overflow:hidden;${MAT};font-family:U}h1{position:absolute;left:64px;top:210px;width:540px;margin:0;font-size:${title.length > 44 ? 46 : 56}px;line-height:1.08;letter-spacing:-.035em;font-weight:770;font-stretch:116%;text-wrap:balance}b{position:absolute;left:64px;top:64px;display:flex;align-items:center;gap:14px;font-size:32px;font-weight:770;font-stretch:112%;letter-spacing:-.03em}svg{width:44px;height:44px}p{position:absolute;left:64px;bottom:52px;margin:0;font-size:23px;color:#d3e6df}img{position:absolute;width:440px;box-shadow:0 3px 8px #0003,0 24px 48px #0004}</style>${img}<b>${light}CVForge</b><h1>${title}</h1><p>cvforge.dawidolko.pl</p>`);
-    await card.evaluate(() => document.fonts.ready);
-    await card.screenshot({ path: `public/og/${file}.jpg`, type: 'jpeg', quality: 80 });
-  }
 }
 
 /* The editor at work, for the home page and the README. Phone pictures are taken at the size they are shown at. */
@@ -161,4 +154,4 @@ for (const [file, size, pad] of [['icon-192', 192, 20], ['icon-512', 512, 54], [
 
 await browser.close();
 server.close();
-console.log(`rendered ${Object.keys(pictures).length} sheets and ${pages.length} share pictures`);
+console.log(`rendered ${Object.keys(pictures).length} sheets`);

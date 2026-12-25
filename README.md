@@ -91,7 +91,7 @@ src/
   lib/check/    rules, words, advert match
   components/   cv/ (the sheet and its looks), editor/, ui/ (controls), pages and navigation
   content/      copy in both languages, example CVs, guides, the sample person
-  app/          two root layouts (en, pl), pages, sitemap, share-picture list
+  app/          two root layouts (en, pl), pages, sitemap, list of sheets to render
 scripts/        fonts.py, render-images.mjs, copy-pdfjs.mjs
 tests/          node:test unit tests, export check, browser walk-through
 docs/seo.md     phrases, the page answering each, titles and descriptions
