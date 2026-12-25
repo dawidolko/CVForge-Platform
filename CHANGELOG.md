@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- The home page no longer scrolls sideways on a phone: the wall of templates is one column there.
+
 ## 3.1.1 (2026-12-25)
 
 A small fix for phones.
