@@ -1,6 +1,6 @@
 {
   "name": "cvforge",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "private": true,
   "description": "CV builder that works on the sheet itself, with 25 templates and a rule-based CV check, entirely in the browser.",
   "scripts": {
