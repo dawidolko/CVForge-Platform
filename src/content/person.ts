@@ -1,4 +1,5 @@
-/* Compact notation for the made-up people in the example CVs. */
+/* Compact notation for the made-up people in the example CVs.
+   CLAUSE: Placed on new Polish CVs; English ones start without a clause, as employers there do not expect it. */
 import type { Locale, Resume, TemplateId } from '@/lib/model';
 import { emptyContact, emptyEntry, emptyPhoto, languageLevel, makeSection } from '@/lib/model';
 
@@ -16,7 +17,6 @@ export type ExampleText = { slug: string; job: string; title: string; descriptio
 
 export type Example = { id: string; template: TemplateId } & Record<Locale, ExampleText>;
 
-/** Placed on new Polish CVs; English ones start without a clause, as employers there do not expect it. */
 export const CLAUSE: Record<Locale, string> = {
   pl: 'Wyrażam zgodę na przetwarzanie moich danych osobowych zawartych w CV w celu prowadzenia rekrutacji na stanowisko, na które aplikuję, zgodnie z art. 6 ust. 1 lit. a rozporządzenia (UE) 2016/679 (RODO).',
   en: '',

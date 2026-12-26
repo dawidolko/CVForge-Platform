@@ -4,6 +4,8 @@
  * The pictures of shared links (public/og) are not drawn here:
  * standard/share in github.com/dawidolko/dawidolko photographs the pages and adds the band.
  * PLAYWRIGHT_CORE and CHROME_PATH point to an existing Playwright and headless Chromium.
+ * steps: The editor at work, for the home page and the README. Phone pictures are taken at the size they are
+ * shown at.
  */
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -82,7 +84,6 @@ if (only !== 'shots') {
 
 }
 
-/* The editor at work, for the home page and the README. Phone pictures are taken at the size they are shown at. */
 const steps = {
   editor: async (p) => { await p.locator('.starts button').nth(2).click(); if (p.viewportSize().width < 500) await p.locator('.ed-bar button').first().click(); else await p.locator('#live-sheet [data-path="b:x0:1"]').click(); },
   photo: async (p) => { await p.locator('.starts button').nth(2).click(); await p.evaluate(() => document.querySelector('.photocard').click()); },
@@ -144,7 +145,6 @@ for (const [name, size] of [['desktop', [1440, 900]], ['mobile', [390, 844]]]) {
   await p.close();
 }
 
-/* App icons from the same mark as the favicon. */
 const icon = await browser.newPage();
 for (const [file, size, pad] of [['icon-192', 192, 20], ['icon-512', 512, 54], ['apple-touch-icon', 180, 22], ['icon-maskable-512', 512, 110]]) {
   await icon.setViewportSize({ width: size, height: size });

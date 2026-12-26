@@ -1,6 +1,10 @@
 /*
  * Several CV versions side by side, saved on this device, with migration from the older formats.
  * storeDoc adds documents made outside the editor; the last one is open when the editor starts.
+ * deleteDoc: The last document cannot be removed; there is always something to edit.
+ * read: localStorage throws in private mode or when site data is blocked.
+ * loadLibrary: `fresh` is true when nothing was saved here before.
+ * saveLibrary: Returns false when the browser refused to store it.
  */
 import type { CvDoc, Locale, Resume, Settings, Version } from './model';
 import { DEFAULT_SETTINGS, emptyLetter, emptyResume, newId, normaliseResume, normaliseSettings } from './model';
@@ -16,7 +20,6 @@ export function duplicateDoc(library: Library, id: string, name: string): Librar
   const source = library.docs.find((d) => d.id === id);
   return source ? addDoc(library, { ...structuredClone(source), id: newId(), name, versions: [], updatedAt: Date.now() }) : library;
 }
-/** The last document cannot be removed; there is always something to edit. */
 export function deleteDoc(library: Library, id: string): Library {
   if (library.docs.length < 2) return library;
   const docs = library.docs.filter((d) => d.id !== id);
@@ -47,12 +50,10 @@ export function parseLibrary(raw: string | null, lang: Locale): Library | null {
   } catch { return null; }
 }
 
-/* localStorage throws in private mode or when site data is blocked. */
 function read(key: string): string | null {
   try { return localStorage.getItem(key); } catch { return null; }
 }
 export const docName = (lang: Locale) => (lang === 'pl' ? 'Moje CV' : 'My CV');
-/** `fresh` is true when nothing was saved here before. */
 export function loadLibrary(lang: Locale, sample: () => CvDoc): { library: Library; fresh: boolean } {
   const saved = parseLibrary(read(LIBRARY_KEY), lang);
   if (saved) return { library: saved, fresh: false };
@@ -67,7 +68,6 @@ export function loadLibrary(lang: Locale, sample: () => CvDoc): { library: Libra
   const doc = sample();
   return { library: { activeId: doc.id, docs: [doc] }, fresh: true };
 }
-/** Returns false when the browser refused to store it. */
 export function saveLibrary(library: Library): boolean {
   try { localStorage.setItem(LIBRARY_KEY, JSON.stringify(library)); return true; } catch { return false; }
 }

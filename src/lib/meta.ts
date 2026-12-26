@@ -1,4 +1,5 @@
-/* Per-page metadata: title, description, canonical, hreflang pair and share picture. */
+/* Per-page metadata: title, description, canonical, hreflang pair and share picture.
+   og: File name in public/og without the language suffix. */
 import type { Metadata } from 'next';
 import type { Locale } from './model';
 import { SITE } from './routes';
@@ -8,7 +9,6 @@ export function pageMeta({ lang, paths, title, description, og }: {
   paths: Record<Locale, string>;
   title: string;
   description: string;
-  /** File name in public/og without the language suffix. */
   og: string;
 }): Metadata {
   const url = SITE + paths[lang];

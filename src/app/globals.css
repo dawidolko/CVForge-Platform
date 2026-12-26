@@ -34,7 +34,6 @@
 .skip{position:absolute;left:12px;top:-80px;z-index:100;padding:10px 16px;border-radius:var(--r);background:var(--ink);color:var(--panel);font-weight:600}
 .skip:focus{top:12px}
 
-/* Controls: one scale of 32, 36, 40 and 44 px. Touch screens always get 44. */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--c);padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--panel);color:var(--ink);
   font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;text-decoration:none;transition:background .12s,border-color .12s,box-shadow .12s;user-select:none}
 .btn:hover{background:var(--hover);border-color:var(--ink)}.btn:active{background:var(--line)}

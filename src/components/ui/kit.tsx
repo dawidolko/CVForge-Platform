@@ -1,5 +1,9 @@
 'use client';
-/* The one set of controls used in the whole interface. Sizes and states are in globals.css. */
+/* The one set of controls used in the whole interface. Sizes and states are in globals.css.
+   IconButton: A button with only an icon; its label is also the tooltip.
+   useAnchor: Keeps a popup beside its button and inside the window.
+   rest: Where the pointer lies; a list opening under a still pointer must not steal the choice from the
+   keyboard. */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, type IconName } from './icons';
 
@@ -11,12 +15,10 @@ export function Button({ icon, kind = 'plain', size = 36, on, loading, className
     </button>
   );
 }
-/** A button with only an icon; its label is also the tooltip. */
 export function IconButton({ label, end, ...rest }: Omit<BtnProps, 'children'> & { icon: IconName; label: string; end?: boolean }) {
   return <Button {...rest} aria-label={label} data-tip={label} data-tip-end={end || undefined} />;
 }
 
-/** Keeps a popup beside its button and inside the window. */
 function useAnchor(open: boolean, anchor: React.RefObject<HTMLElement | null>, pop: React.RefObject<HTMLElement | null>, matchWidth: boolean) {
   useLayoutEffect(() => {
     if (!open || !anchor.current || !pop.current) return;
@@ -53,7 +55,6 @@ export function Select<T extends string>({ label, value, options, onChange, hide
   const button = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLUListElement>(null);
   const typed = useRef({ text: '', at: 0 });
-  /** Where the pointer lies; a list opening under a still pointer must not steal the choice from the keyboard. */
   const rest = useRef('');
   useAnchor(open, button, pop, true);
   useOutside(open, [button, pop], () => setOpen(false));
@@ -158,7 +159,6 @@ export const Check = ({ label, checked, onChange }: { label: string; checked: bo
   <label className="check"><input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} /><span>{label}</span></label>
 );
 
-/** Arrow keys inside a group of radios or tabs. */
 function roving(e: React.KeyboardEvent<HTMLElement>) {
   const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
   if (!step) return;

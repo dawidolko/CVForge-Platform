@@ -1,4 +1,5 @@
-/* Frame of every content page: skip link, header, main, footer and JSON-LD. */
+/* Frame of every content page: skip link, header, main, footer and JSON-LD.
+   Faq: Questions as native disclosures, readable without scripts, with matching structured data. */
 import type { Locale } from '@/lib/model';
 import { otherLang, ROUTES, SITE } from '@/lib/routes';
 import { SITE_COPY } from '@/content/site';
@@ -43,7 +44,6 @@ export function Crumbs({ lang, trail }: { lang: Locale; trail: [string, string][
   );
 }
 
-/** Questions as native disclosures, readable without scripts, with matching structured data. */
 export function Faq({ title, items }: { title: string; items: [string, string][] }) {
   return (
     <section className="faq"><h2>{title}</h2>

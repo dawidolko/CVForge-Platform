@@ -1,5 +1,6 @@
 'use client';
-/* Shows a sheet at a scale, broken into pages exactly as it prints. */
+/* Shows a sheet at a scale, broken into pages exactly as it prints.
+   last: A job title must not be left alone at the foot of a page: it is measured with what follows. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Settings } from '@/lib/model';
 import { pageCount, pageSpacers } from '@/lib/paginate';
@@ -17,7 +18,6 @@ function offsetWithin(element: HTMLElement, root: HTMLElement): number {
   return top;
 }
 
-/** Adds page breaks to a rendered sheet and returns the number of pages. */
 export function paginate(root: HTMLElement, format: Settings['format'], marginMm: number): number {
   const { height: page } = pageSize(format);
   root.querySelectorAll<HTMLElement>('[data-pushed]').forEach((el) => {
@@ -26,7 +26,6 @@ export function paginate(root: HTMLElement, format: Settings['format'], marginMm
   });
   root.style.minHeight = '';
   const margin = marginMm * MM;
-  // A heading travels with the first block of its section.
   const all = [...root.querySelectorAll<HTMLElement>('[data-block]')].filter((el) => !el.closest('[data-head]'));
   const targets: HTMLElement[] = [];
   const blocks = all.map((el, i) => {
@@ -35,7 +34,6 @@ export function paginate(root: HTMLElement, format: Settings['format'], marginMm
     const target = first ? section : el;
     targets.push(target);
     const top = offsetWithin(target, root);
-    // A job title must not be left alone at the foot of a page: it is measured with what follows.
     const last = el.dataset.keep !== undefined ? (all[i + 1] ?? el) : el;
     return { top, height: offsetWithin(last, root) + last.offsetHeight - top, column: Number(el.closest<HTMLElement>('[data-column]')?.dataset.column ?? 0), force: Boolean(first && section.dataset.newPage) };
   });
@@ -53,7 +51,6 @@ const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayout
 
 type Props = {
   children: React.ReactNode; settings: Settings; zoom?: number | null; onPages?: (pages: number) => void; onScale?: (scale: number) => void;
-  /** Changes when the content does. */
   stamp?: unknown; id?: string; overlay?: React.ReactNode;
 };
 export function Paper({ children, settings, zoom, onPages, onScale, stamp, id, overlay }: Props) {

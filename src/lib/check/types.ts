@@ -1,13 +1,12 @@
-/* Shapes shared by the rules of the CV check, the screens showing them and the tests. */
+/* Shapes shared by the rules of the CV check, the screens showing them and the tests.
+   after: The new wording, shown before it is applied. */
 import type { Entry, Locale, Resume, Section, Settings } from '../model';
 import type { Path } from '../ops';
 
 export const AREAS = ['machine', 'complete', 'experience', 'language', 'form', 'privacy'] as const;
 export type Area = (typeof AREAS)[number];
-/** high: may cost the interview; mid: worth fixing; low: polish. */
 export type Severity = 'high' | 'mid' | 'low';
 export type Fix = {
-  /** The new wording, shown before it is applied. */
   after?: string; resume?: (r: Resume) => Resume; settings?: Partial<Settings>;
 };
 export type Hit = { path?: Path; text?: string; note?: string; fix?: Fix };

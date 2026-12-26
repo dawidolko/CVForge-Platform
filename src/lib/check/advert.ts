@@ -1,4 +1,6 @@
-/* Fit to a job advert: what it asks for, whether it is a must, and where the CV proves it. Works on word stems in Polish and English. */
+/* Fit to a job advert: what it asks for, whether it is a must, and where the CV proves it. Works on word stems in Polish and English.
+   stem: A light stemmer: enough to match "faktur", "fakturami" and "invoices", never shown to anyone.
+   With headings present, loose lines above them are the introduction, not requirements. */
 import type { Locale, Resume } from '../model';
 import { plain, visibleSections } from '../model';
 
@@ -6,13 +8,11 @@ export type Need = { text: string; must: boolean; status: 'proven' | 'partly' | 
 
 const STOP = new Set(`the and for with you our are will that this have from your work working team they who not but all can has been job role strong knowledge nice plus least more also other such well including within across what when where which would should must may into over than then years year experience experienced ability able good very excellent skills skill understanding required requirements minimum least proven demonstrated track record similar
 oraz lub dla nie jest się przez jako jak tym praca pracy pracę nasz nasze naszej twoje masz umiesz mile widziane mile widziana widziany umiejętność umiejętności umiejętnością znajomość znajomości doświadczenie doświadczenia doświadczeniem lat lata rok roku przy pod nad aby być czy też które który która jeśli osoby osoba bardzo dobra dobry dobrej dobrą nami ich minimum min najmniej podobnym podobnym stanowisku stanowisko zakresie poziomie poziom poziomu gotowość chęć praktyczna praktyczną podstawowa podstawy biegła wymagane wymagania atutem będzie dodatkowym posiadanie język języka językiem języków language languages fluent komunikatywna of in to on at is be an as or we us it by do if up no a i w z o u na do po ze za od co`.split(/\s+/));
-/** Words that mean the same in an advert and in a CV. */
 const SAME = [
   ['excel', 'arkusz', 'spreadsheet'], ['office', 'word', 'pakiet office'], ['sprzedaż', 'sales', 'handel', 'handlowy', 'sprzedawca'], ['klient', 'customer', 'client', 'obsługa klienta'], ['zespół', 'team', 'kierowanie', 'leadership', 'zarządzanie'], ['magazyn', 'warehouse', 'logistyka', 'logistics'],
   ['faktura', 'invoice', 'invoicing', 'fakturowanie'], ['księgowość', 'accounting', 'księgowy', 'accountant', 'bookkeeping'], ['angielski', 'english'], ['niemiecki', 'german'], ['polski', 'polish'], ['prawo jazdy', 'kat', 'driving licence', "driver's license", 'kategoria'], ['js', 'javascript'], ['ts', 'typescript'], ['react', 'reactjs', 'react.js'],
   ['node', 'nodejs', 'node.js'], ['postgres', 'postgresql', 'sql'], ['raport', 'raportowanie', 'report', 'reporting'], ['kasa', 'kasowanie', 'till', 'cash', 'kasjer'], ['dostawa', 'delivery', 'deliveries'], ['projekt', 'project'], ['szkolenie', 'training', 'trained', 'szkolić'], ['pacjent', 'patient'], ['nauczanie', 'teaching', 'teacher', 'nauczyciel'], ['rekrutacja', 'recruitment', 'hiring'], ['budżet', 'budget'], ['kampania', 'campaign'], ['social', 'media społecznościowe', 'facebook', 'instagram'], ['wózek', 'forklift', 'udt'], ['haccp', 'sanepid', 'food safety'],
 ];
-/** A light stemmer: enough to match "faktur", "fakturami" and "invoices", never shown to anyone. */
 export function stem(word: string): string {
   const w = word.toLowerCase().replace(/[.,;:!?()"'„”]/g, '');
   if (w.length < 5 || /\d|[+#]/.test(w)) return w;
@@ -42,7 +42,6 @@ export function readAdvert(text: string): { text: string; must: boolean }[] {
     if (!terms.length) continue;
     out.push({ text: line.replace(/[;.]$/, ''), must: mode !== 'nice' && !NICE.test(line), sure: mode !== 'unknown' });
   }
-  // With headings present, loose lines above them are the introduction, not requirements.
   return (out.some((o) => o.sure) ? out.filter((o) => o.sure) : out).slice(0, 30).map(({ text: t, must }) => ({ text: t, must }));
 }
 

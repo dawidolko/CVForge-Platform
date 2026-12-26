@@ -6,7 +6,6 @@ import { Area, Button, Field } from '../ui/kit';
 import type { LetterPart } from '../cv/Letter';
 import { useEditor } from './context';
 
-/** One part of the letter, typed straight on the sheet as plain text. */
 export const LetterText: LetterPart = ({ part, value, className = '', multi }) => {
   const { edit, t, lang } = useEditor();
   const ref = useRef<HTMLParagraphElement>(null);

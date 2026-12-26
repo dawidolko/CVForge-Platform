@@ -1,4 +1,5 @@
-/* The <html> document shared by the English and Polish root layouts. */
+/* The <html> document shared by the English and Polish root layouts.
+   Plain files from public/, shared with other sites; linked so their scripts do not add them late. */
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { CONTENT_SECURITY_POLICY } from './csp';
@@ -23,7 +24,6 @@ export function Document({ lang, children }: { lang: Locale; children: React.Rea
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
         <link rel="preload" href="/fonts/ui.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        {/* Plain files from public/, shared with other sites; linked so their scripts do not add them late. */}
         {/* eslint-disable @next/next/no-css-tags */}
         <link rel="stylesheet" href="/support/support-button.css" />
         <link rel="stylesheet" href="/a11y/a11y-panel.css" />

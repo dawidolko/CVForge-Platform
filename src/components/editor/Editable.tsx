@@ -10,7 +10,6 @@ export const toHtml = (text: string) => esc(text)
   .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
   .replace(/\[([^\]\n]+)\]\(((?:https?:|mailto:|tel:)[^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\n/g, '<br>');
 
-/** The markup of what is in an element, the other way round. */
 export function serialise(node: Node): string {
   let out = '';
   node.childNodes.forEach((n) => {

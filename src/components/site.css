@@ -1,4 +1,5 @@
-/* The website around the editor: navigation, home page, content pages and footer. */
+/* The website around the editor: navigation, home page, content pages and footer.
+   .hero: First screen: a cutting mat with lines every centimetre of the sheet lying on it */
 h1{font-size:clamp(2.25rem,1.3rem + 3.6vw,3.75rem)}.prose h1,.pagehead h1{font-size:clamp(2.1rem,1.4rem + 2.6vw,3.25rem);max-width:20ch}
 main h2{font-size:clamp(1.625rem,1.25rem + 1.5vw,2.5rem)}
 .lead{font-size:clamp(1.0625rem,1rem + .3vw,1.1875rem);line-height:1.55;color:var(--ink-2);max-width:56ch;margin-top:20px;text-wrap:pretty}
@@ -26,7 +27,6 @@ main h2{font-size:clamp(1.625rem,1.25rem + 1.5vw,2.5rem)}
 html.nav-open{overflow:hidden}html.nav-open :is(.supb,.a11yp-toggle,.a11yp__toggle){display:none!important}
 .crumbs ol{display:flex;flex-wrap:wrap;font-size:14px;color:var(--ink-2)}.crumbs li{display:flex;align-items:center;min-height:32px}.crumbs li+li::before{content:'/';margin:0 9px;color:var(--line-2)}.crumbs a{display:flex;align-items:center}.crumbs a:hover{text-decoration:underline}
 
-/* First screen: a cutting mat with lines every centimetre of the sheet lying on it */
 .hero{background:var(--mat);color:var(--mat-ink);overflow:clip}
 .herogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,760px);gap:0 88px;align-items:start}
 .herotext{position:sticky;top:64px;z-index:2;padding-block:56px 40px}.herotext .lead{color:var(--mat-ink-2);max-width:50ch;margin-top:18px}.herotext h1{max-width:15ch;font-size:clamp(2.25rem,1.3rem + 3.2vw,3.625rem);font-weight:780;font-stretch:118%;letter-spacing:-.038em;line-height:1.02}
@@ -47,7 +47,6 @@ html.nav-open{overflow:hidden}html.nav-open :is(.supb,.a11yp-toggle,.a11yp__togg
 .livesheet .ed{outline:none;border-radius:1px;cursor:text}.livesheet .ed:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}.livesheet .ed:focus{background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 14%,transparent)}
 .livesheet .ed:empty::before{content:attr(data-hint);color:color-mix(in srgb,currentColor 48%,transparent)}
 
-/* Home page */
 .block{padding-block:96px 0}.block:last-child{padding-bottom:104px}
 .sechead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 64px;align-items:end;padding-bottom:28px;border-bottom:1px solid var(--ink)}.sechead h2{max-width:20ch}
 .sechead>div{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:18px 32px}.sechead p{flex:1 1 320px;color:var(--ink-2);max-width:54ch}.sechead .btn{flex:none}.sechead>div>.btn:only-child{margin-left:auto}

@@ -1,7 +1,10 @@
-/* File names, downloads, the picture of a page and turning a photo into a small JPEG without metadata. */
+/* File names, downloads, the picture of a page and turning a photo into a small JPEG without metadata.
+   cleanPhoto: Decodes a picture and draws it again, which drops EXIF, GPS and everything else that is not
+   pixels.
+   drawPhoto: Draws the chosen crop. x and y move the picture by a share of the frame, from -1 to 1.
+   sheetPng: The first pages of the printed sheet as a PNG, with the fonts it uses built in. */
 import type { Photo } from './model';
 
-/** A file name derived from the person's name, safe for any file system. */
 export function fileName(fullName: string): string {
   const base = fullName.replace(/ł/g, 'l').replace(/Ł/g, 'L').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
   return base ? `cv-${base}` : 'cv';
@@ -15,7 +18,6 @@ export function download(content: BlobPart, name: string, type: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-/** Decodes a picture and draws it again, which drops EXIF, GPS and everything else that is not pixels. */
 export async function cleanPhoto(file: Blob, max = 1100): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
@@ -29,7 +31,6 @@ export async function cleanPhoto(file: Blob, max = 1100): Promise<string> {
 export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((ok, no) => { const img = new Image(); img.onload = () => ok(img); img.onerror = () => no(new Error('image')); img.src = src; });
 }
-/** The bytes of a photo as JPEG, whatever format it was kept in. */
 export async function photoBytes(src: string): Promise<Uint8Array> {
   const img = await loadImage(src);
   const canvas = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight });
@@ -37,7 +38,6 @@ export async function photoBytes(src: string): Promise<Uint8Array> {
   return Uint8Array.from(atob(canvas.toDataURL('image/jpeg', 0.9).split(',')[1]), (c) => c.charCodeAt(0));
 }
 export const PHOTO_RATIO = { circle: 1, rounded: 1, square: 1, portrait: 45 / 35 } as const;
-/** Draws the chosen crop. x and y move the picture by a share of the frame, from -1 to 1. */
 export function drawPhoto(canvas: HTMLCanvasElement, img: HTMLImageElement, p: Pick<Photo, 'zoom' | 'x' | 'y' | 'rotate' | 'brightness'>, width: number, ratio: number): void {
   canvas.width = width;
   canvas.height = Math.round(width * ratio);
@@ -54,7 +54,6 @@ export function drawPhoto(canvas: HTMLCanvasElement, img: HTMLImageElement, p: P
   g.drawImage(img, (-img.naturalWidth * k) / 2, (-img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
 }
 
-/** The first pages of the printed sheet as a PNG, with the fonts it uses built in. */
 export async function sheetPng(sheet: HTMLElement, width: number, height: number): Promise<Blob> {
   const clone = sheet.cloneNode(true) as HTMLElement;
   clone.style.transform = 'none';

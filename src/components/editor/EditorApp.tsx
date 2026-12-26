@@ -3,6 +3,10 @@
  * The full-screen editor: outline or form on the left, the sheet in the middle, design or properties on the right; bars and sheets on a phone.
  * Words changed on the home page make a new CV; a mere choice of template there dresses the one that is open.
  * On a first visit the sample behind the start dialog is a placeholder, so whatever is chosen first takes its place.
+ * startChoice: What was chosen on the sheet of the home page; read once.
+ * now: Leaving within the delay must not lose the last words; another tab's changes must not be lost either.
+ * The printed copy is a separate, clean sheet; it is drawn only while printing.
+ * near: On a phone the whole sheet is too small to type on, so the tapped text is brought closer.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -38,7 +42,6 @@ type Mode = 'edit' | 'check' | 'letter';
 type Pane = 'content' | 'design' | 'check' | null;
 type DialogName = 'start' | 'export' | 'versions' | 'rename' | null;
 
-/** What was chosen on the sheet of the home page; read once. */
 function startChoice(): { accent: string; resume?: Resume } | null {
   try {
     const x = JSON.parse(sessionStorage.getItem('cvforge:start') ?? 'null') as { accent?: unknown; resume?: unknown } | null;
@@ -47,7 +50,6 @@ function startChoice(): { accent: string; resume?: Resume } | null {
   } catch { return null; }
 }
 const narrow = () => matchMedia('(max-width: 999px)').matches;
-/** Text that should take the cursor as soon as it is on the sheet. */
 let focusOn: { path: Path; start: boolean } | null = null;
 const askFocus = (path: Path, start = false) => { focusOn = { path, start }; };
 
@@ -115,7 +117,6 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
     return () => clearTimeout(id);
   }, [library]);
   useEffect(() => {
-    // Leaving within the delay must not lose the last words; another tab's changes must not be lost either.
     const now = () => { if (state) saveLibrary(state.present); };
     addEventListener('pagehide', now);
     return () => removeEventListener('pagehide', now);
@@ -151,7 +152,6 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
     getSelection()?.addRange(range);
   });
 
-  // The printed copy is a separate, clean sheet; it is drawn only while printing.
   useEffect(() => {
     if (!printing || !doc) return;
     const size = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `@page{size:${doc.settings.format === 'letter' ? 'letter' : 'A4'} portrait;margin:0}` }));
@@ -227,7 +227,6 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
       if (kind === 'png') { const el = document.querySelector<HTMLElement>('#png-root .sheet')!; const size = pageSize(doc.settings.format); download(await sheetPng(el, Math.round(size.width), Math.round(size.height * pages)), `${name}.png`, 'image/png'); }
     } catch { toast.show({ text: t('The file could not be made in this browser', 'Ta przeglądarka nie utworzyła pliku') }); } finally { setBusy(''); }
   };
-  /** On a phone the whole sheet is too small to type on, so the tapped text is brought closer. */
   const near = (el: HTMLElement) => {
     if (!narrow() || scale >= 0.8) return;
     setZoom(0.95);

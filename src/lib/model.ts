@@ -1,4 +1,12 @@
-/* The CV data model shared by the editor, the templates, the check, exports and the static pages. */
+/* The CV data model shared by the editor, the templates, the check, exports and the static pages.
+   SIDE_KINDS: Sections that go to the narrow column of a two-column layout unless the writer moved them.
+   level: Skill 1 to 5; for languages the CEFR step 1 (A1) to 6 (C2), 7 native, 0 not set.
+   original: The picture before cropping, already re-encoded without metadata.
+   shape: Copies only the keys of `base`, keeping a value when its type matches.
+   parseDate: Reads 03.2022, 2022-03, 3/2022, March 2022, marzec 2022 or 2022. Month 0 means only the year is
+   known.
+   plain: Text without the light markup for bold, italic and links.
+   href: A working address for a contact item or a typed link; empty when there is none. */
 
 export type Locale = 'pl' | 'en';
 
@@ -7,7 +15,6 @@ export const KINDS = [
   'volunteering', 'references', 'interests', 'licences', 'links', 'qr', 'signature', 'list', 'timeline', 'text', 'tags',
 ] as const;
 export type Kind = (typeof KINDS)[number];
-/** What a section is made of; sections of one shape can trade entries. */
 export type Shape = 'text' | 'timeline' | 'tags' | 'levels' | 'links' | 'qr' | 'signature';
 
 export const SHAPE: Record<Kind, Shape> = {
@@ -15,14 +22,11 @@ export const SHAPE: Record<Kind, Shape> = {
   courses: 'timeline', awards: 'timeline', publications: 'timeline', volunteering: 'timeline', references: 'timeline', timeline: 'timeline',
   skills: 'tags', interests: 'tags', licences: 'tags', tags: 'tags', languages: 'levels', links: 'links', list: 'text', qr: 'qr', signature: 'signature',
 };
-/** Text of these is a list of points, one per line. */
 export const BULLETED: Kind[] = ['experience', 'projects', 'volunteering', 'timeline', 'list'];
-/** Sections that go to the narrow column of a two-column layout unless the writer moved them. */
 export const SIDE_KINDS: Kind[] = ['skills', 'languages', 'interests', 'licences', 'links', 'qr', 'tags', 'certificates'];
 
 export type Entry = {
   id: string; title: string; org: string; city: string; link: string; from: string; to: string; current: boolean; text: string;
-  /** Skill 1 to 5; for languages the CEFR step 1 (A1) to 6 (C2), 7 native, 0 not set. */
   level: number; hidden: boolean;
 };
 export type Section = {
@@ -35,9 +39,7 @@ export type ContactKey = (typeof CONTACT_KEYS)[number];
 export type Contact = { fullName: string; jobTitle: string; order: ContactKey[] } & Record<ContactKey, string>;
 
 export type Photo = {
-  /** Cropped JPEG data URL drawn on the sheet; empty means no photo. */
   src: string;
-  /** The picture before cropping, already re-encoded without metadata. */
   original: string;
   zoom: number; x: number; y: number; rotate: number; brightness: number;
   shape: 'auto' | 'circle' | 'rounded' | 'square' | 'portrait';
@@ -69,7 +71,6 @@ export const PAPERS = ['#ffffff', '#fbfaf6', '#f6f7f9'] as const;
 
 export type Settings = {
   template: TemplateId; accent: string;
-  /** Second colour, for headings, points and icons; empty means the main one. */
   mark: string; text: string; font: FontId; headFont: FontId; size: number; leading: number; margin: number; gap: number; side: number;
   heading: (typeof HEADINGS)[number]; bullets: (typeof BULLETS)[number]; dates: (typeof DATES)[number]; levels: (typeof LEVELS)[number]; tags: (typeof TAG_LOOKS)[number];
   icons: boolean; logos: boolean; paper: string; format: 'a4' | 'letter'; numbers: boolean;
@@ -79,9 +80,7 @@ export type Letter = { city: string; date: string; recipient: string; company: s
 export type Version = { id: string; name: string; at: number; resume: Resume; settings: Settings };
 export type CvDoc = {
   id: string; name: string; lang: Locale; resume: Resume; settings: Settings; letter: Letter;
-  /** The job advert this version is written for. */
   advert: string;
-  /** Findings of the check the writer chose to ignore. */
   ignored: string[]; versions: Version[]; updatedAt: number;
 };
 
@@ -119,7 +118,6 @@ export function emptyResume(): Resume {
 type Raw = Record<string, unknown>;
 const isObject = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** Copies only the keys of `base`, keeping a value when its type matches. */
 function shape<T extends object>(base: T, value: unknown): T {
   const out = { ...base } as Raw;
   if (isObject(value)) for (const key of Object.keys(out)) if (typeof value[key] === typeof out[key] && Array.isArray(value[key]) === Array.isArray(out[key])) out[key] = value[key];
@@ -131,14 +129,12 @@ const image = (v: unknown) => (/^\/portraits\/\w+\.jpg$|^data:image\/(jpeg|png|w
 const pick = <T,>(options: readonly T[], value: unknown, fallback: T): T => (options.includes(value as T) ? (value as T) : fallback);
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
-/** The language step written as text (B2, native) as a number. */
 export function languageLevel(text: string): number {
   const step = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].findIndex((l) => text.toUpperCase().includes(l));
   if (step >= 0) return step + 1;
   return /native|mother|ojczyst|rodzim/i.test(text) ? 7 : /biegł|fluent|full prof/i.test(text) ? 6 : /komunik|professional working/i.test(text) ? 4 : /podstaw|elementary|basic/i.test(text) ? 2 : 0;
 }
 
-/** The format of CVForge 1.x, with one list per kind of section. */
 function migrate(raw: Raw, order: string[], hidden: string[]): Section[] {
   const entries = (list: unknown, map: (e: Raw) => Partial<Entry>) => objects(list).map((e) => emptyEntry({ id: str(e.id) || newId(), ...map(e) }));
   const made: Record<string, Section> = {
@@ -154,7 +150,6 @@ function migrate(raw: Raw, order: string[], hidden: string[]): Section[] {
   return keys.map((k) => ({ ...made[k], hidden: hidden.includes(k) })).filter((s) => s.kind !== 'projects' || s.entries.length);
 }
 
-/** Turns anything read from storage or a file into a complete resume. */
 export function normaliseResume(value: unknown, oldSettings?: unknown): Resume {
   const raw = isObject(value) ? value : {};
   const old = isObject(oldSettings) ? oldSettings : {};
@@ -203,7 +198,6 @@ const MONTHS: Record<Locale, string[]> = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   pl: ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'],
 };
-/** Reads 03.2022, 2022-03, 3/2022, March 2022, marzec 2022 or 2022. Month 0 means only the year is known. */
 export function parseDate(text: string): { year: number; month: number } | null {
   const t = text.trim().toLowerCase();
   const year = t.match(/\b(19|20)\d{2}\b/);
@@ -226,15 +220,12 @@ export function dateRange(e: Pick<Entry, 'from' | 'to' | 'current'>, present: st
   return start && end ? `${start} – ${end}` : start || end;
 }
 
-/** One bullet per non-empty line, with any typed bullet characters removed. */
 export const lines = (text: string) => text.split('\n').map((l) => l.replace(/^\s*[-•·▪]\s+/, '').trim()).filter(Boolean);
-/** Text without the light markup for bold, italic and links. */
 export const plain = (text: string) => text.replace(/\[([^\]\n]+)\]\((?:https?:|mailto:|tel:)[^)\s]+\)/g, '$1').replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1$2');
 
 export function contactRows(contact: Contact): { key: ContactKey; value: string }[] {
   return contact.order.map((key) => ({ key, value: contact[key].trim() })).filter((r) => r.value);
 }
-/** A working address for a contact item or a typed link; empty when there is none. */
 export function href(value: string, key?: ContactKey): string {
   const v = value.trim();
   if (key === 'email' || /^[^\s@/]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) return `mailto:${v}`;

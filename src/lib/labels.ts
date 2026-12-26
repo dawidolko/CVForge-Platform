@@ -1,4 +1,5 @@
-/* Section names and small words printed on the sheet. */
+/* Section names and small words printed on the sheet.
+   nb: Keeps Polish one-letter words with the next word, so none is left at the end of a line. */
 import type { ContactKey, Kind, Locale, Section } from './model';
 
 type Labels = { sections: Record<Kind, string>; contact: string; present: string; photo: string; native: string; fields: Record<ContactKey, string>; page: string };
@@ -27,5 +28,4 @@ export const LABELS: Record<Locale, Labels> = {
 export const sectionTitle = (s: Section, lang: Locale) => s.title.trim() || LABELS[lang].sections[s.kind];
 export const levelText = (level: number, lang: Locale) => (level === 7 ? LABELS[lang].native : ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'][level] ?? '');
 
-/** Keeps Polish one-letter words with the next word, so none is left at the end of a line. */
 export const nb = (text: string) => text.replace(/(?<=^|[\s(])([aiouwzAIOUWZ]) /g, '$1\u00a0');

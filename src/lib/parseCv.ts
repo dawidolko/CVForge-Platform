@@ -1,4 +1,5 @@
-/* Recognises experience, education, skills and languages in the text of an existing CV. Always shown for review. */
+/* Recognises experience, education, skills and languages in the text of an existing CV. Always shown for review.
+   entries: A dated entry is a title line or two around a date range, then its description. */
 import type { Entry } from './model';
 import { emptyEntry, languageLevel } from './model';
 
@@ -27,14 +28,12 @@ const headingOf = (line: string): Block | null => {
 
 const BULLET = /^\s*[-•*·▪◦]\s*/;
 
-/* A dated entry is a title line or two around a date range, then its description. */
 function entries(lines: string[]) {
   const dated = lines.map((line) => RANGE.exec(line));
   const starts = dated.flatMap((m, i) => {
     if (!m) return [];
     const rest = lines[i].replace(RANGE, '').replace(/^[\s|,()–—-]+|[\s|,()–—-]+$/g, '');
     let head = i;
-    // Title lines usually sit just above the date.
     if (!rest) while (head > 0 && i - head < 2 && !dated[head - 1] && !BULLET.test(lines[head - 1]) && lines[head - 1].length < 70 && !/\.$/.test(lines[head - 1])) head--;
     return [{ head, at: i, rest, from: m[1], to: m[2] }];
   });

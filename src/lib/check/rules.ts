@@ -1,4 +1,7 @@
-/* The rules of the CV check. Each is a plain function over the CV; nothing is sent anywhere and nothing is scored in secret. */
+/* The rules of the CV check. Each is a plain function over the CV; nothing is sent anywhere and nothing is scored in secret.
+   rewrite: Offers the corrected wording of every text a replacement changes.
+   Results of a present job are rightly in the past tense; a past job in the present tense is the slip.
+   rewriteReady: The same texts without doubled spaces, so one fault is not reported twice. */
 import type { Entry, Locale, Settings } from '../model';
 import { CONTACT_KEYS, href, lines, parseDate, SHAPE } from '../model';
 import { mapEntry, mapSection, setPath } from '../ops';
@@ -8,7 +11,6 @@ import type { Context, Hit, Rule, Text } from './types';
 
 const months = (d: { year: number; month: number }) => d.year * 12 + (d.month || 1);
 const inText = (c: Context, re: RegExp, on: (t: Text) => boolean = () => true): Hit[] => c.texts.filter(on).flatMap((t) => { const m = t.value.match(re); return m ? [{ path: t.path, text: (m[1] ?? m[0]).trim() }] : []; });
-/** Offers the corrected wording of every text a replacement changes. */
 const rewrite = (c: Context, re: RegExp, to: string | ((m: string, ...g: string[]) => string), on: (t: Text) => boolean = () => true): Hit[] =>
   c.texts.filter(on).flatMap((t) => {
     const after = t.value.replace(re, to as string);
@@ -40,7 +42,6 @@ const R: Rule[] = [];
 const rule = (id: string, area: Rule['area'], severity: Rule['severity'], run: Rule['run'], only?: Locale) => R.push({ id, area, severity, run, only });
 const once = (bad: unknown, hit: Hit = {}): Hit[] => (bad ? [hit] : []);
 
-/* Reading by machines */
 rule('columns', 'machine', 'mid', (c) => once(!isSafe(templateInfo(c.s.template)), { fix: { settings: { template: 'classic' } } }));
 rule('name', 'machine', 'high', (c) => once(!c.r.contact.fullName.trim(), { path: 'c:fullName' }));
 rule('email', 'machine', 'high', (c) => once(!c.r.contact.email.trim(), { path: 'c:email' }));
@@ -53,7 +54,6 @@ rule('spaced', 'machine', 'mid', (c) => [['c:fullName', c.r.contact.fullName], [
 rule('levels', 'machine', 'low', (c) => once(c.s.levels !== 'text' && c.sections.some((s) => s.kind === 'skills' && s.entries.some((e) => e.level > 0)), { fix: { settings: { levels: 'text' } } }));
 rule('bad-link', 'machine', 'mid', (c) => (['website', 'linkedin', 'github'] as const).filter((k) => c.r.contact[k].trim() && !href(c.r.contact[k], k)).map((k) => ({ path: `c:${k}`, text: c.r.contact[k] })));
 
-/* Completeness */
 rule('title', 'complete', 'high', (c) => once(!c.r.contact.jobTitle.trim(), { path: 'c:jobTitle' }));
 const summary = (c: Context) => c.texts.filter((t) => t.kind === 'summary');
 rule('no-summary', 'complete', 'mid', (c) => once(!summary(c).some((t) => t.value.trim())));
@@ -73,7 +73,6 @@ rule('empty-entry', 'complete', 'mid', (c) => c.r.sections.filter((s) => !s.hidd
 rule('no-clause', 'complete', 'low', (c) => once(!c.r.clause.trim()), 'pl');
 rule('foreign-clause', 'complete', 'mid', (c) => { const v = c.r.clause; const wrong = c.lang === 'pl' ? /\b(hereby|consent|personal data)\b/i.test(v) : /wyrażam zgodę|danych osobowych/i.test(v); return once(wrong, { path: 'clause', fix: { resume: (r) => ({ ...r, clause: '' }) } }); });
 
-/* Experience */
 rule('no-dates', 'experience', 'high', (c) => c.jobs.filter((e) => !e.from.trim()).map((e) => ({ path: field(e, 'title'), text: e.title })));
 rule('bad-date', 'experience', 'mid', (c) => c.jobs.filter((e) => (e.from.trim() && !parseDate(e.from)) || (!e.current && e.to.trim() && !parseDate(e.to))).map((e) => ({ path: field(e, 'title'), note: `${e.from} – ${e.to}` })));
 rule('no-end', 'experience', 'mid', (c) => c.jobs.filter((e) => e.from.trim() && !e.current && !e.to.trim()).map((e) => ({ path: field(e, 'title'), text: e.title, fix: { resume: (r) => mapEntry(r, e.id, (x) => ({ ...x, current: true })) } })));
@@ -99,7 +98,6 @@ rule('tense', 'experience', 'low', (c) => c.jobs.filter((e) => {
   const first = lines(e.text).map((l) => l.replace(/\*/g, '').split(/\s+/)[0].toLowerCase());
   const past = first.filter((w) => (c.lang === 'pl' ? /(łem|łam)$/.test(w) : /ed$|^(led|built|ran|won|wrote|cut|grew|made|drove|kept|taught|sold|held)$/.test(w))).length;
   const present = first.filter((w) => (c.lang === 'pl' ? /(ę|am|em)$/.test(w) && !/(łem|łam)$/.test(w) : /^(manage|lead|build|run|write|make|drive|keep|teach|sell|hold|develop|support|design|create|plan|maintain|coordinate|handle|prepare|provide|train|serve)s?$/.test(w))).length;
-  // Results of a present job are rightly in the past tense; a past job in the present tense is the slip.
   return !e.current && e.to.trim() !== '' && present > 0 && present + past > 0;
 }).map((e) => ({ path: field(e, 'title'), text: e.title })));
 rule('no-company', 'experience', 'mid', (c) => c.jobs.filter((e) => e.title.trim() && !e.org.trim()).map((e) => ({ path: field(e, 'title'), text: e.title })));
@@ -107,7 +105,6 @@ rule('no-role', 'experience', 'mid', (c) => c.jobs.filter((e) => !e.title.trim()
 rule('date-style', 'experience', 'low', (c) => { const style = (d: string) => d.trim().toLowerCase().replace(/\p{L}+/gu, 'a').replace(/\d/g, '9').replace(/^9([./])/, '99$1'); const all = new Set(c.jobs.flatMap((e) => [e.from, e.current ? '' : e.to]).filter((d) => parseDate(d)).map(style)); return once(c.s.dates === 'typed' && all.size > 1, { note: String(all.size), fix: { settings: { dates: 'MM.YYYY' } } }); });
 rule('same-start', 'experience', 'low', (c) => { const count = new Map<string, Text[]>(); jobBullets(c).forEach((b) => { const w = b.value.trim().split(/\s+/)[0].toLowerCase(); if (w.length > 2) count.set(w, [...(count.get(w) ?? []), b]); }); return [...count.values()].filter((l) => l.length > 2).map((l) => ({ path: l[2].path, text: l[2].value.trim().split(/\s+/)[0], note: String(l.length) })); });
 
-/* Language */
 rule('cliche', 'language', 'mid', (c) => [...inText(c, CLICHE[c.lang]), ...skills(c).filter((e) => CLICHE[c.lang].test(e.title)).map((e) => ({ path: field(e, 'title'), text: e.title }))]);
 rule('weak', 'language', 'mid', (c) => inText(c, WEAK[c.lang]));
 rule('passive', 'language', 'low', (c) => inText(c, c.lang === 'pl' ? /(?<!\p{L})((?:został|została|zostały|zostało|były|była|był) \p{L}+(?:ny|na|ne|ty|ta|te|ni))(?!\p{L})/iu : /\b((?:was|were|been|is|are) \w+ed(?: by)?)\b/i, (t) => t.kind !== 'note'));
@@ -127,7 +124,6 @@ rule('capitals', 'language', 'low', (c) => inText(c, /((?:\p{Lu}{4,}[\s,]+){2,}\
 rule('exclamation', 'language', 'low', (c) => rewrite(c, /!+/g, '.'));
 rule('lowercase', 'language', 'low', (c) => c.bullets.filter((b) => /^\p{Ll}/u.test(b.value.trim()) && !/^(iOS|iPhone|e-|eBay)/.test(b.value.trim())).map((b) => { const v = b.value.trim(); const after = v[0].toUpperCase() + v.slice(1); return { path: b.path, text: v.split(/\s+/)[0], fix: { after, resume: (r) => setPath(r, b.path, after) } }; }));
 
-/* Form */
 rule('pages', 'form', 'high', (c) => once(c.pages > 2 && c.s.template !== 'scholar' && c.s.template !== 'faculty', { note: String(c.pages) }));
 rule('junior-pages', 'form', 'mid', (c) => { const total = spans(c).reduce((n, x) => n + x.s.to - x.s.from, 0); return once(c.pages === 2 && c.jobs.length > 0 && total < 60, { note: String(Math.round(total / 12)) }); });
 rule('thin', 'form', 'mid', (c) => once(c.words < 120, { note: String(c.words) }));
@@ -140,7 +136,6 @@ rule('photo-abroad', 'form', 'low', (c) => once(c.r.photo.src && !c.r.photo.hidd
 rule('mail-name', 'form', 'mid', (c) => { const m = c.r.contact.email.match(/^(.*(?:misi|kotek|kotk|buziak|sexy|crazy|lover|kocha|princess|ksiezniczk|baby|killer|diabel|aniolek|pysi|maly|szalon|cool|hot|xx|69|666).*)@/i); return once(m, { path: 'c:email', text: c.r.contact.email }); });
 rule('long-link', 'form', 'low', (c) => (['website', 'linkedin', 'github'] as const).filter((k) => /^https?:\/\/|\/$|\?|www\./.test(c.r.contact[k])).map((k) => { const after = c.r.contact[k].replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\?.*$/, '').replace(/\/$/, ''); return { path: `c:${k}`, text: c.r.contact[k], fix: { after, resume: (r) => setPath(r, `c:${k}`, after) } }; }));
 
-/* Privacy */
 const pesel = (v: string) => { const d = [...v].map(Number); const w = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3]; const m = d[2] * 10 + d[3]; return (10 - (w.reduce((n, x, i) => n + x * d[i], 0) % 10)) % 10 === d[10] && m % 20 >= 1 && m % 20 <= 12; };
 const everywhere = (c: Context, re: RegExp): Hit[] => {
   const spots: [string, string][] = [...c.texts.map((t): [string, string] => [t.path, t.value]), ...CONTACT_KEYS.map((k): [string, string] => [`c:${k}`, c.r.contact[k]]), ['c:jobTitle', c.r.contact.jobTitle], ...c.sections.flatMap((s) => s.entries.flatMap((e): [string, string][] => [[field(e, 'title'), e.title], [field(e, 'org'), e.org]]))];
@@ -158,7 +153,6 @@ rule('street', 'privacy', 'low', (c) => { const v = c.r.contact.location; const 
 rule('salary', 'privacy', 'mid', (c) => everywhere(c, /((?:oczekiwania finansowe|wynagrodzenie|zarobki|pensj\p{L}+|salary|expected pay)[^.\n]{0,20}\d[\d ]{2,})/iu));
 rule('third-party', 'privacy', 'mid', (c) => c.sections.filter((s) => s.kind === 'references').flatMap((s) => s.entries).filter((e) => /@|\d{3}[ -]?\d{3}[ -]?\d{3}/.test(`${e.org} ${e.link} ${e.text}`)).map((e) => ({ path: field(e, 'title'), text: e.title })));
 
-/* The same texts without doubled spaces, so one fault is not reported twice. */
 function rewriteReady(c: Context): Context {
   return { ...c, texts: c.texts.filter((t) => !/\s{2,}[,.;:!?]/.test(t.value) || !/ {2,}/.test(t.value)) };
 }

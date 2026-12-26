@@ -1,5 +1,8 @@
 'use client';
-/* The checker page: reads a dropped file on the device and lists what to correct. The engine is fetched only when a file is chosen. */
+/* The checker page: reads a dropped file on the device and lists what to correct. The engine is fetched only when a file is chosen.
+   areas: Type size, margins and contrast belong to the original file, not to our sheet, so they are left out
+   here.
+   A full load, so the editor's own code starts from the saved copy. */
 import { useRef, useState } from 'react';
 import type { Locale, Resume } from '@/lib/model';
 import type { Area, Finding } from '@/lib/check';
@@ -25,7 +28,6 @@ export function CheckDrop({ lang, t, builder }: { lang: Locale; t: T; builder: s
       const [{ importFile }, { runCheck }, { AREA_TEXT, say }, { DEFAULT_SETTINGS }] = await Promise.all([import('@/lib/importFile'), import('@/lib/check'), import('@/lib/check/texts'), import('@/lib/model')]);
       const { resume } = await importFile(file);
       const r = runCheck({ resume, settings: DEFAULT_SETTINGS, lang });
-      // Type size, margins and contrast belong to the original file, not to our sheet, so they are left out here.
       const areas = r.areas.filter((a) => a.area !== 'form').map((a) => ({ area: a.area, name: AREA_TEXT[lang][a.area][0], passed: a.passed, total: a.total, findings: a.findings.map((f) => ({ ...f, ...say(f.rule, lang, f) })) }));
       setOut({ name: file.name, resume, passed: areas.reduce((n, a) => n + a.passed, 0), total: areas.reduce((n, a) => n + a.total, 0), areas });
       requestAnimationFrame(() => result.current?.focus());
@@ -35,7 +37,6 @@ export function CheckDrop({ lang, t, builder }: { lang: Locale; t: T; builder: s
   const open = async () => {
     const [{ makeDoc, storeDoc }, { templateSettings }] = await Promise.all([import('@/lib/library'), import('@/lib/templates')]);
     storeDoc(lang, { ...makeDoc(out!.resume.contact.fullName || out!.name, lang, out!.resume, templateSettings('classic')), advert });
-    // A full load, so the editor's own code starts from the saved copy.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     location.href = `${builder}#check`;
   };

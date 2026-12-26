@@ -1,4 +1,6 @@
-/* Reads a CV from a PDF, a Word file, LinkedIn's data export, JSON Resume or a CVForge copy. Runs on this device only. */
+/* Reads a CV from a PDF, a Word file, LinkedIn's data export, JSON Resume or a CVForge copy. Runs on this device only.
+   row: Contact data set side by side without separators: what is left of the line is the town.
+   Only the parts that are read are unpacked, so a hostile archive cannot fill the memory. */
 import type { CvDoc, Entry, Kind, Resume, Settings } from './model';
 import { CONTACT_KEYS, emptyContact, emptyEntry, emptyPhoto, languageLevel, makeSection, normaliseResume, normaliseSettings } from './model';
 import { fromJsonResume, isJsonResume } from './jsonresume';
@@ -10,7 +12,6 @@ export class ImportError extends Error {
   constructor(reason: 'type' | 'empty' | 'broken') { super(reason); this.reason = reason; }
 }
 
-/** Rows of a CSV file with quoted fields. */
 export function parseCsv(text: string): Record<string, string>[] {
   const rows: string[][] = [[]];
   let cell = '';
@@ -45,7 +46,6 @@ export function fromLinkedIn(files: Record<string, string>): Resume {
   };
 }
 
-/** The paragraphs of a Word document as lines of text. */
 export function docxText(xml: string): string {
   return xml.split(/<\/w:p>/).map((p) => {
     const text = (p.match(/<w:t(?: [^>]*)?>[^<]*<\/w:t>|<w:tab\/>|<w:br[^>]*\/>/g) ?? []).map((t) => (t.startsWith('<w:tab') ? ' ' : t.startsWith('<w:br') ? '\n' : t.replace(/<[^>]+>/g, ''))).join('');
@@ -53,7 +53,6 @@ export function docxText(xml: string): string {
   }).join('\n').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 }
 
-/** Contact data and sections recognised in plain text. */
 export function fromText(text: string): Resume {
   const parsed = parseCvText(text);
   const top = text.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -71,7 +70,6 @@ export function fromText(text: string): Resume {
   const line = top.slice(0, 8).find((l) => l.includes('|') || l.includes('•') || l.includes('·'));
   contact.location = line?.split(/[|•·]/).map((x) => x.trim()).find((x) => /^\p{Lu}[\p{L} -]+$/u.test(x) && x !== contact.fullName && x !== contact.jobTitle) ?? '';
   if (!contact.location) {
-    // Contact data set side by side without separators: what is left of the line is the town.
     const row = top.slice(0, 8).find((l) => contact.email && l.includes(contact.email)) ?? '';
     const rest = row.replace(contact.email, '').replace(contact.phone, '').replace(/\S+\.\S+/g, '').replace(/[|•·,]/g, ' ').trim();
     if (/^\p{Lu}[\p{L} -]{2,30}$/u.test(rest)) contact.location = rest;
@@ -95,7 +93,6 @@ export async function importFile(file: File): Promise<Imported> {
     const { unzipSync, strFromU8 } = await import('fflate');
     if (name.endsWith('.csv')) return { resume: fromLinkedIn({ [name]: await file.text() }), from: 'linkedin' };
     let files: Record<string, Uint8Array>;
-    // Only the parts that are read are unpacked, so a hostile archive cannot fill the memory.
     try { files = unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: (f) => f.originalSize < 8e6 && (/\.csv$/i.test(f.name) || f.name === 'word/document.xml') }); } catch { throw new ImportError('broken'); }
     if (files['word/document.xml']) {
       const text = docxText(strFromU8(files['word/document.xml']));

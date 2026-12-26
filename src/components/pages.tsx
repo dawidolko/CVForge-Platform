@@ -1,4 +1,6 @@
-/* Template, example and guide pages. Everything here is plain HTML; the editor's code is never loaded. */
+/* Template, example and guide pages. Everything here is plain HTML; the editor's code is never loaded.
+   index: The same field first, then the neighbours in the list, so every example is linked from several
+   others. */
 import type { Locale, TemplateId } from '@/lib/model';
 import { dateRange, FONTS, lines } from '@/lib/model';
 import { LABELS, levelText, nb } from '@/lib/labels';
@@ -92,7 +94,6 @@ export function ExamplePage({ lang, slug }: { lang: Locale; slug: string }) {
   const paths = examplePaths(example.id);
   const trail: [string, string][] = [[t.name, ROUTES.examples[lang]], [text.job, paths[lang]]];
   const trade = TRADES[lang][example.id];
-  // The same field first, then the neighbours in the list, so every example is linked from several others.
   const index = EXAMPLES.indexOf(example);
   const near = FIELD_TRADES[fieldOf(example.id)].filter((id) => id !== example.id);
   const others = [...near, ...EXAMPLES.map((_, n) => EXAMPLES[(index + n + 1) % EXAMPLES.length].id).filter((id) => id !== example.id && !near.includes(id))].slice(0, 5);

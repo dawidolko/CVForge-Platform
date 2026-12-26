@@ -1,4 +1,5 @@
-/* What each rule says: the finding and why it matters. {text} is the place, {note} a number or date found there. */
+/* What each rule says: the finding and why it matters. {text} is the place, {note} a number or date found there.
+   GENERAL: Names for the open list of all rules, where the finding itself would need a place or a number. */
 import type { Locale } from '../model';
 import type { Area } from './types';
 
@@ -109,7 +110,6 @@ export const say = (rule: string, lang: Locale, hit: { text?: string; note?: str
   return lang === 'pl' ? { title: put(t[2]), why: t[3] } : { title: put(t[0]), why: t[1] };
 };
 
-/** Names for the open list of all rules, where the finding itself would need a place or a number. */
 const GENERAL: Record<string, [en: string, pl: string]> = {
   'email-shape': ['The e-mail address is incomplete', 'Adres e-mail jest niepełny'], headings: ['An unusual section name', 'Nietypowa nazwa sekcji'], 'bad-link': ['A link that does not open', 'Link, który nie działa'],
   'double-skill': ['A skill listed twice', 'Umiejętność wpisana dwa razy'], gap: ['A long gap between jobs', 'Długa przerwa między pracami'], overlap: ['Two jobs overlap', 'Dwie prace nakładają się w czasie'],

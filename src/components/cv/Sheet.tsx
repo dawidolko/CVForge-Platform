@@ -23,7 +23,6 @@ export function sheetClass(s: Settings): string {
   return `cv t-${t.id} l-${t.layout} h-${t.head} k-${s.heading === 'auto' ? t.heading : s.heading} n-${t.entry} b-${s.bullets} g-${s.tags === 'auto' ? t.tags : s.tags} f-${s.format}`;
 }
 const family = (id: Settings['font']) => `'${FONTS[id][0]}', ${FONTS[id][1]}`;
-/** Black or white, whichever reads better on the colour. */
 export function onColor(hex: string): string {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#15181e' : '#ffffff';

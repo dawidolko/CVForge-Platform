@@ -1,4 +1,5 @@
-/* Runs the rules over a CV and groups the findings by area, with what brings the most first. */
+/* Runs the rules over a CV and groups the findings by area, with what brings the most first.
+   top: One finding per rule, the heaviest rule first: a rule broken in many places counts a little more. */
 import type { Locale, Resume, Settings } from '../model';
 import { BULLETED, lines, plain, SHAPE, visibleSections } from '../model';
 import type { Area, Context, Finding, Text } from './types';
@@ -40,7 +41,6 @@ export function runCheck(input: CheckInput): CheckResult {
     const own = rules.filter((r) => r.area === area);
     return { area, total: own.length, passed: own.filter((r) => !failing.has(r.id)).length, findings: findings.filter((f) => f.area === area).sort((a, b) => WEIGHT[b.severity] - WEIGHT[a.severity]) };
   });
-  // One finding per rule, the heaviest rule first: a rule broken in many places counts a little more.
   const top = [...failing].map((id) => findings.filter((f) => f.rule === id)).sort((a, b) => WEIGHT[b[0].severity] + Math.min(b.length, 5) * 0.3 - WEIGHT[a[0].severity] - Math.min(a.length, 5) * 0.3).slice(0, 3).map((l) => l[0]);
   return { findings, ignored: everything.filter((f) => skip.has(f.id)), areas, total: rules.length, passed: rules.length - failing.size, top };
 }

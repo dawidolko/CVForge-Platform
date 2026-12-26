@@ -1,5 +1,7 @@
 'use client';
-/* The sheet in the middle: selecting, the toolbar over what is under the pointer, dragging with an insertion line and marks of the check. */
+/* The sheet in the middle: selecting, the toolbar over what is under the pointer, dragging with an insertion line and marks of the check.
+   slotsFor: Every place the dragged thing may land, measured once when the drag starts.
+   text: After the click, not on focus: a sheet that grows under the finger would send the click elsewhere. */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ContactKey, Resume } from '@/lib/model';
 import { BULLETED, SHAPE } from '@/lib/model';
@@ -96,7 +98,6 @@ export function Canvas({ zoom, onPages, onScale, marks, readOnly, onType }: { zo
   }, []);
   useEffect(() => { const id = requestAnimationFrame(() => setTick((n) => n + 1)); return () => cancelAnimationFrame(id); }, [resume, settings, zoom]);
 
-  /** Every place the dragged thing may land, measured once when the drag starts. */
   const slotsFor = (x: Target): Slot[] => {
     const el = root.current!;
     const all = (q: string, from: ParentNode = el) => [...from.querySelectorAll<HTMLElement>(q)];
@@ -217,7 +218,6 @@ export function Canvas({ zoom, onPages, onScale, marks, readOnly, onType }: { zo
         if (el.closest('.obar')) return;
         const x = targetOf(el);
         ed.select(x);
-        // After the click, not on focus: a sheet that grows under the finger would send the click elsewhere.
         const text = el.closest<HTMLElement>('.ed');
         if (text?.isContentEditable) onType?.(text);
         const dates = el.closest<HTMLElement>('[data-dates]');

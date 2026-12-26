@@ -1,11 +1,16 @@
-/* Pure edits of a resume: writing to a path of the sheet, moving, duplicating and removing any part of it. */
+/* Pure edits of a resume: writing to a path of the sheet, moving, duplicating and removing any part of it.
+   Paths name every editable text on the sheet: c:fullName, clause, s:SECTION:title, s:SECTION:text,
+   e:ENTRY:title, b:OWNER:INDEX (one bullet of an entry or a list section).
+   bulletsOf: The raw lines of an entry or a list section; empty lines are kept while typing.
+   toggleList: Puts a point in front of every line, or takes the points away when all lines have one.
+   placeSection: Moves a section before another one (null: to the end), and into the main or side column.
+   placeEntry: Moves an entry before another one of the same or an equally shaped section.
+   nudge: One step up or down for the keyboard and the toolbar. Entries leave their section only by dragging.
+   addAfter: Adds an entry, or a bullet, right after the given one. Returns the new resume and the path to put
+   the cursor in. */
 import type { ContactKey, Entry, Resume, Section } from './model';
 import { BULLETED, emptyEntry, newId, SHAPE } from './model';
 
-/**
- * Paths name every editable text on the sheet:
- * c:fullName, clause, s:SECTION:title, s:SECTION:text, e:ENTRY:title, b:OWNER:INDEX (one bullet of an entry or a list section).
- */
 export type Path = string;
 
 const mapSection = (r: Resume, id: string, fn: (s: Section) => Section): Resume => ({ ...r, sections: r.sections.map((s) => (s.id === id ? fn(s) : s)) });
@@ -21,7 +26,6 @@ export const findEntry = (r: Resume, id: string) => {
   }
   return null;
 };
-/** The raw lines of an entry or a list section; empty lines are kept while typing. */
 export function bulletsOf(r: Resume, owner: string): string[] {
   const text = findEntry(r, owner)?.entry.text ?? r.sections.find((s) => s.id === owner)?.text ?? '';
   return text === '' ? [] : text.split('\n');
@@ -31,13 +35,11 @@ export function setBullets(r: Resume, owner: string, list: string[]): Resume {
   return findEntry(r, owner) ? mapEntry(r, owner, (e) => ({ ...e, text })) : mapSection(r, owner, (s) => ({ ...s, text }));
 }
 
-/** Puts a point in front of every line, or takes the points away when all lines have one. */
 export function toggleList(text: string): string {
   const rows = text.split('\n').filter((l) => l.trim());
   const on = rows.length > 0 && rows.every((l) => /^\s*•\s/.test(l));
   const bare = rows.map((l) => l.replace(/^\s*•\s+/, ''));
   if (on) return bare.join('\n');
-  // One paragraph becomes a point per sentence; a list of one point says nothing.
   const parts = bare.length === 1 ? bare[0].split(/(?<=[.!?])\s+(?=\p{Lu})/u) : bare;
   return parts.map((l) => `• ${l}`).join('\n');
 }
@@ -64,14 +66,12 @@ export function getPath(r: Resume, path: Path): string {
   return bulletsOf(r, id)[Number(field)] ?? '';
 }
 
-/** Something on the sheet that can be selected and moved. */
 export type Target =
   | { type: 'section'; id: string } | { type: 'entry'; id: string } | { type: 'bullet'; id: string; index: number }
   | { type: 'contact'; id: ContactKey } | { type: 'photo' } | { type: 'header' } | { type: 'clause' };
 
 const insert = <T,>(list: T[], at: number, item: T) => [...list.slice(0, at), item, ...list.slice(at)];
 
-/** Moves a section before another one (null: to the end), and into the main or side column. */
 export function placeSection(r: Resume, id: string, before: string | null, col?: 'main' | 'side'): Resume {
   const section = r.sections.find((s) => s.id === id);
   if (!section || before === id) return col && section ? mapSection(r, id, (s) => ({ ...s, col })) : r;
@@ -79,7 +79,6 @@ export function placeSection(r: Resume, id: string, before: string | null, col?:
   const at = before ? rest.findIndex((s) => s.id === before) : rest.length;
   return { ...r, sections: insert(rest, at < 0 ? rest.length : at, col ? { ...section, col } : section) };
 }
-/** Moves an entry before another one of the same or an equally shaped section. */
 export function placeEntry(r: Resume, id: string, sectionId: string, before: string | null): Resume {
   const from = findEntry(r, id);
   const to = r.sections.find((s) => s.id === sectionId);
@@ -104,7 +103,6 @@ export function placeContact(r: Resume, key: ContactKey, before: ContactKey | nu
   return { ...r, contact: { ...r.contact, order: insert(order, before ? order.indexOf(before) : order.length, key) } };
 }
 
-/** One step up or down for the keyboard and the toolbar. Entries leave their section only by dragging. */
 export function nudge(r: Resume, t: Target, by: -1 | 1): Resume {
   const swap = <T,>(list: T[], i: number) => {
     const j = i + by;
@@ -153,7 +151,6 @@ export function hide(r: Resume, t: Target): Resume {
   if (t.type === 'photo') return { ...r, photo: { ...r.photo, hidden: !r.photo.hidden } };
   return r;
 }
-/** Adds an entry, or a bullet, right after the given one. Returns the new resume and the path to put the cursor in. */
 export function addAfter(r: Resume, t: Target, sample: string): { resume: Resume; focus: Path } | null {
   if (t.type === 'bullet') return { resume: setBullets(r, t.id, insert(bulletsOf(r, t.id), t.index + 1, sample)), focus: `b:${t.id}:${t.index + 1}` };
   if (t.type === 'entry') {

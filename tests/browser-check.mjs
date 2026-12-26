@@ -1,4 +1,5 @@
-/* Walks through the exported site in a headless browser. Not part of CI: run with PLAYWRIGHT_CORE, CHROME_PATH and a server on BASE. */
+/* Walks through the exported site in a headless browser. Not part of CI: run with PLAYWRIGHT_CORE, CHROME_PATH and a server on BASE.
+   toEnd: The End key only scrolls on a Mac. */
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -21,7 +22,6 @@ async function open(path, width = 1440, height = 900, theme = 'light') {
   return page;
 }
 const at = (p, path) => p.locator(`#live-sheet [data-path="${path}"]`);
-/** The End key only scrolls on a Mac. */
 const toEnd = async (p) => { await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.press('ArrowRight'); };
 const doc = (p) => p.evaluate(async () => { await new Promise((r) => setTimeout(r, 900)); const l = JSON.parse(localStorage.getItem('cvforge:library')); return l.docs.find((d) => d.id === l.activeId); });
 const entry = (d, id) => d.resume.sections.flatMap((s) => s.entries).find((e) => e.id === id);

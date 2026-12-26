@@ -1,4 +1,5 @@
-/* The four guides in both languages. Legal statements go no further than the sources they name. */
+/* The four guides in both languages. Legal statements go no further than the sources they name.
+   Guide: picture: the template shown beside the text; open: the state the button opens the editor in. */
 import type { Locale } from '@/lib/model';
 
 import type { TemplateId } from '@/lib/model';
@@ -10,7 +11,6 @@ export type GuideText = {
   slug: string; name: string; h1: string; title: string; description: string; intro: string;
   sections: Section[]; sources?: [string, string][]; faq?: [string, string][];
 };
-/** picture: the template shown beside the text; open: the state the button opens the editor in. */
 export type Guide = { id: string; picture?: TemplateId; open?: string } & Record<Locale, GuideText>;
 
 const EURLEX_EN: [string, string] = ['Regulation (EU) 2016/679 (GDPR), EUR-Lex', 'https://eur-lex.europa.eu/eli/reg/2016/679/oj'];

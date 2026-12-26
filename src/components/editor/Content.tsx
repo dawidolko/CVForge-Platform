@@ -1,5 +1,6 @@
 'use client';
-/* Left panel: the outline of the document and the form of one section. */
+/* Left panel: the outline of the document and the form of one section.
+   SortList: A list whose rows are reordered by dragging the handle or with the arrow keys on it. */
 import { useEffect, useRef, useState } from 'react';
 import type { ContactKey, Entry, Kind, Section } from '@/lib/model';
 import { BULLETED, CONTACT_KEYS, emptyEntry, KINDS, lines, makeSection, SHAPE } from '@/lib/model';
@@ -15,7 +16,6 @@ export const KIND_ICON: Record<Kind, IconName> = {
   references: 'user', interests: 'star', licences: 'car', links: 'link', qr: 'qr', signature: 'edit', list: 'list', timeline: 'history', text: 'text', tags: 'tag',
 };
 
-/** A list whose rows are reordered by dragging the handle or with the arrow keys on it. */
 function SortList({ ids, onMove, label, render }: { ids: string[]; onMove: (id: string, before: string | null) => void; label: string; render: (id: string, handle: React.ReactNode) => React.ReactNode }) {
   const list = useRef<HTMLUListElement>(null);
   const [over, setOver] = useState<{ id: string; at: number } | null>(null);
@@ -125,7 +125,6 @@ function DateFields({ e, change }: { e: Entry; change: (c: Partial<Entry>) => vo
     </>
   );
 }
-/** Labels fit the kind of section: a school has no employer. */
 function entryLabels(kind: Kind, t: (en: string, pl: string) => string): [title: string, org: string] {
   const m: Partial<Record<Kind, [string, string]>> = {
     experience: [t('Position', 'Stanowisko'), t('Company', 'Firma')], education: [t('Course or degree', 'Kierunek lub tytuł'), t('School', 'Szkoła')], projects: [t('Project', 'Projekt'), t('For whom', 'Dla kogo')],

@@ -1,4 +1,7 @@
-/* The templates: layout, header, type and default colours of each, and the words describing it. cv.css draws them. */
+/* The templates: layout, header, type and default colours of each, and the words describing it. cv.css draws them.
+   isSafe: True when the sheet is one text column that a parser reads in order.
+   templateSettings: A template with its own type and colours; page format, dates and levels of the writer
+   stay. */
 import type { FontId, Locale, Settings, TemplateId } from './model';
 import { DEFAULT_SETTINGS } from './model';
 
@@ -107,10 +110,8 @@ export const TEMPLATES: TemplateInfo[] = ROWS.map(([id, group, layout, head, con
 }));
 
 export const templateInfo = (id: TemplateId): TemplateInfo => TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
-/** True when the sheet is one text column that a parser reads in order. */
 export const isSafe = (t: TemplateInfo) => t.layout === 'single';
 
-/** A template with its own type and colours; page format, dates and levels of the writer stay. */
 export function templateSettings(id: TemplateId, base: Settings = DEFAULT_SETTINGS): Settings {
   const d = DEFAULT_SETTINGS;
   const { format, dates, levels, numbers } = base;

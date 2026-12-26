@@ -15,7 +15,6 @@ import { useEditor } from './context';
 const LEVEL = { high: 'bad', mid: 'warn', low: 'low' } as const;
 export const severityName = (s: Finding['severity'], lang: Locale) => ({ high: ['Important', 'Ważne'], mid: ['Worth fixing', 'Do poprawy'], low: ['Detail', 'Drobiazg'] })[s][lang === 'pl' ? 1 : 0];
 
-/** Areas as bars of passed rules; the numbers are counts anyone can recount. */
 export function AreaBars({ result, lang, current, onPick, before }: { result: CheckResult; lang: Locale; current?: Area | 'all'; onPick?: (a: Area) => void; before?: CheckResult | null }) {
   return (
     <ul className="areas">

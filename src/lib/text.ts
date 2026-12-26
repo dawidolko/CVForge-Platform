@@ -1,11 +1,11 @@
-/* The CV and the letter as plain lines in the order a parser reads them; the source of the TXT and DOCX exports. */
+/* The CV and the letter as plain lines in the order a parser reads them; the source of the TXT and DOCX exports.
+   rich: For Word: the text with its bold, italic and links, and the dates that stand on the right. */
 import type { Letter, Locale, Resume, Settings } from './model';
 import { BULLETED, contactRows, dateRange, href, lines, plain, SHAPE, visibleSections } from './model';
 import { LABELS, levelText, sectionTitle } from './labels';
 
 export type Line = {
   kind: 'name' | 'title' | 'contact' | 'line' | 'heading' | 'bullet' | 'role' | 'small' | 'para'; text: string;
-  /** For Word: the text with its bold, italic and links, and the dates that stand on the right. */
   rich?: string; date?: string;
 };
 

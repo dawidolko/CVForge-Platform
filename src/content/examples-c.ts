@@ -2,7 +2,6 @@
 import type { Example, ExampleText, Job } from './person';
 import type { TemplateId } from '@/lib/model';
 
-/** slug, job, name, city, intro, three pieces of advice, summary, jobs, school, skills, languages */
 type Row = [slug: string, job: string, name: string, city: string, intro: string, advice: string[], summary: string, jobs: Job[], school: [string, string, string, string], skills: string, languages: [string, string][]];
 
 const text = (lang: 'en' | 'pl', phone: string, [slug, job, name, city, intro, advice, summary, jobs, school, skills, languages]: Row): ExampleText => ({

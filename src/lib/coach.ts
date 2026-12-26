@@ -1,4 +1,5 @@
-/* Checks one bullet point locally and offers patterns to fill in; it never writes facts for you. */
+/* Checks one bullet point locally and offers patterns to fill in; it never writes facts for you.
+   PL_PAST: Polish past tense in the first person, or a verbal noun that opens a duty ("Obsługa"). */
 import type { Locale } from './model';
 
 const EN_VERBS = new Set(
@@ -7,7 +8,6 @@ const EN_VERBS = new Set(
 
 const EN_BASE = new Set('build buy choose cut do draw drive find get give grow hold keep lead make meet oversee pay run sell send serve set speak spend stand take teach win write handle settle fill look carry check work'.split(' '));
 
-/* Polish past tense in the first person, or a verbal noun that opens a duty ("Obsługa"). */
 const PL_PAST = /(łem|łam|łom|łyśmy|liśmy)$/;
 const PL_PRESENT = /^(prowadzę|obsługuję|tworzę|buduję|rozwijam|wdrażam|projektuję|odpowiadam|zarządzam|przygotowuję|wykonuję|uczę|planuję|organizuję|nadzoruję|dbam|kontroluję|analizuję|programuję|testuję|szkolę|sprzedaję|koordynuję|montuję|naprawiam|serwisuję|pakuję|kompletuję|rozliczam|księguję|doradzam|sporządzam|podaję|przyjmuję|jeżdżę|dostarczam|utrzymuję|optymalizuję)$/;
 
@@ -15,7 +15,6 @@ export function startsWithVerb(line: string, lang: Locale): boolean {
   const first = line.trim().split(/\s+/)[0]?.toLowerCase().replace(/[^\p{L}]/gu, '') ?? '';
   if (!first) return false;
   if (lang === 'pl') return PL_PAST.test(first) || PL_PRESENT.test(first) || EN_VERBS.has(first);
-  // Present forms of the same verbs: plan, plans, manage, manages.
   const base = first.replace(/(?<=ch|sh|ss)es$|(?<!s)s$/, '');
   return EN_VERBS.has(first) || EN_BASE.has(base) || [`${base}ed`, `${base}d`, `${base}${base.at(-1)}ed`, `${base.slice(0, -1)}ied`].some((w) => EN_VERBS.has(w));
 }

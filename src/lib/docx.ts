@@ -1,4 +1,7 @@
-/* The CV or the letter as a Word document: one column that a parser reads in order, with the colour, type size, links and photo of the sheet. */
+/* The CV or the letter as a Word document: one column that a parser reads in order, with the colour, type size, links and photo of the sheet.
+   runs: Runs of a text with the light markup of the editor; addresses are collected for the relationships
+   part.
+   font: The open fonts of the sheet are rarely installed, so Word gets the usual font of the same family. */
 import { strToU8, zipSync } from 'fflate';
 import type { Resume, Settings } from './model';
 import { FONTS } from './model';
@@ -10,7 +13,6 @@ const escape = (text: string) =>
   text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const run = (text: string, props = '') => (text ? `<w:r>${props && `<w:rPr>${props}</w:rPr>`}<w:t xml:space="preserve">${escape(text)}</w:t></w:r>` : '');
 
-/** Runs of a text with the light markup of the editor; addresses are collected for the relationships part. */
 export function runs(text: string, links: string[], props = ''): string {
   return text.split(/(\[[^\]\n]+\]\((?:https?:|mailto:|tel:)[^)\s]+\)|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/).map((part) => {
     const link = part.match(/^\[([^\]\n]+)\]\(((?:https?:|mailto:|tel:)[^)\s]+)\)$/);
@@ -35,13 +37,11 @@ export function documentXml(lines: Line[], links: string[] = [], page = { w: 119
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}<w:sectPr><w:pgSz w:w="${page.w}" w:h="${page.h}"/><w:pgMar w:top="${page.margin}" w:right="${page.margin}" w:bottom="${page.margin}" w:left="${page.margin}" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>`;
 }
 
-/** The photo in the top right corner, with the text running beside it. */
 function anchored(ratio: number, circle: boolean): string {
   const cx = Math.round(28 * 36000);
   const cy = Math.round(cx * ratio);
   return `<w:r><w:drawing><wp:anchor distT="0" distB="72000" distL="144000" distR="0" simplePos="0" relativeHeight="2" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="0"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="margin"><wp:align>right</wp:align></wp:positionH><wp:positionV relativeFrom="margin"><wp:align>top</wp:align></wp:positionV><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapSquare wrapText="left"/><wp:docPr id="1" name="Photo"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="photo.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdPhoto"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="${circle ? 'ellipse' : 'rect'}"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
 }
-/** Width and height of a JPEG from its frame header. */
 export function jpegSize(data: Uint8Array): [number, number] {
   for (let i = 2; i < data.length - 9;) {
     if (data[i] !== 0xff) { i++; continue; }
@@ -60,7 +60,6 @@ export function buildDocx(lines: Line[], look?: DocxLook, photo?: Uint8Array): U
   const ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
   const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-  // The open fonts of the sheet are rarely installed, so Word gets the usual font of the same family.
   const font = (id?: Settings['font']) => (id && FONTS[id][1] === 'serif' ? 'Georgia' : 'Calibri');
   const face = (name: string) => `<w:rFonts w:ascii="${name}" w:hAnsi="${name}" w:cs="${name}"/>`;
   const colour = (hex: string) => `<w:color w:val="${hex.slice(1).toUpperCase()}"/>`;

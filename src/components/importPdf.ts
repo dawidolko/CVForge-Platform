@@ -11,6 +11,10 @@
  * pdf.js is copied into public/ at build time and loaded only when somebody
  * actually imports a PDF, so it never weighs down the first visit and the site
  * talks to no third party.
+ * readContact: Fields that can be recognised from raw text without guessing.
+ * looksLikeName: The name is normally the first thing on a CV: two or three capitalised words with no digits.
+ * pdf.js often returns a whole page as a single run of text, so we look both at the opening lines and at the
+ * first words overall, and give up rather than filling the field with a heading.
  */
 
 import type { Contact } from '@/lib/model';
@@ -31,7 +35,7 @@ let pdfLib: PdfLib | null = null;
 
 async function loadPdfLib(): Promise<PdfLib> {
   if (pdfLib) return pdfLib;
-  const loaded = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ PDFJS_URL)) as unknown as PdfLib;
+  const loaded = (await import(/* webpackIgnore: true */ PDFJS_URL)) as unknown as PdfLib;
   loaded.GlobalWorkerOptions.workerSrc = WORKER_URL;
   pdfLib = loaded;
   return loaded;
@@ -42,14 +46,12 @@ export type PdfImport = {
   contact: Partial<Contact>;
 };
 
-/** Fields that can be recognised from raw text without guessing. */
 function readContact(text: string, lines: string[]): Partial<Contact> {
   const contact: Partial<Contact> = {};
 
   const email = text.match(/[\w.+-]+@[\w-]+\.[\w.]{2,}/)?.[0];
   if (email) contact.email = email;
 
-  // Phone numbers are written a dozen ways; this covers the common ones.
   const phone = text.match(/(?:\+\d{1,3}[\s-]?)?(?:\d[\s-]?){9,11}/)?.[0]?.trim();
   if (phone && phone.replace(/\D/g, '').length >= 9) contact.phone = phone;
 
@@ -59,12 +61,6 @@ function readContact(text: string, lines: string[]): Partial<Contact> {
   const github = text.match(/(?:github\.com\/)[\w-]+/i)?.[0];
   if (github) contact.github = github;
 
-  /*
-   * The name is normally the first thing on a CV: two or three capitalised
-   * words with no digits. pdf.js often returns a whole page as a single run of
-   * text, so we look both at the opening lines and at the first words overall,
-   * and give up rather than filling the field with a heading.
-   */
   const looksLikeName = (words: string[]) =>
     words.length >= 2 &&
     words.length <= 4 &&

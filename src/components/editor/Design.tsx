@@ -2,6 +2,7 @@
 /*
  * Right panel: the design of the document and the properties of what is selected on the sheet.
  * Template thumbnails show the person's own data, or the sample while the sheet is still nearly empty.
+ * The dialog gives the focus back first; then the words chosen before it opened become the link.
  */
 import { useMemo, useRef, useState } from 'react';
 import type { Resume, Settings } from '@/lib/model';
@@ -126,7 +127,6 @@ export function PropertiesPanel() {
   const putLink = () => {
     if (!url) return;
     setLink(null);
-    // The dialog gives the focus back first; then the words chosen before it opened become the link.
     setTimeout(() => {
       const range = keep.current!;
       (range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer as Element : range.commonAncestorContainer.parentElement)?.closest<HTMLElement>('[contenteditable]')?.focus();
