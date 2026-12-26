@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 3.1.2 (2026-12-26)
+
+A home page that fits a phone, and new pictures for shared links.
 
 ### Fixed
 - The home page no longer scrolls sideways on a phone: the wall of templates is one column there.
