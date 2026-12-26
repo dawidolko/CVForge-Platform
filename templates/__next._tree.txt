@@ -1,0 +1,13 @@
+:HL["/_next/static/chunks/13lbwm3r8s51c.css","style"]
+:HL["/_next/static/chunks/1ijflijqsudnk.css","style"]
+:HL["/fonts/ui.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
+:HL["/support/support-button.css","style"]
+:HL["/a11y/a11y-panel.css","style"]
+:HL["/renders/classic-en-s.webp","image"]
+:HL["/renders/minimal-en-s.webp","image"]
+:HL["/renders/executive-en-s.webp","image"]
+:HL["/renders/gazette-en-s.webp","image"]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"templates","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"(en)","h":112,"c":"$Q2"}]]
+0:{"b":"iE8HS0lqcnUXJZvIniFL0","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

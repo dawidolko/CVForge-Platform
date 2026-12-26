@@ -1,0 +1,12 @@
+:HL["/_next/static/chunks/13lbwm3r8s51c.css","style"]
+:HL["/_next/static/chunks/1ijflijqsudnk.css","style"]
+:HL["/fonts/ui.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
+:HL["/support/support-button.css","style"]
+:HL["/a11y/a11y-panel.css","style"]
+:HL["/renders/passport-pl.webp","image",{"fetchPriority":"high"}]
+5:[["children",{"s":"__PAGE__","h":160}]]
+4:[["children",{"s":{"n":"slug","t":"d","k":"ze-zdjeciem","s":[]},"h":131168,"c":"$Q5"}]]
+3:[["children",{"s":"szablony","h":262240,"c":"$Q4"}]]
+2:[["children",{"s":"pl","h":262240,"c":"$Q3"}]]
+1:[["children",{"s":"(pl)","h":262256,"c":"$Q2"}]]
+0:{"b":"iE8HS0lqcnUXJZvIniFL0","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}

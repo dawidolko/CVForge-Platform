@@ -1,0 +1,27 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/2-1ozdvf56gkn.js"
+3:"THEME_INIT_SCRIPT"
+4:I[22530,["$2"],"$3"]
+8:I[39756,["$2"],"default"]
+9:I[37457,["$2"],"default"]
+d:I[97367,["$2"],"OutletBoundary"]
+e:"$Sreact.suspense"
+11:"ViewportBoundary"
+12:I[97367,["$2"],"$11"]
+13:"MetadataBoundary"
+14:I[97367,["$2"],"$13"]
+:HL["/_next/static/chunks/13lbwm3r8s51c.css","style"]
+6:X
+b:X
+b:C
+c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[null,null,["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":"$@10","v":null,"s":"$6"}}]]
+7:[["children",{"s":"/_not-found","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L8",null,{"parallelRouterKey":"children","template":["$","$L9",null,{}]}]]}],"p":"$@a","v":"$b","s":"$6"},"c":"$Qc"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/13lbwm3r8s51c.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/2-1ozdvf56gkn.js","async":true}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"children":[["$","head",null,{"children":[["$","meta",null,{"httpEquiv":"Content-Security-Policy","content":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$4"}}]]}],["$","body",null,{"children":["$","main",null,{"id":"main-content","className":"flex min-h-dvh flex-col items-center justify-center bg-canvas px-4 py-16 text-center","children":[["$","h1",null,{"className":"text-4xl","children":"Page not found"}],["$","p",null,{"className":"mt-4 max-w-md text-lg","children":"The address may be mistyped, or the page may have moved."}],["$","div",null,{"className":"mt-8 flex flex-wrap justify-center gap-3","children":[["$","a",null,{"href":"/","className":"btn primary s44","children":"Home page"}],["$","a",null,{"href":"/builder/","className":"btn s44","children":"Open the builder"}],["$","a",null,{"href":"/pl/","lang":"pl","hrefLang":"pl","className":"btn s44","children":"Strona po polsku"}]]}]]}]}]]}]]}],"p":"$@5","v":null,"s":"$6"},"c":"$Q7"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L12",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Page not found | CVForge"}],["$","meta","1",{"name":"description","content":"This address does not exist on CVForge. Go back to the home page, the builder or the Polish version of the site."}],["$","meta","2",{"name":"robots","content":"noindex, follow"}]]}]}],null]}],null]}],"p":"$@15","v":null,"s":"$6"}},"u":"$@16","b":"iE8HS0lqcnUXJZvIniFL0"}
+f:null
+6:300
+16:true
+6:C
+a:"$undefined"
+5:"$undefined"
+15:"$undefined"
+10:"$undefined"
