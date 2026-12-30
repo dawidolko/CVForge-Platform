@@ -6,6 +6,8 @@
  * startChoice: What was chosen on the sheet of the home page; read once.
  * now: Leaving within the delay must not lose the last words; another tab's changes must not be lost either.
  * The printed copy is a separate, clean sheet; it is drawn only while printing.
+ * full: Hides the bars and side panels; the browser's own full screen is added where it exists (an iPhone has none for pages).
+ * Two fingers on the sheet change its scale around the place they hold.
  * near: On a phone the whole sheet is too small to type on, so the tapped text is brought closer.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -32,6 +34,7 @@ import { Icon, type IconName } from '../ui/icons';
 import { Button, Dialog, Field, IconButton, Menu, useToast, type Item } from '../ui/kit';
 import { Canvas, type Mark } from './Canvas';
 import { CheckView } from './CheckView';
+import { Compare } from './Compare';
 import { FormPanel, Outline } from './Content';
 import { EditorContext, useEditor, type EditorApi } from './context';
 import { DesignPanel, PropertiesPanel } from './Design';
@@ -41,7 +44,7 @@ import './editor.css';
 
 type Mode = 'edit' | 'check' | 'letter';
 type Pane = 'content' | 'design' | 'check' | null;
-type DialogName = 'start' | 'export' | 'versions' | 'rename' | null;
+type DialogName = 'start' | 'export' | 'versions' | 'compare' | 'rename' | null;
 
 function startChoice(): { accent: string; resume?: Resume } | null {
   try {
@@ -72,7 +75,11 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
   const [look, setLook] = useState<TemplateId>('passport');
   const [placeholder, setPlaceholder] = useState(false);
   const [atStart, setAtStart] = useState<{ result: CheckResult } | null>(null);
+  const [full, setFull] = useState(false);
+  const [tall, setTall] = useState(false);
   const [busy, setBusy] = useState('');
+  const desk = useRef<HTMLDivElement>(null);
+  const scaleNow = useRef(1);
   const [scan, setScan] = useState<number | null>(null);
   const toast = useToast();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -181,6 +188,42 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [printing]);
 
+  useEffect(() => { scaleNow.current = scale; }, [scale]);
+  const opened = Boolean(doc);
+  useEffect(() => {
+    const el = desk.current;
+    if (!el) return;
+    let from: { gap: number; scale: number } | null = null;
+    const gap = (e: TouchEvent) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    const start = (e: TouchEvent) => { from = e.touches.length === 2 ? { gap: gap(e), scale: scaleNow.current } : null; };
+    const move = (e: TouchEvent) => {
+      if (!from || e.touches.length !== 2) return;
+      e.preventDefault();
+      const box = el.getBoundingClientRect();
+      const x = (e.touches[0].clientX + e.touches[1].clientX) / 2 - box.left, y = (e.touches[0].clientY + e.touches[1].clientY) / 2 - box.top;
+      const next = Math.min(3, Math.max(0.25, from.scale * (gap(e) / from.gap)));
+      const k = next / scaleNow.current;
+      setZoom(next);
+      requestAnimationFrame(() => { el.scrollLeft = (el.scrollLeft + x) * k - x; el.scrollTop = (el.scrollTop + y) * k - y; });
+    };
+    const end = (e: TouchEvent) => { if (e.touches.length < 2) from = null; };
+    el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchmove', move, { passive: false }); el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+    return () => { el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end); };
+  }, [opened]);
+  const goFull = useCallback((on: boolean) => {
+    setFull(on);
+    setZoom(null);
+    if (on) { setPane(null); void document.documentElement.requestFullscreen?.().catch(() => {}); } else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (!full) return;
+    const left = () => { if (!document.fullscreenElement) goFull(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.fullscreenElement && !document.querySelector('dialog[open],.pop')) goFull(false); };
+    document.addEventListener('fullscreenchange', left);
+    addEventListener('keydown', key);
+    return () => { document.removeEventListener('fullscreenchange', left); removeEventListener('keydown', key); };
+  }, [full, goFull]);
+
   const setResume = useCallback((fn: (r: Resume) => Resume, merge = true) => edit((d) => { const resume = fn(d.resume); return resume === d.resume ? d : { ...d, resume }; }, merge), [edit]);
   const set = useCallback((settings: Partial<Settings>) => edit((d) => ({ ...d, settings: { ...d.settings, ...settings } })), [edit]);
   const api = useMemo<EditorApi | null>(() => doc ? {
@@ -203,7 +246,7 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
     try {
       const got = await importFile(file, setScan);
       if (got.docs) change((l) => got.docs!.reduce((x, d) => addDoc(x, { ...parseDoc(d, uiLang), id: newId() }), others(l)));
-      else add(makeDoc(got.resume.contact.fullName || file.name.replace(/\.\w+$/, ''), uiLang, got.resume, got.settings ?? templateSettings('classic')));
+      else add(addVersion(makeDoc(got.resume.contact.fullName || file.name.replace(/\.\w+$/, ''), uiLang, got.resume, got.settings ?? templateSettings('classic')), t('As imported', 'Prosto z pliku')));
       setDialog(null);
       toast.show({ text: got.scanned ? scanNote : got.from === 'pdf' || got.from === 'docx' ? readNote : t('Imported', 'Wczytano') });
     } catch (e) {
@@ -242,7 +285,7 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
   const click = (q: string) => document.querySelector<HTMLElement>(q)?.click();
   const main: Item[] = [
     { label: t('New CV', 'Nowe CV'), icon: 'plus', onPick: () => setDialog('start') }, { label: t('Import a file', 'Wczytaj plik'), icon: 'upload', hint: 'PDF, DOCX, JSON, LinkedIn', onPick: () => fileInput.current?.click() },
-    { label: t('Versions', 'Wersje'), icon: 'history', onPick: () => setDialog('versions') }, 'sep',
+    { label: t('Versions', 'Wersje'), icon: 'history', onPick: () => setDialog('versions') }, { label: t('Before and after', 'Przed i po'), icon: 'compare', hint: t('Compare with a saved version', 'Porównaj z zapisaną wersją'), onPick: () => setDialog('compare') }, { label: t('Full screen', 'Pełny ekran'), icon: 'expand', onPick: () => goFull(true) }, 'sep',
     { label: t('Light or dark', 'Jasny lub ciemny'), icon: 'sun', onPick: theme }, { label: other === 'pl' ? 'Polski' : 'English', icon: 'globe', href: ROUTES.builder[other] }, { label: t('Accessibility', 'Dostępność'), icon: 'access', onPick: () => setTimeout(() => click('.a11yp-toggle, .a11yp__toggle, [aria-controls="a11yp-panel"]'), 0) }, { label: t('Install the app', 'Zainstaluj aplikację'), icon: 'download', onPick: () => click('#ed-install') }, 'sep',
     { group: t('Support CVForge', 'Wesprzyj CVForge') }, { label: 'GitHub Sponsors', icon: 'heart', href: 'https://github.com/sponsors/dawidolko', external: true }, { label: 'buycoffee.to', icon: 'heart', href: 'https://buycoffee.to/dawidolko', external: true }, 'sep', { label: t('To the home page', 'Na stronę główną'), icon: 'back', href: ROUTES.home[uiLang] },
   ];
@@ -266,7 +309,7 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
 
   return (
     <EditorContext.Provider value={api}>
-      <div className="editor" data-mode={mode} data-pane={pane ?? undefined}
+      <div className="editor" data-mode={mode} data-pane={pane ?? undefined} data-full={full || undefined} data-tall={tall || undefined}
         onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); }} onDrop={(e) => { const f = e.dataTransfer.files[0]; if (!f || e.defaultPrevented) return; e.preventDefault(); if (f.type.startsWith('image/')) setPhoto({ file: f }); else void take(f); }}>
         <header className="ed-top">
           <div className="ed-who">
@@ -278,13 +321,13 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
           <div className="tabs ed-modes" role="tablist" aria-label={t('View', 'Widok')}>{modes.map(([m, label, icon]) => <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => goto(m)}><Icon name={icon} />{label}</button>)}</div>
           <div className="ed-tools">
             <IconButton icon="undo" kind="quiet" size={40} label={t('Undo', 'Cofnij')} disabled={!state.past.length} onClick={doUndo} /><IconButton icon="redo" kind="quiet" size={40} label={t('Redo', 'Ponów')} disabled={!state.future.length} onClick={doRedo} />
-            <a className="btn quiet s40 ed-wide" href={ROUTES.builder[other]} hrefLang={other} lang={other}><Icon name="globe" />{other === 'pl' ? 'Polski' : 'English'}</a><span className="ed-wide"><IconButton icon="sun" kind="quiet" size={40} label={t('Light or dark', 'Jasny lub ciemny')} onClick={theme} /></span>
+            <a className="btn quiet s40 ed-wide" href={ROUTES.builder[other]} hrefLang={other} lang={other}><Icon name="globe" />{other === 'pl' ? 'Polski' : 'English'}</a><IconButton icon="compare" kind="quiet" size={40} label={t('Before and after', 'Przed i po')} onClick={() => setDialog('compare')} /><span className="ed-wide"><IconButton icon="sun" kind="quiet" size={40} label={t('Light or dark', 'Jasny lub ciemny')} onClick={theme} /></span>
             <Button className="ed-export" kind="primary" size={40} icon="download" onClick={() => setDialog('export')}>{t('Download', 'Pobierz')}</Button>
           </div>
         </header>
         <aside className="ed-left" aria-label={mode === 'check' ? t('Check', 'Sprawdzenie') : t('Content', 'Treść')}>{left}</aside>
         <main id="main-content" className="ed-stage">
-          <div className="ed-scroll" data-scroll="">
+          <div className="ed-scroll" data-scroll="" ref={desk}>
             <div className="ed-desk" onClick={(e) => { if (e.target === e.currentTarget) { select(null); setPane(null); if (narrow()) setZoom(null); } }}>
               {mode === 'letter' ? <Paper settings={doc.settings} zoom={zoom} stamp={doc} onPages={setPages} onScale={setScale} id="live-sheet"><Letter letter={doc.letter} resume={doc.resume} settings={doc.settings} lang={doc.lang} T={LetterText} /></Paper> : <Canvas zoom={zoom} onPages={setPages} onScale={setScale} marks={mode === 'check' ? marks : undefined} readOnly={mode === 'check'} onType={near} />}
             </div>
@@ -292,11 +335,11 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
           <div className="ed-zoom">
             <span className={`ed-saved ${saved ? '' : 'bad'}`} role="status">{saved ? <><Icon name="check" />{t('Saved on this device', 'Zapisano na tym urządzeniu')}</> : t('Not saved: storage is full or blocked', 'Nie zapisano: brak miejsca lub blokada')}</span>
             <span className="ed-pages">{t(`Pages: ${pages}`, `Strony: ${pages}`)}</span>
-            <IconButton icon="minus" kind="quiet" size={32} label={t('Smaller', 'Pomniejsz')} onClick={() => setZoom(Math.max(0.3, Math.round((scale - 0.1) * 10) / 10))} /><button type="button" className="btn quiet s32" onClick={() => setZoom(null)} aria-label={t('Fit to the window', 'Dopasuj do okna')}>{Math.round(scale * 100)}%</button><IconButton icon="plus" kind="quiet" size={32} end label={t('Larger', 'Powiększ')} onClick={() => setZoom(Math.min(2.5, Math.round((scale + 0.1) * 10) / 10))} />
+            <IconButton icon="minus" kind="quiet" size={32} label={t('Smaller', 'Pomniejsz')} onClick={() => setZoom(Math.max(0.3, Math.round((scale - 0.1) * 10) / 10))} /><button type="button" className="btn quiet s32" onClick={() => setZoom(null)} aria-label={t('Fit to the window', 'Dopasuj do okna')}>{Math.round(scale * 100)}%</button><IconButton icon="plus" kind="quiet" size={32} end label={t('Larger', 'Powiększ')} onClick={() => setZoom(Math.min(3, Math.round((scale + 0.1) * 10) / 10))} /><IconButton icon={full ? 'shrink' : 'expand'} kind="quiet" size={32} end label={full ? t('Leave full screen', 'Zamknij pełny ekran') : t('Full screen', 'Pełny ekran')} aria-pressed={full} onClick={() => goFull(!full)} />
           </div>
         </main>
         {mode !== 'check' && <aside className="ed-right" aria-label={t('Design', 'Wygląd')}>{right}</aside>}
-        {pane && <button type="button" className="ed-grab" onClick={() => setPane(null)}><span>{t('Done', 'Gotowe')}</span></button>}
+        {pane && <div className="ed-grab"><button type="button" aria-pressed={tall} onClick={() => setTall(!tall)}><Icon name={tall ? 'down' : 'up'} />{tall ? t('Lower', 'Niżej') : t('Whole height', 'Cała wysokość')}</button><button type="button" onClick={() => setPane(null)}>{t('Done', 'Gotowe')}</button></div>}
         <nav className="ed-bar" aria-label={t('Tools', 'Narzędzia')}>{bar.map((b) => <button key={b.id} type="button" className={b.id === 'file' ? 'main' : ''} aria-pressed={b.pane ? pane === b.pane : undefined} onClick={b.run}><Icon name={b.icon} />{b.label}</button>)}</nav>
       </div>
       <input ref={fileInput} type="file" hidden accept=".pdf,.docx,.json,.zip,.csv" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
@@ -328,6 +371,7 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
       )}
       {dialog === 'rename' && <Rename name={doc.name} title={t('Name of this CV', 'Nazwa tego CV')} save={t('Save', 'Zapisz')} close={t('Close', 'Zamknij')} onDone={(v) => { if (v) edit((d) => ({ ...d, name: v }), false); setDialog(null); }} />}
       {dialog === 'versions' && <Versions onClose={() => setDialog(null)} onRestore={(id) => { edit((d) => restoreVersion(addVersion(d, t('Before going back', 'Przed przywróceniem')), id), false); setRev((n) => n + 1); setDialog(null); toast.show({ text: t('Version restored', 'Przywrócono wersję'), action: t('Undo', 'Cofnij'), run: doUndo }); }} />}
+      {dialog === 'compare' && <Compare onClose={() => setDialog(null)} onVersions={() => setDialog('versions')} />}
       {(printing || dialog === 'export') && createPortal(<div id={printing ? 'print-root' : 'png-root'} aria-hidden="true" style={printing ? undefined : { position: 'fixed', left: -10000, top: 0, width: 900, visibility: 'hidden' }}><Paper settings={doc.settings} zoom={1} stamp={doc}>{plainSheet}</Paper></div>, document.body)}
       {toast.node}
     </EditorContext.Provider>

@@ -20,7 +20,7 @@ export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slic
 
 export function sheetClass(s: Settings): string {
   const t = infoOf(s);
-  return `cv t-${t.id} l-${t.layout} h-${t.head} k-${s.heading === 'auto' ? t.heading : s.heading} n-${t.entry} b-${s.bullets} g-${s.tags === 'auto' ? t.tags : s.tags} f-${s.format}${s.template === 'own' && s.own ? ` ${s.own.orgFirst ? 'o-org' : ''} ${s.own.nameCaps ? 'o-caps' : ''} ${s.own.points ? 'o-points' : ''} ${s.own.contactRow ? 'o-row' : ''} ${s.own.boxFill ? 'o-box' : ''}` : ''}`;
+  return `cv t-${t.id} l-${t.layout} h-${t.head} k-${s.heading === 'auto' ? t.heading : s.heading} n-${t.entry} b-${s.bullets} g-${s.tags === 'auto' ? t.tags : s.tags} f-${s.format}${s.nameScale !== 1 ? ' s-name' : ''}${s.headScale !== 1 ? ' s-head' : ''}${s.track ? ' s-track' : ''}${s.nameCaps ? ' s-ncaps' : ''}${s.headCaps ? ' s-hcaps' : ''}${s.justify ? ' s-just' : ''}${s.template === 'own' && s.own ? ` ${s.own.orgFirst ? 'o-org' : ''} ${s.own.nameCaps ? 'o-caps' : ''} ${s.own.points ? 'o-points' : ''} ${s.own.contactRow ? 'o-row' : ''} ${s.own.boxFill ? 'o-box' : ''}` : ''}`;
 }
 const family = (id: Settings['font']) => `'${FONTS[id][0]}', ${FONTS[id][1]}`;
 export function onColor(hex: string): string {
@@ -40,7 +40,7 @@ function ownStyle(o: Own, s: Settings): Record<string, string | number> {
 export function sheetStyle(s: Settings): React.CSSProperties {
   return {
     '--accent': s.accent, ...(s.mark ? { '--cv-mark': s.mark } : {}), '--on-accent': onColor(s.accent), '--text': s.text, '--paper': s.paper, '--size': `${s.size}pt`, '--leading': s.leading, '--m': `${s.margin}mm`,
-    '--gap': s.gap, '--side': `${s.side}%`, '--side-n': s.side / 100, '--font': family(s.font), '--head-font': family(s.headFont),
+    '--gap': s.gap, ...(s.nameScale !== 1 ? { '--ns': s.nameScale } : {}), ...(s.headScale !== 1 ? { '--hs': s.headScale } : {}), ...(s.track ? { '--track': `${s.track}em` } : {}), '--side': `${s.side}%`, '--side-n': s.side / 100, '--font': family(s.font), '--head-font': family(s.headFont),
     ...(s.template === 'own' && s.own ? ownStyle(s.own, s) : {}),
   } as React.CSSProperties;
 }
@@ -61,7 +61,7 @@ export function Sheet({ resume, settings, lang, T = StaticText, edit = false }: 
   if (t.head === 'own') place = 'left';
   const hasPhoto = Boolean(photo.src) && !photo.hidden;
   const picture = hasPhoto && (
-    <img className={`cv-photo p-${photoShape}`} data-photo="" src={photo.src} alt={`${L.photo}: ${contact.fullName}`} width={350} height={photoShape === 'portrait' ? 450 : 350}
+    <img className={`cv-photo p-${photoShape}`} data-photo="" src={photo.src} alt={`${L.photo}: ${contact.fullName}`} width={350} height={['portrait', 'oval', 'arch'].includes(photoShape) ? 450 : 350}
       style={{ '--ph': photo.size / 100, '--pb': `${photo.border}px` } as React.CSSProperties} />
   );
 

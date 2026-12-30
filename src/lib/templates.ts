@@ -17,7 +17,7 @@ export type TemplateInfo = {
   id: TemplateId; group: Group; layout: 'single' | 'left' | 'right';
   head: 'left' | 'center' | 'split' | 'band' | 'side' | 'mast' | 'big' | 'mono' | 'card' | 'frame' | 'quarter' | 'own';
   contacts: 'head' | 'side'; heading: Exclude<Settings['heading'], 'auto'>; entry: 'right' | 'left' | 'under' | 'rail';
-  tags: Exclude<Settings['tags'], 'auto'>; photo: { place: 'left' | 'right' | 'side'; shape: 'circle' | 'rounded' | 'square' | 'portrait' };
+  tags: 'inline' | 'chips' | 'list'; photo: { place: 'left' | 'right' | 'side'; shape: 'circle' | 'rounded' | 'square' | 'portrait' };
   look: Partial<Settings>; name: Record<Locale, string>; blurb: Record<Locale, string>; best: Record<Locale, string>;
 };
 

@@ -44,7 +44,8 @@ export type Photo = {
   src: string;
   original: string;
   zoom: number; x: number; y: number; rotate: number; brightness: number;
-  shape: 'auto' | 'circle' | 'rounded' | 'square' | 'portrait';
+  contrast: number; warmth: number; saturation: number;
+  shape: 'auto' | 'circle' | 'rounded' | 'square' | 'portrait' | 'oval' | 'arch';
   size: number; border: number; place: 'auto' | 'left' | 'right' | 'side'; hidden: boolean;
 };
 
@@ -62,16 +63,19 @@ export const FONTS = {
   manrope: ['Manrope', 'sans-serif'], public: ['Public Sans', 'sans-serif'], archivo: ['Archivo', 'sans-serif'], serif: ['Source Serif 4', 'serif'],
   garamond: ['EB Garamond', 'serif'], lora: ['Lora', 'serif'], bitter: ['Bitter', 'serif'], literata: ['Literata', 'serif'],
   poppins: ['Poppins', 'sans-serif'], montserrat: ['Montserrat', 'sans-serif'],
+  opensans: ['Open Sans', 'sans-serif'], roboto: ['Roboto', 'sans-serif'], lato: ['Lato', 'sans-serif'], nunito: ['Nunito Sans', 'sans-serif'], work: ['Work Sans', 'sans-serif'],
+  plex: ['IBM Plex Sans', 'sans-serif'], dm: ['DM Sans', 'sans-serif'], raleway: ['Raleway', 'sans-serif'], grotesk: ['Space Grotesk', 'sans-serif'],
+  playfair: ['Playfair Display', 'serif'], merriweather: ['Merriweather', 'serif'], ptserif: ['PT Serif', 'serif'], baskerville: ['Libre Baskerville', 'serif'], crimson: ['Crimson Pro', 'serif'],
 } as const;
 export type FontId = keyof typeof FONTS;
 export const FONT_IDS = Object.keys(FONTS) as FontId[];
 
-export const HEADINGS = ['auto', 'rule', 'over', 'plain', 'caps', 'bar', 'block', 'lines', 'short'] as const;
-export const BULLETS = ['dot', 'dash', 'square', 'ring', 'none'] as const;
+export const HEADINGS = ['auto', 'rule', 'over', 'plain', 'caps', 'bar', 'block', 'lines', 'short', 'dotted', 'double', 'box'] as const;
+export const BULLETS = ['dot', 'dash', 'square', 'ring', 'none', 'triangle', 'diamond', 'check'] as const;
 export const DATES = ['typed', 'MM.YYYY', 'MMM YYYY', 'YYYY'] as const;
 export const LEVELS = ['text', 'dots', 'bar'] as const;
-export const TAG_LOOKS = ['auto', 'inline', 'chips', 'list'] as const;
-export const PAPERS = ['#ffffff', '#fbfaf6', '#f6f7f9'] as const;
+export const TAG_LOOKS = ['auto', 'inline', 'chips', 'list', 'outline', 'columns'] as const;
+export const PAPERS = ['#ffffff', '#fbfaf6', '#f6f7f9', '#f4f8f3', '#fbf4f3', '#f3f5fb'] as const;
 
 export const OWN = {
   layout: 'single' as 'single' | 'left' | 'right', contacts: 'head' as 'head' | 'side', entry: 'under' as 'right' | 'under' | 'left',
@@ -92,6 +96,7 @@ export type Settings = {
   mark: string; text: string; font: FontId; headFont: FontId; size: number; leading: number; margin: number; gap: number; side: number;
   heading: (typeof HEADINGS)[number]; bullets: (typeof BULLETS)[number]; dates: (typeof DATES)[number]; levels: (typeof LEVELS)[number]; tags: (typeof TAG_LOOKS)[number];
   icons: boolean; logos: boolean; paper: string; format: 'a4' | 'letter'; numbers: boolean; own: Own | null;
+  nameScale: number; headScale: number; track: number; nameCaps: boolean; headCaps: boolean; justify: boolean;
 };
 
 export type Letter = { city: string; date: string; recipient: string; company: string; subject: string; greeting: string; body: string; closing: string };
@@ -105,6 +110,7 @@ export type CvDoc = {
 export const DEFAULT_SETTINGS: Settings = {
   template: 'classic', accent: '#0e6b54', mark: '', text: '#1b1f26', font: 'source', headFont: 'source', size: 10, leading: 1.42, margin: 15, gap: 1, side: 32,
   heading: 'auto', bullets: 'dot', dates: 'typed', levels: 'text', tags: 'auto', icons: false, logos: false, paper: '#ffffff', format: 'a4', numbers: false, own: null,
+  nameScale: 1, headScale: 1, track: 0, nameCaps: false, headCaps: false, justify: false,
 };
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
@@ -119,7 +125,7 @@ export const emptyContact = (): Contact => ({
   fullName: '', jobTitle: '', email: '', phone: '', location: '', website: '', linkedin: '', github: '', order: [...CONTACT_KEYS],
 });
 export const emptyPhoto = (): Photo => ({
-  src: '', original: '', zoom: 1, x: 0, y: 0, rotate: 0, brightness: 1, shape: 'auto', size: 100, border: 0, place: 'auto', hidden: false,
+  src: '', original: '', zoom: 1, x: 0, y: 0, rotate: 0, brightness: 1, contrast: 1, warmth: 0, saturation: 1, shape: 'auto', size: 100, border: 0, place: 'auto', hidden: false,
 });
 export const emptyLetter = (): Letter => ({ city: '', date: '', recipient: '', company: '', subject: '', greeting: '', body: '', closing: '' });
 
@@ -210,6 +216,7 @@ export function normaliseSettings(value: unknown): Settings {
     template: own && s.template === 'own' ? 'own' : pick(TEMPLATE_IDS as readonly TemplateId[], s.template, d.template), font: pick(FONT_IDS, s.font, d.font), headFont: pick(FONT_IDS, s.headFont, d.headFont),
     accent: hex(s.accent, d.accent), mark: hex(s.mark, ''), text: hex(s.text, d.text), paper: hex(s.paper, d.paper),
     size: clamp(s.size, 7.5, 13), leading: clamp(s.leading, 1.15, 1.8), margin: clamp(s.margin, 8, 28), gap: clamp(s.gap, 0.4, 2), side: clamp(s.side, 22, 45),
+    nameScale: clamp(s.nameScale, 0.6, 1.6), headScale: clamp(s.headScale, 0.7, 1.5), track: clamp(s.track, 0, 0.2),
     heading: pick(HEADINGS, s.heading, 'auto'), bullets: pick(BULLETS, s.bullets, 'dot'), dates: pick(DATES, s.dates, 'typed'),
     levels: pick(LEVELS, s.levels, 'text'), tags: pick(TAG_LOOKS, s.tags, 'auto'), format: pick(['a4', 'letter'] as const, s.format, 'a4'),
   };

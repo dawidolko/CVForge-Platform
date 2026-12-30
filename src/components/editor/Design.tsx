@@ -5,7 +5,7 @@
  * The dialog gives the focus back first; then the words chosen before it opened become the link.
  */
 import { useMemo, useRef, useState } from 'react';
-import type { Resume, Settings } from '@/lib/model';
+import type { FontId, Resume, Settings } from '@/lib/model';
 import { BULLETED, BULLETS, DATES, FONT_IDS, FONTS, HEADINGS, inSide, PAPERS, SHAPE, TAG_LOOKS, visibleSections } from '@/lib/model';
 import { findEntry, hide, mapEntry, mapSection, toggleList } from '@/lib/ops';
 import { GROUP_NAMES, GROUPS, isSafe, infoOf, TEMPLATES, templateSettings, type Group } from '@/lib/templates';
@@ -17,9 +17,19 @@ import { EntryForm } from './Content';
 import { targetName } from './Canvas';
 import { useEditor } from './context';
 
-export const ACCENTS: [string, string, string][] = [['#1b1f26', 'Ink', 'Atrament'], ['#1f3a5f', 'Navy', 'Granat'], ['#0b5c7a', 'Petrol', 'Petrol'], ['#0e6b54', 'Green', 'Zieleń'], ['#4c5a2a', 'Olive', 'Oliwka'], ['#7a5a18', 'Ochre', 'Ochra'], ['#a13d1c', 'Brick', 'Cegła'], ['#b02a1e', 'Red', 'Czerwień'], ['#7a2048', 'Wine', 'Wino'], ['#5a4038', 'Umber', 'Umbra']];
+export const ACCENTS: [string, string, string][] = [['#1b1f26', 'Ink', 'Atrament'], ['#1f3a5f', 'Navy', 'Granat'], ['#0b5c7a', 'Petrol', 'Petrol'], ['#0e6b54', 'Green', 'Zieleń'], ['#4c5a2a', 'Olive', 'Oliwka'], ['#7a5a18', 'Ochre', 'Ochra'], ['#a13d1c', 'Brick', 'Cegła'], ['#b02a1e', 'Red', 'Czerwień'], ['#7a2048', 'Wine', 'Wino'], ['#5a4038', 'Umber', 'Umbra'], ['#24507a', 'Blue', 'Niebieski'], ['#0a6b6b', 'Teal', 'Morski'], ['#5b3f8c', 'Violet', 'Fiolet'], ['#8a1c5a', 'Magenta', 'Magenta'], ['#b3500f', 'Orange', 'Pomarańcz'], ['#55606e', 'Slate', 'Łupek']];
 const lum = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 export const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+const TYPE_SETS: { en: string; pl: string; headFont: FontId; font: FontId }[] = [
+  { en: 'Clean', pl: 'Czysty', headFont: 'inter', font: 'inter' }, { en: 'Office', pl: 'Biurowy', headFont: 'opensans', font: 'opensans' }, { en: 'Modern', pl: 'Nowoczesny', headFont: 'grotesk', font: 'dm' }, { en: 'Technical', pl: 'Techniczny', headFont: 'plex', font: 'plex' },
+  { en: 'Elegant', pl: 'Elegancki', headFont: 'playfair', font: 'lato' }, { en: 'Bookish', pl: 'Książkowy', headFont: 'crimson', font: 'crimson' }, { en: 'Classic', pl: 'Klasyczny', headFont: 'baskerville', font: 'source' }, { en: 'Editorial', pl: 'Redakcyjny', headFont: 'merriweather', font: 'opensans' },
+  { en: 'Light', pl: 'Lekki', headFont: 'raleway', font: 'nunito' }, { en: 'Strong', pl: 'Mocny', headFont: 'archivo', font: 'work' }, { en: 'Friendly', pl: 'Przyjazny', headFont: 'poppins', font: 'nunito' }, { en: 'Academic', pl: 'Uczelniany', headFont: 'garamond', font: 'garamond' },
+];
+const COLOUR_SETS: { en: string; pl: string; accent: string; mark: string; paper: string }[] = [
+  { en: 'Navy and brick', pl: 'Granat i cegła', accent: '#1f3a5f', mark: '#a13d1c', paper: '#ffffff' }, { en: 'Ink only', pl: 'Sam atrament', accent: '#1b1f26', mark: '', paper: '#ffffff' }, { en: 'Green on warm white', pl: 'Zieleń na ciepłej bieli', accent: '#0e6b54', mark: '', paper: '#fbfaf6' }, { en: 'Teal and orange', pl: 'Morski i pomarańcz', accent: '#0a6b6b', mark: '#b3500f', paper: '#ffffff' },
+  { en: 'Wine and ochre', pl: 'Wino i ochra', accent: '#7a2048', mark: '#7a5a18', paper: '#ffffff' }, { en: 'Slate and blue', pl: 'Łupek i niebieski', accent: '#55606e', mark: '#24507a', paper: '#ffffff' }, { en: 'Violet on cool white', pl: 'Fiolet na chłodnej bieli', accent: '#5b3f8c', mark: '', paper: '#f6f7f9' }, { en: 'Umber and olive', pl: 'Umbra i oliwka', accent: '#5a4038', mark: '#4c5a2a', paper: '#fbfaf6' },
+];
 
 export function TemplatePicker({ onPick }: { onPick?: () => void }) {
   const { t, uiLang, doc, set, lang } = useEditor();
@@ -59,19 +69,29 @@ export function DesignPanel({ onFit }: { onFit: () => void }) {
       {tab === 'template' && <TemplatePicker />}
       {tab === 'colour' && (
         <>
+          <div className="field"><span className="lab" id="cset-l">{t('Ready sets', 'Gotowe zestawy')}</span>
+            <div className="csets" role="group" aria-labelledby="cset-l">{COLOUR_SETS.map((c) => <button key={c.en} type="button" aria-pressed={s.accent === c.accent && s.mark === c.mark && s.paper === c.paper} onClick={() => set({ accent: c.accent, mark: c.mark, paper: c.paper })}><i style={{ background: c.accent }} /><i style={{ background: c.mark || c.accent }} /><span>{t(c.en, c.pl)}</span></button>)}</div></div>
           <Swatches label={t('Main colour', 'Kolor główny')} value={s.accent} options={ACCENTS.map(([value, en, pl]) => ({ value, label: t(en, pl) }))} onChange={(accent) => set({ accent })} custom={t('Any colour', 'Dowolny kolor')} />
           <Switch label={t('Second colour for headings and icons', 'Drugi kolor nagłówków i ikon')} checked={Boolean(s.mark)} onChange={(on) => set({ mark: on ? (s.accent === '#a13d1c' ? '#1f3a5f' : '#a13d1c') : '' })} />
           {s.mark && <Swatches label={t('Second colour', 'Drugi kolor')} value={s.mark} options={ACCENTS.map(([value, en, pl]) => ({ value, label: t(en, pl) }))} onChange={(mark) => set({ mark })} custom={t('Any second colour', 'Dowolny drugi kolor')} />}
           {ratio < 4.5 && <p className="callout warn"><Icon name="eye" />{t(`Contrast ${ratio.toFixed(1)}:1 on this paper. Headings will be hard to read in print; 4.5:1 is the usual minimum.`, `Kontrast ${ratio.toFixed(1)}:1 na tym tle. Nagłówki będą słabo widoczne w druku; przyjęte minimum to 4,5:1.`)}</p>}
           <Swatches label={t('Text colour', 'Kolor tekstu')} value={s.text} options={[['#1b1f26', 'Black', 'Czarny'], ['#2b3442', 'Graphite', 'Grafit'], ['#3a2f2a', 'Brown black', 'Brązowoczarny']].map(([value, en, pl]) => ({ value, label: t(en, pl) }))} onChange={(text) => set({ text })} custom={t('Any text colour', 'Dowolny kolor tekstu')} />
-          <Swatches label={t('Page background', 'Tło strony')} value={s.paper} options={PAPERS.map((value, i) => ({ value, label: [t('White', 'Białe'), t('Warm white', 'Ciepła biel'), t('Cool white', 'Chłodna biel')][i] }))} onChange={(paper) => set({ paper })} />
+          <Swatches label={t('Page background', 'Tło strony')} value={s.paper} options={PAPERS.map((value, i) => ({ value, label: [t('White', 'Białe'), t('Warm white', 'Ciepła biel'), t('Cool white', 'Chłodna biel'), t('Pale green', 'Blada zieleń'), t('Pale rose', 'Blady róż'), t('Pale blue', 'Blady błękit')][i] }))} onChange={(paper) => set({ paper })} />
         </>
       )}
       {tab === 'type' && (
         <>
+          <div className="field"><span className="lab" id="tset-l">{t('Ready pairs', 'Gotowe pary krojów')}</span>
+            <div className="tsets" role="group" aria-labelledby="tset-l">{TYPE_SETS.map((c) => <button key={c.en} type="button" aria-pressed={s.headFont === c.headFont && s.font === c.font} onClick={() => set({ headFont: c.headFont, font: c.font })}><b style={{ fontFamily: `'${FONTS[c.headFont][0]}'` }}>{t(c.en, c.pl)}</b><small style={{ fontFamily: `'${FONTS[c.font][0]}'` }}>{FONTS[c.font][0]}</small></button>)}</div></div>
           <Select label={t('Body font', 'Krój tekstu')} value={s.font} options={fonts} onChange={(font) => set({ font })} />
           <Select label={t('Heading font', 'Krój nagłówków')} value={s.headFont} options={fonts} onChange={(headFont) => set({ headFont })} />
           <Slider label={t('Text size', 'Wielkość tekstu')} unit="pt" min={7.5} max={13} step={0.1} value={s.size} onChange={(size) => set({ size })} />
+          <Slider label={t('Size of the name', 'Wielkość nazwiska')} unit="%" min={60} max={160} step={1} value={Math.round(s.nameScale * 100)} onChange={(v) => set({ nameScale: v / 100 })} />
+          <Slider label={t('Size of headings', 'Wielkość nagłówków')} unit="%" min={70} max={150} step={1} value={Math.round(s.headScale * 100)} onChange={(v) => set({ headScale: v / 100 })} />
+          <Slider label={t('Spaced letters in headings', 'Rozstrzelenie liter w nagłówkach')} unit="%" min={0} max={20} step={1} value={Math.round(s.track * 100)} onChange={(v) => set({ track: v / 100 })} />
+          <div><Switch label={t('Name in capitals', 'Nazwisko wersalikami')} checked={s.nameCaps} onChange={(nameCaps) => set({ nameCaps })} />
+            <Switch label={t('Headings in capitals', 'Nagłówki wersalikami')} checked={s.headCaps} onChange={(headCaps) => set({ headCaps })} />
+            <Switch label={t('Justified text', 'Tekst wyjustowany')} checked={s.justify} onChange={(justify) => set({ justify })} /></div>
           <Slider label={t('Line height', 'Interlinia')} min={1.15} max={1.8} step={0.01} value={s.leading} onChange={(leading) => set({ leading })} />
           <Slider label={t('Space between parts', 'Odstępy')} min={0.4} max={2} step={0.05} value={s.gap} onChange={(gap) => set({ gap })} />
           <Slider label={t('Margins', 'Marginesy')} unit="mm" min={8} max={28} step={0.5} value={s.margin} onChange={(margin) => set({ margin })} />
@@ -81,9 +101,9 @@ export function DesignPanel({ onFit }: { onFit: () => void }) {
       )}
       {tab === 'details' && (
         <>
-          <Select label={t('Section headings', 'Nagłówki sekcji')} value={s.heading} onChange={(heading) => set({ heading: heading as Settings['heading'] })} options={name(HEADINGS, ['As in the template', 'Line below', 'Line above', 'No decoration', 'Small capitals', 'Bar on the left', 'Filled block', 'Between lines', 'Short stroke'], ['Jak w szablonie', 'Linia pod spodem', 'Linia nad nagłówkiem', 'Bez ozdób', 'Wersaliki', 'Pasek z lewej', 'Pełny blok', 'Między liniami', 'Krótka kreska'])} />
-          <Select label={t('Points', 'Punktory')} value={s.bullets} onChange={(b) => set({ bullets: b as Settings['bullets'] })} options={name(BULLETS, ['Dot', 'Dash', 'Square', 'Ring', 'None'], ['Kropka', 'Kreska', 'Kwadrat', 'Kółko', 'Bez znaku'])} />
-          <Select label={t('Skills', 'Umiejętności')} value={s.tags} onChange={(v) => set({ tags: v as Settings['tags'] })} options={name(TAG_LOOKS, ['As in the template', 'In one line', 'Tags', 'List'], ['Jak w szablonie', 'W wierszu', 'Etykiety', 'Lista'])} />
+          <Select label={t('Section headings', 'Nagłówki sekcji')} value={s.heading} onChange={(heading) => set({ heading: heading as Settings['heading'] })} options={name(HEADINGS, ['As in the template', 'Line below', 'Line above', 'No decoration', 'Small capitals', 'Bar on the left', 'Filled block', 'Between lines', 'Short stroke', 'Dotted line', 'Double line', 'Outlined box'], ['Jak w szablonie', 'Linia pod spodem', 'Linia nad nagłówkiem', 'Bez ozdób', 'Wersaliki', 'Pasek z lewej', 'Pełny blok', 'Między liniami', 'Krótka kreska', 'Linia kropkowana', 'Linia podwójna', 'Ramka'])} />
+          <Select label={t('Points', 'Punktory')} value={s.bullets} onChange={(b) => set({ bullets: b as Settings['bullets'] })} options={name(BULLETS, ['Dot', 'Dash', 'Square', 'Ring', 'None', 'Triangle', 'Diamond', 'Tick'], ['Kropka', 'Kreska', 'Kwadrat', 'Kółko', 'Bez znaku', 'Trójkąt', 'Romb', 'Ptaszek'])} />
+          <Select label={t('Skills', 'Umiejętności')} value={s.tags} onChange={(v) => set({ tags: v as Settings['tags'] })} options={name(TAG_LOOKS, ['As in the template', 'In one line', 'Tags', 'List', 'Outlined tags', 'In columns'], ['Jak w szablonie', 'W wierszu', 'Etykiety', 'Lista', 'Etykiety z obrysem', 'W kolumnach'])} />
           <Segmented label={t('Levels of languages and skills', 'Poziomy języków i umiejętności')} value={s.levels} onChange={(levels) => set({ levels })} options={[{ value: 'text', label: t('Text', 'Tekst') }, { value: 'dots', label: t('Dots', 'Kropki') }, { value: 'bar', label: t('Bar', 'Pasek') }]} />
           <Select label={t('Dates', 'Daty')} value={s.dates} onChange={(d) => set({ dates: d as Settings['dates'] })} options={name(DATES, ['As typed', '03.2025', 'Mar 2025', '2025'], ['Tak jak wpisane', '03.2025', 'mar 2025', '2025'])} />
           <div><Switch label={t('Icons next to contact data', 'Ikony przy kontakcie')} checked={s.icons} onChange={(icons) => set({ icons })} />
@@ -102,7 +122,7 @@ export function PhotoOptions() {
   return (
     <div className="stack">
       <Button icon="photo" size={40} onClick={() => openPhoto()}>{t('Crop and adjust', 'Kadruj i popraw')}</Button>
-      <Select label={t('Shape', 'Kształt')} value={photo.shape} onChange={(shape) => put({ shape })} options={[{ value: 'auto', label: t('As in the template', 'Jak w szablonie') }, { value: 'circle', label: t('Circle', 'Koło') }, { value: 'rounded', label: t('Rounded', 'Zaokrąglone') }, { value: 'square', label: t('Square', 'Kwadrat') }, { value: 'portrait', label: t('Portrait 35:45', 'Portret 35:45') }]} />
+      <Select label={t('Shape', 'Kształt')} value={photo.shape} onChange={(shape) => put({ shape })} options={[{ value: 'auto', label: t('As in the template', 'Jak w szablonie') }, { value: 'circle', label: t('Circle', 'Koło') }, { value: 'rounded', label: t('Rounded', 'Zaokrąglone') }, { value: 'square', label: t('Square', 'Kwadrat') }, { value: 'portrait', label: t('Portrait 35:45', 'Portret 35:45') }, { value: 'oval', label: t('Oval', 'Owal') }, { value: 'arch', label: t('Arch', 'Łuk') }]} />
       <Select label={t('Place', 'Miejsce')} value={photo.place} onChange={(place) => put({ place })} options={[{ value: 'auto', label: t('As in the template', 'Jak w szablonie') }, { value: 'left', label: t('Header, left', 'Nagłówek, z lewej') }, { value: 'right', label: t('Header, right', 'Nagłówek, z prawej') }, { value: 'side', label: t('Side column', 'Boczna kolumna') }]} />
       <Slider label={t('Size', 'Wielkość')} unit="%" min={60} max={150} step={1} value={photo.size} onChange={(size) => put({ size })} />
       <Slider label={t('Border', 'Ramka')} unit="px" min={0} max={8} step={0.5} value={photo.border} onChange={(border) => put({ border })} />

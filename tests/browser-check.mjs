@@ -52,7 +52,20 @@ await step('drag a contact item', async () => { await dragTo(p, p.locator('#live
 await step('move a section into the side column', async () => { await p.mouse.click(700, 60); await p.locator('.ed-right .tpl').nth(12).click(); await dragTo(p, at(p, 's:edu:title'), at(p, 's:ski:title')); assert.equal((await doc(p)).resume.sections.find((s) => s.id === 'edu').col, 'side'); });
 await step('keyboard move', async () => { await at(p, 'b:x0:1').click(); await p.keyboard.press('Alt+ArrowUp'); assert.match(entry(await doc(p), 'x0').text, /^Skróciłam/); });
 await step('photo: file, crop, no metadata', async () => { await p.locator('.formhead .btn').first().click(); await p.locator('.photocard').click(); await p.locator('.dlg input[type=file]').setInputFiles('public/portraits/c.jpg'); await p.waitForTimeout(500); await p.locator('.dlg footer .primary').click(); const ph = (await doc(p)).resume.photo; assert.match(ph.src, /^data:image\/jpeg/); assert.ok(!Buffer.from(ph.src.split(',')[1], 'base64').includes('Exif')); });
-await step('select control by keyboard', async () => { await p.locator('.ed-right [role=tab]').nth(2).click().catch(async () => { await p.locator('.ed-desk').click({ position: { x: 5, y: 5 } }); await p.locator('.ed-right [role=tab]').nth(2).click(); }); await p.locator('.ed-right [role=combobox]').first().focus(); for (const k of ['ArrowDown', 'End', 'Enter']) await p.keyboard.press(k); const font = (await doc(p)).settings.font; assert.equal(font, 'montserrat', font); });
+await step('select control by keyboard', async () => { await p.locator('.ed-right [role=tab]').nth(2).click().catch(async () => { await p.locator('.ed-desk').click({ position: { x: 5, y: 5 } }); await p.locator('.ed-right [role=tab]').nth(2).click(); }); await p.locator('.ed-right [role=combobox]').first().focus(); for (const k of ['ArrowDown', 'End', 'Enter']) await p.keyboard.press(k); const font = (await doc(p)).settings.font; assert.equal(font, 'crimson', font); });
+await step('before and after, ready photo look, suggested point', async () => {
+  const q = await open('/pl/kreator/');
+  await q.locator('.starts button').nth(2).click();
+  await q.locator('.ed-menu').click(); await q.getByRole('menuitem', { name: 'Wersje' }).click(); await q.locator('.dlg form .primary').click(); await q.keyboard.press('Escape');
+  await q.locator('.photocard').click(); await q.locator('.tones button').nth(6).click(); await q.locator('.dlg footer .primary').click();
+  assert.equal((await doc(q)).resume.photo.saturation, 0);
+  await q.locator('.toc .name', { hasText: 'Doświadczenie' }).click(); await q.getByRole('button', { name: 'Pokaż propozycje' }).click(); await q.locator('.ideas button').first().click(); await q.locator('.dlg footer .primary').click();
+  assert.match((await doc(q)).resume.sections.find((s) => s.kind === 'experience').entries[0].text, /\[/);
+  await q.locator('.ed-tools').getByRole('button', { name: 'Przed i po' }).click();
+  await q.locator('.cmp input').focus(); await q.keyboard.press('Home'); assert.equal(await q.locator('.cmp input').inputValue(), '0');
+  assert.equal(await q.locator('.cmp .cv').count(), 2);
+  await q.context().close();
+});
 await step('exports', async () => { for (const [label, test] of [['DOCX', (b) => b.subarray(0, 2).toString() === 'PK'], ['TXT', (b) => b.toString().includes('DOŚWIADCZENIE')], ['PNG', (b) => b.length > 40000], ['JSON', (b) => JSON.parse(b).resume.sections.length > 4]]) { if (!(await p.locator('.exlist').count())) await p.locator('.ed-export').click(); await p.waitForTimeout(400); const [d] = await Promise.all([p.waitForEvent('download'), p.locator('.exlist button', { hasText: label }).first().click()]); const f = join(dir, d.suggestedFilename()); await d.saveAs(f); assert.ok(test(readFileSync(f)), label); } });
 await step('print sheet', async () => { await p.locator('.exmain').click(); await p.waitForFunction(() => window.printed); assert.match(await p.evaluate(() => window.printed), /Krosno/); });
 await step('real PDF with text and links', async () => { const q = await open('/pl/kreator/'); await q.locator('.starts button').nth(2).click(); await q.evaluate(() => { window.print = () => {}; }); await q.locator('.ed-export').click(); await q.locator('.exmain').click(); await q.waitForTimeout(900); const pdf = await q.pdf({ preferCSSPageSize: true, printBackground: true }); writeFileSync(join(dir, 'cv.pdf'), pdf); assert.equal((pdf.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length, 1); assert.match(pdf.toString('latin1'), /mailto:/); await q.close(); });
@@ -120,7 +133,12 @@ await step('phone: tap, move, sheet, accessibility from the menu', async () => {
   await m.locator('.ed-bar button').nth(1).tap();
   await m.locator('.ed-right .tpl').nth(4).tap();
   assert.equal((await doc(m)).settings.template, 'modern');
-  await m.locator('.ed-grab').tap();
+  await m.locator('.ed-grab button').first().tap();
+  assert.ok((await m.locator('.ed-right').boundingBox()).height > 700);
+  await m.locator('.ed-grab button').last().tap();
+  await m.getByRole('button', { name: 'Full screen' }).tap();
+  assert.equal(await m.locator('.ed-top').isVisible(), false);
+  await m.getByRole('button', { name: 'Leave full screen' }).tap();
   await m.locator('.ed-menu').tap();
   await m.getByRole('menuitem', { name: 'Accessibility' }).tap();
   await m.locator('#a11yp-panel').waitFor({ state: 'visible', timeout: 4000 });

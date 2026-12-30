@@ -69,7 +69,7 @@ export function buildDocx(lines: Line[], look?: DocxLook, photo?: Uint8Array): U
   const page = { ...(s?.format === 'letter' ? { w: 12240, h: 15840 } : { w: 11906, h: 16838 }), margin: Math.round((s?.margin ?? 15) * 56.7) };
   const links: string[] = [];
   const [w, h] = photo ? jpegSize(photo) : [1, 1];
-  const document = documentXml(lines, links, page, photo ? anchored(h / w, look?.photo?.shape === 'circle') : '');
+  const document = documentXml(lines, links, page, photo ? anchored(h / w, look?.photo?.shape === 'circle' || look?.photo?.shape === 'oval') : '');
   const files: Record<string, string> = {
     '[Content_Types].xml': `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>`,
     '_rels/.rels': `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="word/document.xml"/></Relationships>`,

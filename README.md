@@ -25,13 +25,16 @@ There is no backend, no account and no upload. The site is prerendered to files 
 - **Try it before you start**: the CV on the home page is the product itself. Change its texts, template and colour there and take it into the editor.
 - **Edit in place**: every text on the sheet is editable, with bold, italic and links; the form beside it stays in step.
 - **Drag anything**: sections, entries, points, skills and contact items, between columns and pages, with an insertion line. Alt and the arrow keys do the same.
-- **Photo**: drop, paste or choose; crop, zoom, turn, brightness, four shapes including 35:45. EXIF is removed and every template has a designed place for it.
+- **Photo**: drop, paste or choose; crop, zoom, turn, eight ready looks side by side, brightness, contrast, warmth and colour strength, six shapes including 35:45. EXIF is removed and every template has a designed place for it.
 - **25 templates** in seven groups, each drawn separately, with live thumbnails of your own data.
-- **Design**: 12 open fonts with Polish letters, colours with a contrast warning, sizes, margins, side column by dragging, heading and point styles, A4 or US Letter, page numbers, fit on one page.
+- **Design**: 28 open fonts with Polish letters and twelve ready pairs, ready colour sets, a contrast warning, sizes of the text, name and headings, margins, side column by dragging, heading and point styles, A4 or US Letter, page numbers, fit on one page.
 - **21 kinds of sections**: the usual ones plus certificates, awards, publications, references, driving licences, links, QR code, signature and four free kinds.
 - **CV check**: 86 rules in six areas, each with a reason, the place on the sheet and, where it is safe, a correction with undo. Also at `/cv-checker/` for a dropped PDF or DOCX.
 - **Fit to an advert**: requirements are split into musts and extras and matched by word forms and synonyms, with the place that proves each one.
 - **Files**: import PDF with its look (columns, colours, photo, type; also a scan or a flattened file, read on the device), DOCX, LinkedIn's data export, JSON Resume; export PDF with selectable text and links (through the browser's print window), DOCX with colours, links and the photo, TXT, PNG, JSON.
+- **Suggestions**: summaries, points and skills for 24 trades, with gaps instead of made-up figures.
+- **Before and after**: a saved version against the present CV, under a slider or side by side.
+- **Phone**: full screen, two-finger zoom of the sheet and panels of the whole height.
 - **Several CVs**, named versions, undo and redo for everything, a cover letter in the same design, typed on its own sheet.
 - **Pages people search for**: every template, 24 example CVs with advert words, rewritten lines and questions for the job, ten guides and the open list of check rules, in English and Polish.
 

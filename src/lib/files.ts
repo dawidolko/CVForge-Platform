@@ -4,6 +4,7 @@
    drawPhoto: Draws the chosen crop. x and y move the picture by a share of the frame, from -1 to 1.
    sheetPng: The first pages of the printed sheet as a PNG, with the fonts it uses built in. */
 import type { Photo } from './model';
+import { adjust, type Tone } from './photo';
 
 export function fileName(fullName: string): string {
   const base = fullName.replace(/ł/g, 'l').replace(/Ł/g, 'L').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
@@ -37,21 +38,23 @@ export async function photoBytes(src: string): Promise<Uint8Array> {
   canvas.getContext('2d')!.drawImage(img, 0, 0);
   return Uint8Array.from(atob(canvas.toDataURL('image/jpeg', 0.9).split(',')[1]), (c) => c.charCodeAt(0));
 }
-export const PHOTO_RATIO = { circle: 1, rounded: 1, square: 1, portrait: 45 / 35 } as const;
-export function drawPhoto(canvas: HTMLCanvasElement, img: HTMLImageElement, p: Pick<Photo, 'zoom' | 'x' | 'y' | 'rotate' | 'brightness'>, width: number, ratio: number): void {
+export const PHOTO_RATIO = { circle: 1, rounded: 1, square: 1, portrait: 45 / 35, oval: 45 / 35, arch: 45 / 35 } as const;
+export function drawPhoto(canvas: HTMLCanvasElement, img: HTMLImageElement, p: Pick<Photo, 'zoom' | 'x' | 'y' | 'rotate'> & Tone, width: number, ratio: number): void {
   canvas.width = width;
   canvas.height = Math.round(width * ratio);
-  const g = canvas.getContext('2d')!;
+  const g = canvas.getContext('2d', { willReadFrequently: true })!;
   g.fillStyle = '#fff';
   g.fillRect(0, 0, canvas.width, canvas.height);
   const turned = p.rotate % 180 !== 0;
   const [w, h] = turned ? [img.naturalHeight, img.naturalWidth] : [img.naturalWidth, img.naturalHeight];
   const k = Math.max(canvas.width / w, canvas.height / h) * p.zoom;
   const slack = [(w * k - canvas.width) / 2, (h * k - canvas.height) / 2];
-  g.filter = `brightness(${p.brightness})`;
   g.translate(canvas.width / 2 + p.x * slack[0], canvas.height / 2 + p.y * slack[1]);
   g.rotate((p.rotate * Math.PI) / 180);
   g.drawImage(img, (-img.naturalWidth * k) / 2, (-img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+  const pixels = g.getImageData(0, 0, canvas.width, canvas.height);
+  adjust(pixels.data, p);
+  g.putImageData(pixels, 0, 0);
 }
 
 export async function sheetPng(sheet: HTMLElement, width: number, height: number): Promise<Blob> {

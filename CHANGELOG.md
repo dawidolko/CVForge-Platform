@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.4.0 (2026-12-30)
+
+More to choose from, and an editor that uses the whole phone.
+
+### Added
+- Before and after: any saved version against the present CV, under a slider or side by side, with the rules passed, findings and words of both. An imported file is saved as a version at once.
+- Eight ready looks of a photo to compare on tiles, one button that improves the light, contrast, warmth and colour strength, the picture before the changes, and two shapes: oval and arch. Only light and colour change.
+- Suggestions of summaries, points and skills for 24 trades. Every figure is a gap to fill in, and the check reminds you of the gaps that stay.
+- Fourteen typefaces, 28 in all, twelve ready pairs of them and eight ready sets of colours.
+- Size of the name and of headings, spaced letters, capitals, justified text, three more heading styles, three more bullets, two more looks of skills, six more colours and three more page backgrounds.
+- Full screen on a computer and a phone, two fingers to change the scale of the sheet, and panels that open to the whole height of the phone.
+
+### Changed
+- Photo changes are worked out on the pixels, so they look the same in every browser.
+
 ## 3.3.0 (2026-12-30)
 
 An imported CV looks like the file it came from.

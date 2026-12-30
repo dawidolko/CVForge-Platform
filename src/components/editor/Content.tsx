@@ -10,6 +10,7 @@ import { CLAUSE } from '@/content/person';
 import { Icon, type IconName } from '../ui/icons';
 import { Area, Button, Check, Field, IconButton, Menu, Select } from '../ui/kit';
 import { useEditor } from './context';
+import { IdeasButton } from './Ideas';
 
 export const KIND_ICON: Record<Kind, IconName> = {
   summary: 'text', experience: 'case', education: 'cap', skills: 'tools', languages: 'speech', projects: 'design', certificates: 'medal', courses: 'book', awards: 'cup', publications: 'file', volunteering: 'heart',
@@ -194,6 +195,7 @@ function SectionForm({ section: s }: { section: Section }) {
       <Field label={t('Heading on the sheet', 'Nagłówek na kartce')} value={s.title} placeholder={LABELS[lang].sections[s.kind]} onChange={(title) => put({ title })} />
       {shape === 'text' && <Area label={BULLETED.includes(s.kind) ? t('Points, one per line', 'Punkty, każdy w osobnym wierszu') : t('Text', 'Tekst')} rows={8} value={s.text} onChange={(text) => put({ text })}
         hint={s.kind === 'summary' ? t(`${s.text.length} characters. 300 to 600 read best.`, `Znaków: ${s.text.length}. Najlepiej czyta się od 300 do 600.`) : undefined} />}
+      {(s.kind === 'summary' || (shape === 'text' && BULLETED.includes(s.kind))) && <div><IdeasButton section={s} /></div>}
       {shape === 'qr' && <Field label={t('Address the code opens', 'Adres, który otwiera kod')} placeholder="portfolio.example.com" value={s.text} onChange={(text) => put({ text })} hint={t('A portfolio or profile. The code is drawn on this device.', 'Portfolio lub profil. Kod powstaje na tym urządzeniu.')} />}
       {shape === 'signature' && <SignaturePad section={s} />}
       {(shape === 'timeline' || shape === 'links') && (
@@ -211,7 +213,7 @@ function SectionForm({ section: s }: { section: Section }) {
                     { label: t('Move up', 'Wyżej'), icon: 'up', onPick: () => setResume((r) => nudge(r, { type: 'entry', id }, -1), false) }, { label: t('Move down', 'Niżej'), icon: 'down', onPick: () => setResume((r) => nudge(r, { type: 'entry', id }, 1), false) },
                     'sep', { label: t('Delete', 'Usuń'), icon: 'trash', danger: true, onPick: () => drop(id) }]} />
                 </div>
-                {open === id && <div className="inner">{shape === 'links' ? <div className="stack"><Field label={t('Name', 'Nazwa')} value={e.title} onChange={(title) => change(id, { title })} /><Field label={t('Address', 'Adres')} placeholder="github.com/name" value={e.link} onChange={(link) => change(id, { link })} /></div> : <EntryForm entry={e} kind={s.kind} />}</div>}
+                {open === id && <div className="inner">{shape === 'links' ? <div className="stack"><Field label={t('Name', 'Nazwa')} value={e.title} onChange={(title) => change(id, { title })} /><Field label={t('Address', 'Adres')} placeholder="github.com/name" value={e.link} onChange={(link) => change(id, { link })} /></div> : <EntryForm entry={e} kind={s.kind} />}{['experience', 'volunteering', 'projects'].includes(s.kind) && <div className="under"><IdeasButton section={s} entry={e} /></div>}</div>}
               </div>
             );
           }} />
@@ -232,6 +234,7 @@ function SectionForm({ section: s }: { section: Section }) {
               </div>
             );
           }} />
+          {s.kind === 'skills' && <IdeasButton section={s} />}
           {shape === 'levels' && <p className="note">{t('Choose dots or a bar for levels under Design, Details.', 'Kropki lub pasek zamiast tekstu wybierzesz w: Wygląd, Detale.')}</p>}
         </>
       )}
