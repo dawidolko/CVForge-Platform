@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.2.0 (2026-12-30)
+
+A CV saved as a picture can be opened too.
+
+### Added
+- A scan, or a PDF whose design program flattened it into one picture, is now read: the text is recognised on the device, two columns are kept apart, and the CV opens on the sheet with its name, contact, jobs, education, skills and consent clause. The button shows how far the reading is.
+- The CV check says plainly when a file is only a picture, and how to get a PDF with real text.
+
+### Changed
+- The import understands more layouts: company before position, entries opened by a bullet, a school named once over several entries, points that run over two lines, grades beside dates, "still" for the present, and the town from a postal address.
+- The English consent clause is recognised, and neither clause ends up in the description of the last job.
+
 ## 3.1.2 (2026-12-26)
 
 A home page that fits a phone, and new pictures for shared links.

@@ -1,4 +1,5 @@
 /* Reads a CV from a PDF, a Word file, LinkedIn's data export, JSON Resume or a CVForge copy. Runs on this device only.
+   CLAUSE: The consent to data processing is one paragraph; taken out, so it does not end up in the last job.
    row: Contact data set side by side without separators: what is left of the line is the town.
    Only the parts that are read are unpacked, so a hostile archive cannot fill the memory. */
 import type { CvDoc, Entry, Kind, Resume, Settings } from './model';
@@ -6,7 +7,7 @@ import { CONTACT_KEYS, emptyContact, emptyEntry, emptyPhoto, languageLevel, make
 import { fromJsonResume, isJsonResume } from './jsonresume';
 import { parseCvText } from './parseCv';
 
-export type Imported = { resume: Resume; settings?: Settings; docs?: CvDoc[]; text?: string; from: 'pdf' | 'docx' | 'linkedin' | 'json' };
+export type Imported = { resume: Resume; settings?: Settings; docs?: CvDoc[]; text?: string; scanned?: boolean; from: 'pdf' | 'docx' | 'linkedin' | 'json' };
 export class ImportError extends Error {
   reason: 'type' | 'empty' | 'broken';
   constructor(reason: 'type' | 'empty' | 'broken') { super(reason); this.reason = reason; }
@@ -53,8 +54,11 @@ export function docxText(xml: string): string {
   }).join('\n').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 }
 
+const CLAUSE = /(?:Wyrażam zgodę|I (?:hereby )?(?:consent|agree|give (?:my )?consent))[\s\S]{20,900}?(?:\((?:RODO|GDPR)\)|2016\/679(?![\s\S]{0,700}\((?:RODO|GDPR)\))[^\n]*(?:\n(?!- )[^\n]{40,})*|RODO)\.?/i;
+
 export function fromText(text: string): Resume {
-  const parsed = parseCvText(text);
+  const clause = text.match(CLAUSE)?.[0] ?? '';
+  const parsed = parseCvText(clause ? text.replace(clause, '') : text);
   const top = text.split('\n').map((l) => l.trim()).filter(Boolean);
   const contact = emptyContact();
   contact.email = text.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/)?.[0] ?? '';
@@ -74,11 +78,12 @@ export function fromText(text: string): Resume {
     const rest = row.replace(contact.email, '').replace(contact.phone, '').replace(/\S+\.\S+/g, '').replace(/[|•·,]/g, ' ').trim();
     if (/^\p{Lu}[\p{L} -]{2,30}$/u.test(rest)) contact.location = rest;
   }
+  contact.location ||= text.match(/\b\d{2}-\d{3} (\p{Lu}[\p{L}-]+(?: \p{Lu}[\p{L}-]+)?)/u)?.[1] ?? '';
   const some = (kind: Kind, entries: Entry[]) => (entries.length ? [makeSection(kind, { entries })] : []);
-  return { contact, photo: emptyPhoto(), clause: text.match(/(Wyrażam zgodę[\s\S]{20,600}?(?:2016\/679(?:\s*\(RODO\))?|\(?RODO\)?)\.?)/i)?.[1].replace(/\s+/g, ' ') ?? '', sections: [makeSection('summary', { text: parsed.summary }), ...some('experience', parsed.experience), ...some('education', parsed.education), ...some('skills', parsed.skills), ...some('languages', parsed.languages)] };
+  return { contact, photo: emptyPhoto(), clause: clause.replace(/\s+/g, ' '), sections: [makeSection('summary', { text: parsed.summary }), ...some('experience', parsed.experience), ...some('education', parsed.education), ...some('skills', parsed.skills), ...some('languages', parsed.languages)] };
 }
 
-export async function importFile(file: File): Promise<Imported> {
+export async function importFile(file: File, onScan?: (done: number) => void): Promise<Imported> {
   const name = file.name.toLowerCase();
   if (name.endsWith('.json')) {
     let raw: unknown;
@@ -106,12 +111,12 @@ export async function importFile(file: File): Promise<Imported> {
   if (name.endsWith('.pdf') || file.type === 'application/pdf') {
     const { readPdf } = await import('@/components/importPdf');
     let read: Awaited<ReturnType<typeof readPdf>>;
-    try { read = await readPdf(file); } catch { throw new ImportError('broken'); }
+    try { read = await readPdf(file, onScan); } catch { throw new ImportError('broken'); }
     if (read.text.trim().length < 20) throw new ImportError('empty');
     const resume = fromText(read.text);
     for (const k of CONTACT_KEYS) resume.contact[k] ||= read.contact[k] ?? '';
     resume.contact.fullName ||= read.contact.fullName ?? '';
-    return { resume, text: read.text, from: 'pdf' };
+    return { resume, text: read.text, scanned: read.scanned, from: 'pdf' };
   }
   throw new ImportError('type');
 }

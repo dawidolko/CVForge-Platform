@@ -57,6 +57,28 @@ await step('exports', async () => { for (const [label, test] of [['DOCX', (b) =>
 await step('print sheet', async () => { await p.locator('.exmain').click(); await p.waitForFunction(() => window.printed); assert.match(await p.evaluate(() => window.printed), /Krosno/); });
 await step('real PDF with text and links', async () => { const q = await open('/pl/kreator/'); await q.locator('.starts button').nth(2).click(); await q.evaluate(() => { window.print = () => {}; }); await q.locator('.ed-export').click(); await q.locator('.exmain').click(); await q.waitForTimeout(900); const pdf = await q.pdf({ preferCSSPageSize: true, printBackground: true }); writeFileSync(join(dir, 'cv.pdf'), pdf); assert.equal((pdf.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length, 1); assert.match(pdf.toString('latin1'), /mailto:/); await q.close(); });
 await step('import the PDF back', async () => { await p.locator('input[type=file][accept*=".pdf"]').setInputFiles(join(dir, 'cv.pdf')); await p.waitForTimeout(2500); const d = await doc(p); assert.equal(d.resume.contact.fullName, 'Alicja Wrzosek'); assert.equal(d.resume.sections.find((s) => s.kind === 'experience')?.entries.length, 2); });
+await step('a CV saved as a picture is read into sections', async () => {
+  const c = await open('/pl/sprawdz-cv/', 390, 844);
+  const desk = await browser.newContext({ viewport: { width: 794, height: 1122 }, deviceScaleFactor: 2 });
+  const image = await desk.newPage();
+  await image.setContent(`<style>*{margin:0;box-sizing:border-box}body{width:794px;height:1122px;font:15px/24px Arial;display:grid;grid-template-columns:300px 1fr;background:#fff}aside{background:#d8d2bd;padding:40px 24px}main{padding:40px 30px}h1{font-size:40px;line-height:48px}h2{font-size:20px;margin:18px 0 8px}ul{padding-left:18px}</style><aside><p>alicja@example.com</p><p>+48 600 100 200</p><p>35-001 Rzeszów</p><h2>WYKSZTAŁCENIE</h2><p>POLITECHNIKA PRZYKŁADOWA</p><ul><li>Logistyka, licencjat<br>(10.2019-07.2022)</li></ul><h2>UMIEJĘTNOŚCI</h2><ul><li>planowanie tras</li><li>obsługa kasy</li><li>praca w zespole</li></ul></aside><main><h1>Alicja Wrzosek</h1><h2>O MNIE</h2><p>Planuję trasy dostaw i lubię porządek w papierach.</p><h2>DOŚWIADCZENIE ZAWODOWE</h2><p>Dyspozytorka transportu</p><p>Zielona Dolina, Rzeszów</p><p>(11.2023 - nadal)</p><br><p>Recepcjonistka</p><p>Klub Sosna, Tarnobrzeg</p><p>(05.2021 - 09.2023)</p></main>`);
+  const shot = (await image.screenshot({ type: 'jpeg', quality: 92 })).toString('base64');
+  await image.setContent(`<style>@page{size:A4;margin:0}*{margin:0}img{display:block;width:210mm;height:296mm}</style><img src="data:image/jpeg;base64,${shot}">`);
+  const file = join(dir, 'picture.pdf');
+  writeFileSync(file, await image.pdf({ preferCSSPageSize: true, printBackground: true }));
+  await desk.close();
+  await c.locator('.checkbox input[type=file]').setInputFiles(file);
+  await c.locator('.scanned').waitFor({ timeout: 60000 });
+  await c.locator('.reshead .primary').click();
+  await c.waitForURL(/kreator/);
+  await c.waitForTimeout(1500);
+  const { resume } = await doc(c);
+  assert.equal(resume.contact.fullName, 'Alicja Wrzosek');
+  assert.equal(resume.contact.email, 'alicja@example.com');
+  assert.deepEqual(resume.sections.find((s) => s.kind === 'experience').entries.map((e) => e.from), ['11.2023', '05.2021']);
+  assert.equal(resume.sections.find((s) => s.kind === 'skills').entries.length, 3);
+  await c.context().close();
+});
 await step('check finds, corrects and undoes', async () => { await at(p, 'b:' + (await doc(p)).resume.sections.find((s) => s.kind === 'experience').entries[0].id + ':0').click(); await toEnd(p); await p.keyboard.type(' na na codzień'); await p.locator('.ed-modes button').nth(1).click(); const f = p.locator('.find', { hasText: 'na codzień' }).first(); await f.locator('.fhead').click(); await f.locator('.primary').click(); assert.match(JSON.stringify((await doc(p)).resume), /na co dzień/); });
 await step('advert match', async () => { await p.locator('.check-panel [role=tab]').nth(1).click(); await p.locator('.check-panel textarea').fill('Wymagania:\n- doświadczenie w planowaniu tras\n- znajomość SAP EWM\n- prawo jazdy kat. C\nMile widziane:\n- język niemiecki'); await p.waitForTimeout(300); assert.equal(await p.locator('.needs li').count(), 4); assert.ok((await p.locator('.needs li.proven').count()) >= 2); assert.equal(await p.locator('.needs li.missing').count(), 1); });
 await step('letter', async () => { await p.locator('.ed-modes button').nth(2).click(); await p.locator('.ed-left .primary').click(); await p.waitForTimeout(400); assert.match(await p.locator('#live-sheet').innerText(), /Szanowni Państwo/); });

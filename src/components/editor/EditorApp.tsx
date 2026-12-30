@@ -72,10 +72,12 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
   const [placeholder, setPlaceholder] = useState(false);
   const [atStart, setAtStart] = useState<{ result: CheckResult } | null>(null);
   const [busy, setBusy] = useState('');
+  const [scan, setScan] = useState<number | null>(null);
   const toast = useToast();
   const fileInput = useRef<HTMLInputElement>(null);
   const showToast = toast.show;
   const t = useCallback((en: string, pl: string) => (uiLang === 'pl' ? pl : en), [uiLang]);
+  const scanNote = t('Read from a picture. Check every name, date and accent', 'Odczytano z obrazu. Sprawdź nazwiska, daty i polskie litery');
   const readNote = t('Read. Check dates and headings; layouts differ', 'Wczytano. Sprawdź daty i nagłówki, bo układy bywają różne');
 
   useEffect(() => {
@@ -94,6 +96,7 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
       if (location.hash === '#photo') setPhoto({});
       if (fresh && !example && !template && !location.hash) { setPlaceholder(true); setDialog('start'); }
       if (location.hash === '#imported') showToast({ text: readNote });
+      if (location.hash === '#scanned') showToast({ text: scanNote });
       if (location.search || location.hash === '#imported') history.replaceState(null, '', location.pathname + (location.hash === '#imported' ? '' : location.hash));
     };
     if (example) {
@@ -107,7 +110,7 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
     if (template && !fresh && picked?.resume) library = addDoc(library, sample());
     else if (template && !fresh) library = updateDoc(library, library.activeId, (d) => ({ ...d, settings: { ...templateSettings(template, d.settings), ...(picked ? { accent: picked.accent } : {}) } }));
     ready(library);
-  }, [uiLang, showToast, readNote]);
+  }, [uiLang, showToast, readNote, scanNote]);
 
   const library = state?.present;
   const doc = library?.docs.find((d) => d.id === library.activeId);
@@ -185,15 +188,15 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
     if (!file) return;
     setBusy('import');
     try {
-      const got = await importFile(file);
+      const got = await importFile(file, setScan);
       if (got.docs) change((l) => got.docs!.reduce((x, d) => addDoc(x, { ...parseDoc(d, uiLang), id: newId() }), others(l)));
       else add(makeDoc(got.resume.contact.fullName || file.name.replace(/\.\w+$/, ''), uiLang, got.resume, got.settings ?? templateSettings('classic')));
       setDialog(null);
-      toast.show({ text: got.from === 'pdf' || got.from === 'docx' ? readNote : t('Imported', 'Wczytano') });
+      toast.show({ text: got.scanned ? scanNote : got.from === 'pdf' || got.from === 'docx' ? readNote : t('Imported', 'Wczytano') });
     } catch (e) {
       const why = e instanceof ImportError ? e.reason : 'broken';
-      toast.show({ text: { type: t('Choose a PDF, DOCX, JSON or LinkedIn ZIP file', 'Wybierz plik PDF, DOCX, JSON lub ZIP z LinkedIn'), empty: t('There is no text in this file. It may be a scan', 'W tym pliku nie ma tekstu. To może być skan'), broken: t('This file could not be read', 'Nie udało się odczytać pliku') }[why] });
-    } finally { setBusy(''); }
+      toast.show({ text: { type: t('Choose a PDF, DOCX, JSON or LinkedIn ZIP file', 'Wybierz plik PDF, DOCX, JSON lub ZIP z LinkedIn'), empty: t('This file is a picture and no text could be read from it', 'Ten plik to obraz i nie udało się odczytać z niego tekstu'), broken: t('This file could not be read', 'Nie udało się odczytać pliku') }[why] });
+    } finally { setBusy(''); setScan(null); }
   };
   const fit = () => {
     const root = document.getElementById('live-sheet');
@@ -302,7 +305,7 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
           <div className="startbox">
             <div className="starts">
               <button type="button" onClick={() => { add(makeDoc(docName(uiLang), uiLang, { ...sampleResume(uiLang), ...SAMPLE.blank(uiLang) }, templateSettings(look, doc.settings))); setDialog(null); setForm('contact'); if (narrow()) setPane('content'); }}><Icon name="page" /><b>{t('Empty sheet', 'Pusta kartka')}</b><span>{t('Write from scratch, section by section', 'Pisz od zera, sekcja po sekcji')}</span></button>
-              <button type="button" onClick={() => fileInput.current?.click()} aria-busy={busy === 'import' || undefined}><Icon name="upload" /><b>{t('My present CV', 'Moje obecne CV')}</b><span>{t('PDF, DOCX, JSON or LinkedIn export', 'PDF, DOCX, JSON lub eksport z LinkedIn')}</span></button>
+              <button type="button" onClick={() => fileInput.current?.click()} aria-busy={busy === 'import' || undefined}><Icon name="upload" /><b>{t('My present CV', 'Moje obecne CV')}</b><span>{scan !== null ? `${t('Reading the picture', 'Czytam obraz')} ${Math.round(scan * 100)}%` : t('PDF, DOCX, JSON or LinkedIn export', 'PDF, DOCX, JSON lub eksport z LinkedIn')}</span></button>
               <button type="button" onClick={() => { if (unused) set(templateSettings(look)); else add(makeDoc(docName(uiLang), uiLang, sampleResume(uiLang), templateSettings(look))); setDialog(null); }}><Icon name="user" /><b>{t('A filled-in example', 'Wypełniony przykład')}</b><span>{t('Replace a made-up person’s data with yours', 'Zamień dane zmyślonej osoby na swoje')}</span></button>
             </div>
             <div className="looks">

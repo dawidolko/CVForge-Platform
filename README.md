@@ -31,7 +31,7 @@ There is no backend, no account and no upload. The site is prerendered to files 
 - **21 kinds of sections**: the usual ones plus certificates, awards, publications, references, driving licences, links, QR code, signature and four free kinds.
 - **CV check**: 86 rules in six areas, each with a reason, the place on the sheet and, where it is safe, a correction with undo. Also at `/cv-checker/` for a dropped PDF or DOCX.
 - **Fit to an advert**: requirements are split into musts and extras and matched by word forms and synonyms, with the place that proves each one.
-- **Files**: import PDF, DOCX, LinkedIn's data export, JSON Resume; export PDF with selectable text and links (through the browser's print window), DOCX with colours, links and the photo, TXT, PNG, JSON.
+- **Files**: import PDF (also a scan or a flattened file, read on the device), DOCX, LinkedIn's data export, JSON Resume; export PDF with selectable text and links (through the browser's print window), DOCX with colours, links and the photo, TXT, PNG, JSON.
 - **Several CVs**, named versions, undo and redo for everything, a cover letter in the same design, typed on its own sheet.
 - **Pages people search for**: every template, 24 example CVs with advert words, rewritten lines and questions for the job, ten guides and the open list of check rules, in English and Polish.
 
@@ -70,6 +70,7 @@ The result is a count of rules met per area, never one score: no tool knows how 
 | React 19, TypeScript 5 | One document model shared by the editor, templates, check and exports |
 | Tailwind CSS 4 | Reset and tokens; controls, site, editor and sheet have their own stylesheets |
 | pdf.js, fflate, uqr | PDF import, DOCX and ZIP, QR codes; each loaded only when used |
+| Tesseract.js | Text of a CV saved as a picture, in Polish and English; about 7 MB from the site itself, loaded only for such a file |
 | GitHub Actions and Pages | Type check, lint, tests, build and export check before publishing |
 
 ## Design
@@ -92,7 +93,7 @@ src/
   components/   cv/ (the sheet and its looks), editor/, ui/ (controls), pages and navigation
   content/      copy in both languages, example CVs, guides, the sample person
   app/          two root layouts (en, pl), pages, sitemap, list of sheets to render
-scripts/        fonts.py, render-images.mjs, copy-pdfjs.mjs
+scripts/        fonts.py, render-images.mjs, copy-vendor.mjs
 tests/          node:test unit tests, export check, browser walk-through
 docs/seo.md     phrases, the page answering each, titles and descriptions
 ```

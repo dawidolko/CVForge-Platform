@@ -1,12 +1,12 @@
 {
   "name": "cvforge",
-  "version": "3.1.2",
+  "version": "3.2.0",
   "private": true,
   "description": "CV builder that works on the sheet itself, with 25 templates and a rule-based CV check, entirely in the browser.",
   "scripts": {
-    "predev": "node scripts/copy-pdfjs.mjs",
+    "predev": "node scripts/copy-vendor.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/copy-pdfjs.mjs",
+    "prebuild": "node scripts/copy-vendor.mjs",
     "build": "next build",
     "start": "next start",
     "serve": "npx --yes serve out",
@@ -26,6 +26,8 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/pol": "1.0.0",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
@@ -33,6 +35,7 @@
     "eslint-config-next": "^16.5.3",
     "pdfjs-dist": "6.5.438",
     "tailwindcss": "^4.3.3",
+    "tesseract.js": "7.0.0",
     "typescript": "^5.7.2"
   }
 }

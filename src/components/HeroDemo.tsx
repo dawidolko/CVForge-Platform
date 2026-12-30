@@ -16,7 +16,7 @@ import { EditableText } from './editor/Editable';
 const COLOURS = [['#0e6b54', 'Green', 'Zieleń'], ['#1f3a5f', 'Navy', 'Granat'], ['#b02a1e', 'Red', 'Czerwień'], ['#7a2048', 'Wine', 'Wino'], ['#1b1f26', 'Ink', 'Atrament']] as const;
 export const HERO_TEMPLATES: TemplateId[] = ['passport', 'modern', 'sidebar', 'gazette', 'quarter', 'signal'];
 
-export type HeroText = { sheet: string; template: string; colour: string; start: string; load: string; loadHint: string; busy: string; bad: Record<'type' | 'empty' | 'broken', string> };
+export type HeroText = { sheet: string; template: string; colour: string; start: string; load: string; loadHint: string; busy: string; scan: string; bad: Record<'type' | 'empty' | 'broken', string> };
 
 const Scale = ({ to, side }: { to: number; side: 'top' | 'left' }) => (
   <div className={`matscale ${side}`} aria-hidden="true">{Array.from({ length: to + 1 }, (_, i) => <i key={i} style={{ '--n': i } as React.CSSProperties}>{i}</i>)}</div>
@@ -30,6 +30,7 @@ export function HeroDemo({ lang, t, builder, children }: { lang: Locale; t: Hero
   const [live, setLive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [scan, setScan] = useState<number | null>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const wanted = useRef<{ path: Path; start: boolean } | null>(null);
@@ -64,12 +65,12 @@ export function HeroDemo({ lang, t, builder, children }: { lang: Locale; t: Hero
     setBusy(true); setError('');
     try {
       const { importFile } = await import('@/lib/importFile');
-      const got = await importFile(file);
+      const got = await importFile(file, setScan);
       const doc = got.docs ? null : makeDoc(got.resume.contact.fullName || file.name.replace(/\.\w+$/, ''), lang, got.resume, got.settings ?? settings);
       storeDoc(lang, ...(got.docs ?? [doc!]));
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      location.href = `${builder}#imported`;
-    } catch (e) { setBusy(false); setError(t.bad[(e as { reason?: 'type' }).reason ?? 'broken'] ?? t.bad.broken); }
+      location.href = `${builder}#${got.scanned ? 'scanned' : 'imported'}`;
+    } catch (e) { setBusy(false); setScan(null); setError(t.bad[(e as { reason?: 'type' }).reason ?? 'broken'] ?? t.bad.broken); }
   };
 
   return (
@@ -78,7 +79,7 @@ export function HeroDemo({ lang, t, builder, children }: { lang: Locale; t: Hero
         {children}
         <div className="ctas">
           <a className="btn s48 onmat" href={`${builder}?template=${id}`} onClick={carry}>{t.start}</a>
-          <button type="button" className="btn s48 matline" aria-busy={busy || undefined} disabled={busy} onClick={() => input.current?.click()}>{busy ? t.busy : t.load}</button>
+          <button type="button" className="btn s48 matline" aria-busy={busy || undefined} disabled={busy} onClick={() => input.current?.click()}>{scan !== null ? `${t.scan} ${Math.round(scan * 100)}%` : busy ? t.busy : t.load}</button>
           <input ref={input} type="file" hidden accept=".pdf,.docx,.json,.zip,.csv" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
         </div>
         <p className="herohint">{t.loadHint}</p>
