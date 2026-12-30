@@ -8,7 +8,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { Resume, Settings } from '@/lib/model';
 import { BULLETED, BULLETS, DATES, FONT_IDS, FONTS, HEADINGS, inSide, PAPERS, SHAPE, TAG_LOOKS, visibleSections } from '@/lib/model';
 import { findEntry, hide, mapEntry, mapSection, toggleList } from '@/lib/ops';
-import { GROUP_NAMES, GROUPS, isSafe, templateInfo, TEMPLATES, templateSettings, type Group } from '@/lib/templates';
+import { GROUP_NAMES, GROUPS, isSafe, infoOf, TEMPLATES, templateSettings, type Group } from '@/lib/templates';
 import { sampleResume } from '@/content/sample';
 import { Sheet } from '../cv/Sheet';
 import { Icon } from '../ui/icons';
@@ -30,6 +30,12 @@ export function TemplatePicker({ onPick }: { onPick?: () => void }) {
     <>
       <Select label={t('Kind of template', 'Rodzaj szablonu')} hideLabel value={group} onChange={setGroup} options={[{ value: 'all' as const, label: t('All templates', 'Wszystkie szablony') }, ...GROUPS.map((g) => ({ value: g, label: GROUP_NAMES[uiLang][g] }))]} />
       <div className="tpls" role="radiogroup" aria-label={t('Template', 'Szablon')}>
+        {group === 'all' && doc.settings.own && (
+          <button type="button" role="radio" aria-checked={doc.settings.template === 'own'} className="tpl" onClick={() => { set(templateSettings('own', doc.settings)); onPick?.(); }}>
+            <span className="thumb" aria-hidden="true" inert><Sheet resume={resume} settings={templateSettings('own', doc.settings)} lang={lang} /></span>
+            <span className="tname">{t('As in your file', 'Jak w Twoim pliku')}</span>
+          </button>
+        )}
         {shown.map((x) => (
           <button key={x.id} type="button" role="radio" aria-checked={doc.settings.template === x.id} className="tpl" onClick={() => { set(templateSettings(x.id, doc.settings)); onPick?.(); }}>
             <span className="thumb" aria-hidden="true" inert><Sheet resume={resume} settings={templateSettings(x.id, doc.settings)} lang={lang} /></span>
@@ -69,7 +75,7 @@ export function DesignPanel({ onFit }: { onFit: () => void }) {
           <Slider label={t('Line height', 'Interlinia')} min={1.15} max={1.8} step={0.01} value={s.leading} onChange={(leading) => set({ leading })} />
           <Slider label={t('Space between parts', 'Odstępy')} min={0.4} max={2} step={0.05} value={s.gap} onChange={(gap) => set({ gap })} />
           <Slider label={t('Margins', 'Marginesy')} unit="mm" min={8} max={28} step={0.5} value={s.margin} onChange={(margin) => set({ margin })} />
-          {templateInfo(s.template).layout !== 'single' && <Slider label={t('Side column', 'Boczna kolumna')} unit="%" min={22} max={45} step={0.5} value={s.side} onChange={(side) => set({ side })} />}
+          {infoOf(s).layout !== 'single' && <Slider label={t('Side column', 'Boczna kolumna')} unit="%" min={22} max={45} step={0.5} value={s.side} onChange={(side) => set({ side })} />}
           <Button icon="wand" size={40} onClick={onFit}>{t('Fit on one page', 'Zmieść na jednej stronie')}</Button>
         </>
       )}
@@ -114,7 +120,7 @@ export function PropertiesPanel() {
   const found = x.type === 'entry' || x.type === 'bullet' ? findEntry(resume, x.id) : null;
   const section = x.type === 'section' ? resume.sections.find((s) => s.id === x.id) : x.type === 'bullet' ? resume.sections.find((s) => s.id === x.id) : undefined;
   const exec = (cmd: string, value?: string) => document.execCommand(cmd, false, value);
-  const two = templateInfo(settings.template).layout !== 'single';
+  const two = infoOf(settings).layout !== 'single';
   const address = link?.trim() ?? '';
   const url = /^(https?:|mailto:|tel:)/i.test(address) ? address : /^[^\s@/]+@[^\s@]+\.[a-z]{2,}$/i.test(address) ? `mailto:${address}` : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(address) ? `https://${address}` : '';
   const askLink = () => {

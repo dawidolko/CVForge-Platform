@@ -31,7 +31,7 @@ There is no backend, no account and no upload. The site is prerendered to files 
 - **21 kinds of sections**: the usual ones plus certificates, awards, publications, references, driving licences, links, QR code, signature and four free kinds.
 - **CV check**: 86 rules in six areas, each with a reason, the place on the sheet and, where it is safe, a correction with undo. Also at `/cv-checker/` for a dropped PDF or DOCX.
 - **Fit to an advert**: requirements are split into musts and extras and matched by word forms and synonyms, with the place that proves each one.
-- **Files**: import PDF (also a scan or a flattened file, read on the device), DOCX, LinkedIn's data export, JSON Resume; export PDF with selectable text and links (through the browser's print window), DOCX with colours, links and the photo, TXT, PNG, JSON.
+- **Files**: import PDF with its look (columns, colours, photo, type; also a scan or a flattened file, read on the device), DOCX, LinkedIn's data export, JSON Resume; export PDF with selectable text and links (through the browser's print window), DOCX with colours, links and the photo, TXT, PNG, JSON.
 - **Several CVs**, named versions, undo and redo for everything, a cover letter in the same design, typed on its own sheet.
 - **Pages people search for**: every template, 24 example CVs with advert words, rewritten lines and questions for the job, ten guides and the open list of check rules, in English and Polish.
 

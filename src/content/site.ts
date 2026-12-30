@@ -26,7 +26,7 @@ export const SITE_COPY = {
     faqH: 'Questions',
     faq: [
       ['Is the CV maker free?', 'Yes. All templates, the check and every file format are free. The project lives from voluntary support.'], ['Where is my CV stored?', 'In this browser, on this device. The site has no server that could receive it. Clear the browser data and it is gone, so save a backup from the Download window.'],
-      ['How do I save the CV as a PDF?', 'Choose Download, then PDF, and pick “Save as PDF” in the print window. The text can be selected and the links work.'], ['Can I use a CV I already have?', 'Yes. Open a PDF, a DOCX, a LinkedIn data export or a JSON Resume file. A scan or a PDF saved as a picture is read too, on your device. Dates and headings are recognised; look them over, because layouts differ.'],
+      ['How do I save the CV as a PDF?', 'Choose Download, then PDF, and pick “Save as PDF” in the print window. The text can be selected and the links work.'], ['Can I use a CV I already have?', 'Yes. Open a PDF, a DOCX, a LinkedIn data export or a JSON Resume file. A CV from a PDF opens in its own look, with its columns, colours, photo and a similar typeface, and the text can be edited. A scan or a PDF saved as a picture is read too, on your device. Look the dates and headings over afterwards, because layouts differ.'],
       ['Should a CV have a photo?', 'In Poland, Germany and Austria it is common. In the United Kingdom, Ireland and the United States leave it out. One switch hides it.'],
     ] as [string, string][],
     check: {
@@ -65,7 +65,7 @@ export const SITE_COPY = {
     faqH: 'Pytania',
     faq: [
       ['Czy kreator CV jest darmowy?', 'Tak. Wszystkie szablony, sprawdzanie i każdy format pliku są bezpłatne. Projekt utrzymuje się z dobrowolnego wsparcia.'], ['Gdzie jest zapisane moje CV?', 'W tej przeglądarce, na tym urządzeniu. Strona nie ma serwera, który mógłby je odebrać. Wyczyszczenie danych przeglądarki usuwa CV, więc zapisz kopię w oknie Pobierz.'],
-      ['Jak zapisać CV w PDF?', 'Wybierz Pobierz, potem PDF, a w oknie druku „Zapisz jako PDF”. Tekst da się zaznaczyć, a linki działają.'], ['Czy mogę wczytać CV, które już mam?', 'Tak. Otwórz PDF, DOCX, eksport danych z LinkedIn albo plik JSON Resume. Skan i PDF zapisany jako obraz też zostaną odczytane, na Twoim urządzeniu. Daty i nagłówki są rozpoznawane; przejrzyj je, bo układy bywają różne.'],
+      ['Jak zapisać CV w PDF?', 'Wybierz Pobierz, potem PDF, a w oknie druku „Zapisz jako PDF”. Tekst da się zaznaczyć, a linki działają.'], ['Czy mogę wczytać CV, które już mam?', 'Tak. Otwórz PDF, DOCX, eksport danych z LinkedIn albo plik JSON Resume. CV z PDF otworzy się w swoim wyglądzie: z kolumnami, kolorami, zdjęciem i podobną czcionką, a tekst da się edytować. Skan i PDF zapisany jako obraz też zostaną odczytane, na Twoim urządzeniu. Przejrzyj potem daty i nagłówki, bo układy bywają różne.'],
       ['Czy CV musi mieć zdjęcie?', 'Nie musi. W Polsce jest częste, ale pracodawca nie może go wymagać. Do Wielkiej Brytanii, Irlandii i USA wyślij CV bez zdjęcia; ukryje je jeden przełącznik.'],
     ] as [string, string][],
     check: {

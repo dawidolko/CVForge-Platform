@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.3.0 (2026-12-30)
+
+An imported CV looks like the file it came from.
+
+### Added
+- The import takes over the look of a PDF, also of one that is only a picture: the tinted column, the colour band, the photo cut out of the page, the place, size and weight of the name and headings, the lines under them, colours, tags, italics, spacing and the nearest of our fonts. Everything stays text that can be edited.
+- "As in your file" is the first template of an imported CV, so any other one can be tried and left again.
+- Two typefaces: Poppins and Montserrat.
+- Projects, courses, certificates, interests and references are read from a file too, and every section keeps the title and the order it has there.
+
+### Changed
+- Text in columns is read in the right order more often: a heading across both columns, a name printed beside a side column, lines that wrap, web addresses broken in two and tags set side by side.
+- A certificate with a single year keeps its issuer and its date.
+- "Fit on one page" looks at each column on its own in an imported CV.
+
 ## 3.2.0 (2026-12-30)
 
 A CV saved as a picture can be opened too.

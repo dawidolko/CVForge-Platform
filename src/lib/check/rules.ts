@@ -6,7 +6,7 @@ import type { Entry, Locale, Settings } from '../model';
 import { CONTACT_KEYS, href, lines, parseDate, SHAPE } from '../model';
 import { mapEntry, mapSection, setPath } from '../ops';
 import { startsWithVerb } from '../coach';
-import { isSafe, templateInfo } from '../templates';
+import { isSafe, infoOf } from '../templates';
 import type { Context, Hit, Rule, Text } from './types';
 
 const months = (d: { year: number; month: number }) => d.year * 12 + (d.month || 1);
@@ -42,7 +42,7 @@ const R: Rule[] = [];
 const rule = (id: string, area: Rule['area'], severity: Rule['severity'], run: Rule['run'], only?: Locale) => R.push({ id, area, severity, run, only });
 const once = (bad: unknown, hit: Hit = {}): Hit[] => (bad ? [hit] : []);
 
-rule('columns', 'machine', 'mid', (c) => once(!isSafe(templateInfo(c.s.template)), { fix: { settings: { template: 'classic' } } }));
+rule('columns', 'machine', 'mid', (c) => once(!isSafe(infoOf(c.s)), { fix: { settings: { template: 'classic' } } }));
 rule('name', 'machine', 'high', (c) => once(!c.r.contact.fullName.trim(), { path: 'c:fullName' }));
 rule('email', 'machine', 'high', (c) => once(!c.r.contact.email.trim(), { path: 'c:email' }));
 rule('email-shape', 'machine', 'high', (c) => { const v = c.r.contact.email.trim(); return once(v && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v), { path: 'c:email', text: v }); });

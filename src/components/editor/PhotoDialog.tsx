@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Photo } from '@/lib/model';
 import { cleanPhoto, drawPhoto, loadImage, PHOTO_RATIO } from '@/lib/files';
-import { templateInfo } from '@/lib/templates';
+import { infoOf } from '@/lib/templates';
 import { Icon } from '../ui/icons';
 import { Button, Dialog, Select, Slider } from '../ui/kit';
 import { useEditor } from './context';
@@ -16,7 +16,7 @@ export function PhotoDialog({ first, onClose }: { first?: File; onClose: () => v
   const [over, setOver] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const shape = p.shape === 'auto' ? templateInfo(settings.template).photo.shape : p.shape;
+  const shape = p.shape === 'auto' ? infoOf(settings).photo.shape : p.shape;
   const put = (c: Partial<Photo>) => setP((x) => ({ ...x, ...c }));
 
   const take = useCallback(async (file?: File | null) => {

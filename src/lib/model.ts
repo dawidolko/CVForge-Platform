@@ -2,6 +2,8 @@
    SIDE_KINDS: Sections that go to the narrow column of a two-column layout unless the writer moved them.
    level: Skill 1 to 5; for languages the CEFR step 1 (A1) to 6 (C2), 7 native, 0 not set.
    original: The picture before cropping, already re-encoded without metadata.
+   Own: The layout read from an imported file (lib/look.ts), drawn by the template "own". Lengths in millimetres of the page,
+   sizes in points, spacing in em; 0 and '' mean that the file has no such part.
    shape: Copies only the keys of `base`, keeping a value when its type matches.
    parseDate: Reads 03.2022, 2022-03, 3/2022, March 2022, marzec 2022 or 2022. Month 0 means only the year is
    known.
@@ -52,12 +54,14 @@ export const TEMPLATE_IDS = [
   'classic', 'minimal', 'executive', 'gazette', 'modern', 'timeline', 'ledger', 'slate', 'portrait', 'passport', 'profile', 'gallery',
   'sidebar', 'atlas', 'nordic', 'quarter', 'monogram', 'foundry', 'signal', 'frame', 'scholar', 'faculty', 'compact', 'plain', 'office',
 ] as const;
-export type TemplateId = (typeof TEMPLATE_IDS)[number];
+export type GalleryId = (typeof TEMPLATE_IDS)[number];
+export type TemplateId = GalleryId | 'own';
 
 export const FONTS = {
   instrument: ['Instrument Sans', 'sans-serif'], source: ['Source Sans 3', 'sans-serif'], inter: ['Inter', 'sans-serif'], figtree: ['Figtree', 'sans-serif'],
   manrope: ['Manrope', 'sans-serif'], public: ['Public Sans', 'sans-serif'], archivo: ['Archivo', 'sans-serif'], serif: ['Source Serif 4', 'serif'],
   garamond: ['EB Garamond', 'serif'], lora: ['Lora', 'serif'], bitter: ['Bitter', 'serif'], literata: ['Literata', 'serif'],
+  poppins: ['Poppins', 'sans-serif'], montserrat: ['Montserrat', 'sans-serif'],
 } as const;
 export type FontId = keyof typeof FONTS;
 export const FONT_IDS = Object.keys(FONTS) as FontId[];
@@ -69,11 +73,25 @@ export const LEVELS = ['text', 'dots', 'bar'] as const;
 export const TAG_LOOKS = ['auto', 'inline', 'chips', 'list'] as const;
 export const PAPERS = ['#ffffff', '#fbfaf6', '#f6f7f9'] as const;
 
+export const OWN = {
+  layout: 'single' as 'single' | 'left' | 'right', contacts: 'head' as 'head' | 'side', entry: 'under' as 'right' | 'under' | 'left',
+  sideFill: '', sideText: '#1b1f26', sideTop: 15, sideSize: 1, sideSpacing: 0, sideLeading: 1.4, sideLeft: 10, sideRight: 8,
+  mainTop: 40, mainLeft: 15, mainRight: 15, spacing: 0,
+  bandX: 0, bandY: 0, bandW: 0, bandH: 0, bandFill: '',
+  nameX: 15, nameY: 15, nameW: 120, nameSize: 26, nameSpacing: 0, nameWeight: 700, nameCaps: false, nameRows: 1, nameAlign: 'left' as 'left' | 'center' | 'right', nameColor: '#1b1f26',
+  titleSize: 12, contactX: 15, contactY: 30, contactW: 120, contactRow: false, contactColor: '#1b1f26',
+  titleColor: '#1b1f26', titleWeight: 450, titleItalic: false, titleGap: 0.5, contactSize: 1, contactGap: 0.45, contactHead: '', iconColor: '#1b1f26', chipFill: '', clauseColor: '#1b1f26', clauseSize: 0.82, clauseItalic: false, nameFont: 'source' as FontId,
+  photoX: 0, photoY: 0, photoW: 0, photoH: 0, photoRound: false, photoRadius: 0, boxX: 0, boxY: 0, boxW: 0, boxH: 0, boxFill: '',
+  dateColor: '#1b1f26', dateItalic: false, orgColor: '#1b1f26', sideHeadColor: '#1b1f26', headAlign: 'left' as 'left' | 'center',
+  headSize: 12, headWeight: 600, headGap: 2, orgFirst: false, points: false, fit: false,
+};
+export type Own = typeof OWN & { base: Partial<Settings> };
+
 export type Settings = {
   template: TemplateId; accent: string;
   mark: string; text: string; font: FontId; headFont: FontId; size: number; leading: number; margin: number; gap: number; side: number;
   heading: (typeof HEADINGS)[number]; bullets: (typeof BULLETS)[number]; dates: (typeof DATES)[number]; levels: (typeof LEVELS)[number]; tags: (typeof TAG_LOOKS)[number];
-  icons: boolean; logos: boolean; paper: string; format: 'a4' | 'letter'; numbers: boolean;
+  icons: boolean; logos: boolean; paper: string; format: 'a4' | 'letter'; numbers: boolean; own: Own | null;
 };
 
 export type Letter = { city: string; date: string; recipient: string; company: string; subject: string; greeting: string; body: string; closing: string };
@@ -86,7 +104,7 @@ export type CvDoc = {
 
 export const DEFAULT_SETTINGS: Settings = {
   template: 'classic', accent: '#0e6b54', mark: '', text: '#1b1f26', font: 'source', headFont: 'source', size: 10, leading: 1.42, margin: 15, gap: 1, side: 32,
-  heading: 'auto', bullets: 'dot', dates: 'typed', levels: 'text', tags: 'auto', icons: false, logos: false, paper: '#ffffff', format: 'a4', numbers: false,
+  heading: 'auto', bullets: 'dot', dates: 'typed', levels: 'text', tags: 'auto', icons: false, logos: false, paper: '#ffffff', format: 'a4', numbers: false, own: null,
 };
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
@@ -170,13 +188,26 @@ export function normaliseResume(value: unknown, oldSettings?: unknown): Resume {
   return { contact, photo, sections, clause: str(raw.clause) };
 }
 
+function normaliseOwn(value: unknown): Own | null {
+  if (!isObject(value)) return null;
+  const o = shape(OWN, value) as Raw;
+  for (const [key, v] of Object.entries(o)) {
+    if (typeof v === 'number') o[key] = Number.isFinite(v) ? clamp(v, 0, key.endsWith('Weight') ? 900 : 300) : OWN[key as keyof typeof OWN];
+    if (/(Fill|Text|Color)$/.test(key) && !/^#[0-9a-f]{6}$/i.test(v as string)) o[key] = key.endsWith('Fill') ? '' : '#1b1f26';
+  }
+  const own = o as Own;
+  const base = Object.fromEntries(Object.entries(normaliseSettings({ ...(isObject(value.base) ? value.base : {}), own: null })).filter(([key]) => key !== 'own' && key !== 'template'));
+  return { ...own, base, layout: pick(['single', 'left', 'right'] as const, own.layout, 'single'), contacts: pick(['head', 'side'] as const, own.contacts, 'head'), entry: pick(['right', 'under', 'left'] as const, own.entry, 'under'), nameAlign: pick(['left', 'center', 'right'] as const, own.nameAlign, 'left'), nameFont: pick(FONT_IDS, own.nameFont, 'source'), headAlign: pick(['left', 'center'] as const, own.headAlign, 'left'), contactHead: own.contactHead.slice(0, 60) };
+}
+
 export function normaliseSettings(value: unknown): Settings {
   const s = shape(DEFAULT_SETTINGS, value);
   const d = DEFAULT_SETTINGS;
   const hex = (v: string, f: string) => (/^#[0-9a-f]{6}$/i.test(v) ? v : f);
+  const own = normaliseOwn(isObject(value) ? value.own : null);
   return {
-    ...s,
-    template: pick(TEMPLATE_IDS, s.template, d.template), font: pick(FONT_IDS, s.font, d.font), headFont: pick(FONT_IDS, s.headFont, d.headFont),
+    ...s, own,
+    template: own && s.template === 'own' ? 'own' : pick(TEMPLATE_IDS as readonly TemplateId[], s.template, d.template), font: pick(FONT_IDS, s.font, d.font), headFont: pick(FONT_IDS, s.headFont, d.headFont),
     accent: hex(s.accent, d.accent), mark: hex(s.mark, ''), text: hex(s.text, d.text), paper: hex(s.paper, d.paper),
     size: clamp(s.size, 7.5, 13), leading: clamp(s.leading, 1.15, 1.8), margin: clamp(s.margin, 8, 28), gap: clamp(s.gap, 0.4, 2), side: clamp(s.side, 22, 45),
     heading: pick(HEADINGS, s.heading, 'auto'), bullets: pick(BULLETS, s.bullets, 'dot'), dates: pick(DATES, s.dates, 'typed'),

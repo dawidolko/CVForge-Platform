@@ -1,4 +1,7 @@
-/* Recognises experience, education, skills and languages in the text of an existing CV. Always shown for review.
+/* Recognises the sections in the text of an existing CV and keeps their order and the headings the writer used. Always shown for review.
+   extras: Projects, courses, certificates and references are dated entries when they carry dates, else one entry a line.
+   single: A certificate often has one date only: alone in its line it closes the entry, beside the title it opens one.
+   CONTACT: A line that is only an e-mail address, a phone number or a profile belongs to the contact data wherever it stands.
    entries: A dated entry is a title line or two around a date range, then its description. When every date has exactly
    one bullet between it and the date before, the bullets open the entries. A mark beside the date ("grade 4.0") is a note, not a title.
    companyFirst: When a line with a legal form comes first, the section names the company before the position.
@@ -7,9 +10,12 @@
 import type { Entry } from './model';
 import { emptyEntry, languageLevel } from './model';
 
-export type ParsedCv = { summary: string; experience: Entry[]; education: Entry[]; skills: Entry[]; languages: Entry[] };
-
-type Block = 'summary' | 'experience' | 'education' | 'skills' | 'languages' | 'other';
+export type Extra = 'projects' | 'courses' | 'certificates' | 'interests' | 'references';
+export type Block = 'summary' | 'experience' | 'education' | 'skills' | 'languages' | Extra | 'other';
+export type ParsedCv = {
+  summary: string; experience: Entry[]; education: Entry[]; skills: Entry[]; languages: Entry[]; extras: Record<Extra, Entry[]>;
+  heads: { block: Block; title: string }[]; companyFirst: boolean;
+};
 
 const HEADINGS: [Block, RegExp][] = [
   ['summary', /^(summary|profile|about( me)?|professional summary|podsumowanie( zawodowe)?|profil( zawodowy)?|o mnie)$/],
@@ -17,7 +23,12 @@ const HEADINGS: [Block, RegExp][] = [
   ['education', /^(education|wykształcenie|edukacja)$/],
   ['skills', /^(skills|key skills|technical skills|work skills|umiejętności|kompetencje)$/],
   ['languages', /^(languages|języki( obce)?|znajomość języków)$/],
-  ['other', /^(projects|projekty|courses|kursy|certificates|certyfikaty|interests|zainteresowania|hobby|references|referencje|contact|kontakt)$/],
+  ['projects', /^((my |personal |selected )?projects|projekty( własne)?)$/],
+  ['courses', /^(courses|training|courses and training|kursy|szkolenia|kursy i szkolenia|szkolenia i kursy)$/],
+  ['certificates', /^(certificates|certifications|certyfikaty|certyfikaty i kursy|kursy i certyfikaty)$/],
+  ['interests', /^(interests|hobbies|hobby|zainteresowania|zainteresowania i hobby)$/],
+  ['references', /^(references|referencje)$/],
+  ['other', /^(contact( details)?|kontakt|dane (kontaktowe|osobowe))$/],
 ];
 
 const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|sty|lut|kwi|maj|cze|lip|sie|wrz|paź|lis|gru)\\p{L}*\\.?';
@@ -25,10 +36,14 @@ const DATE = `(?:(?:\\d{1,2}[./])?(?:19|20)\\d{2}|${MONTH}\\s+(?:19|20)\\d{2})`;
 const PRESENT = '(?:present|now|current|still|obecnie|teraz|dziś|nadal)';
 const RANGE = new RegExp(`(${DATE})\\s*(?:[-–—]|to|do)\\s*(${DATE}|${PRESENT})`, 'iu');
 
+const ONE = new RegExp(`^(${DATE})$|^(${DATE})[\\s|]+(.+)$|^(.+?)[\\s,(|]+(${DATE})\\)?$`, 'iu');
+const CONTACT = /^(?:[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\+?\d[\d ()-]{7,16}\d|(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/\S+)$/i;
+
 const plain = (s: string) => s.replace(/ł/g, 'l').normalize('NFD').replace(/\p{M}/gu, '');
+export const isDateLine = (line: string) => RANGE.test(line);
 const PLAIN_HEADINGS = HEADINGS.map(([block, re]) => [block, new RegExp(plain(re.source))] as const);
 
-const headingOf = (line: string): Block | null => {
+export const headingOf = (line: string): Block | null => {
   const key = plain(line.toLowerCase().replace(/[:•|]/g, '').trim());
   return PLAIN_HEADINGS.find(([, re]) => re.test(key))?.[0] ?? null;
 };
@@ -74,20 +89,48 @@ function entries(lines: string[]) {
   });
 }
 
+function single(lines: string[]): Entry[] {
+  const rows = lines.map((line) => ({ line: line.replace(BULLET, ''), one: ONE.exec(line.replace(BULLET, '')) }));
+  if (!rows.some((r) => r.one) || rows.every((r) => r.one)) return [];
+  const make = ([title = '', ...org]: string[], to: string) => emptyEntry({ title, org: org.join(', '), to });
+  const closes = rows.some((r) => r.one?.[1]);
+  const all: { text: string[]; to: string }[] = [];
+  let open: string[] = [];
+  for (const { line, one } of rows) {
+    if (closes) { if (one?.[1]) { all.push({ text: open, to: one[1] }); open = []; } else open.push(line); }
+    else if (one) all.push({ text: [one[3] ?? one[4]], to: one[2] ?? one[5] });
+    else if (all.length) all.at(-1)!.text.push(line);
+    else return [];
+  }
+  if (all.some((e) => !e.text.length || e.text.length > 3)) return [];
+  return [...all.map((e) => make(e.text, e.to)), ...open.map((l) => make([l], ''))];
+}
+
 export function parseCvText(text: string): ParsedCv {
-  const blocks: Record<Block, string[]> = { summary: [], experience: [], education: [], skills: [], languages: [], other: [] };
+  const blocks: Record<Block, string[]> = { summary: [], experience: [], education: [], skills: [], languages: [], projects: [], courses: [], certificates: [], interests: [], references: [], other: [] };
+  const heads: ParsedCv['heads'] = [];
   let current: Block = 'other';
   for (const line of text.split('\n').map((l) => l.trim()).filter(Boolean)) {
     const heading = headingOf(line);
-    if (heading) current = heading;
-    else blocks[current].push(line);
+    if (heading) {
+      current = heading;
+      if (!heads.some((h) => h.block === heading)) heads.push({ block: heading, title: line.replace(/\s*:$/, '') });
+    } else if (!CONTACT.test(line)) blocks[current].push(line);
   }
   const split = (lines: string[]) =>
     joinWrapped(lines).flatMap((l) => l.replace(BULLET, '').split(/[,;•·|]/)).map((s) => s.trim()).filter((s) => s.length > 1 && s.length <= 80);
   const jobs = entries(blocks.experience);
   const companyFirst = jobs.some((e) => COMPANY.test(e.first)) && !jobs.some((e) => COMPANY.test(e.second)) && jobs.every((e) => e.second);
   const school = blocks.education.length > 1 && BULLET.test(blocks.education[1]) && !BULLET.test(blocks.education[0]) && !RANGE.test(blocks.education[0]) ? blocks.education[0] : '';
+  const extra = (lines: string[]): Entry[] => {
+    const dated = entries(lines);
+    const alone = dated.length ? [] : single(lines);
+    return alone.length ? alone : dated.length ? dated.map((e) => emptyEntry({ title: e.first, org: e.second, from: e.from, to: e.to, current: e.current, text: e.body }))
+      : joinWrapped(lines).map((l) => emptyEntry({ title: l.replace(BULLET, '').trim() })).filter((e) => e.title).slice(0, 20);
+  };
   return {
+    heads, companyFirst,
+    extras: { projects: extra(blocks.projects), courses: extra(blocks.courses), certificates: extra(blocks.certificates), references: extra(blocks.references), interests: [...new Set(split(blocks.interests))].slice(0, 20).map((name) => emptyEntry({ title: name })) },
     summary: blocks.summary.join(' '),
     experience: jobs.map((e) => ({
       ...emptyEntry(), title: companyFirst ? e.second : e.first, org: companyFirst ? e.first : e.second, from: e.from, to: e.to, current: e.current, text: e.body,

@@ -1,6 +1,7 @@
 /* Look of the CV sheet. Shared parts first, then header, heading and entry variants, then what is special to each template.
    .cv:is(.h-left: A photo beside a wrapped contact line keeps the text on one side of it.
-   .h-frame: The frame is painted once per page, so a second page gets its own. */
+   .h-frame: The frame is painted once per page, so a second page gets its own.
+   .t-own: The layout read from an imported file. Only its header stands at measured places; the columns below flow as elsewhere. */
 .cv{--dim:color-mix(in srgb,var(--text) 68%,var(--paper));--line:color-mix(in srgb,var(--text) 22%,var(--paper));--tint:color-mix(in srgb,var(--accent) 9%,var(--paper));--ink-accent:var(--cv-mark,var(--accent));
   position:relative;box-sizing:border-box;width:210mm;min-height:inherit;padding:var(--m);background:var(--paper);color:var(--text);font:400 var(--size)/var(--leading) var(--font);
   text-align:left;overflow-wrap:break-word;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-feature-settings:'kern','liga'}
@@ -177,10 +178,44 @@
 .t-plain :is(.cv-h,.cv-title,.cv-dim,.cv-date,.cv-org,.cv-contacts,.cv-lev){color:var(--text)}.t-plain .cv-name{font-size:2em}
 .t-office.k-block .cv-h{background:color-mix(in srgb,var(--accent) 13%,var(--paper));color:var(--accent)}
 
+.cv.t-own{isolation:isolate;padding:0;letter-spacing:var(--o-spacing)}
+.t-own.l-left{background:linear-gradient(90deg,var(--o-side) var(--side),var(--paper) 0)}
+.t-own.l-right{background:linear-gradient(90deg,var(--paper) calc(100% - var(--side)),var(--o-side) 0)}
+.t-own .cv-cols{column-gap:0;min-height:inherit}
+.t-own.l-left .cv-cols{grid-template-columns:var(--side) minmax(0,1fr)}
+.t-own.l-right .cv-cols{grid-template-columns:minmax(0,1fr) var(--side)}
+.t-own .cv-main{padding:var(--o-mainTop) var(--o-mainRight) var(--m) var(--o-mainLeft)}
+.t-own .cv-side{padding:var(--o-sideTop) var(--o-sideRight) var(--m) var(--o-sideLeft);font-size:calc(1em*var(--o-sideSize));line-height:var(--o-sideLeading);letter-spacing:var(--o-sideSpacing);color:var(--o-sideText);--leading:var(--o-sideLeading);--dim:var(--o-sideText);--ink-accent:var(--o-sideHead)}
+.t-own .cv-head{position:absolute;inset:0 0 auto;height:0;margin:0;display:block}
+.t-own .cv-band{position:absolute;left:var(--o-bandX);top:var(--o-bandY);width:var(--o-bandW);height:var(--o-bandH);background:var(--o-band)}
+.t-own .cv-id{position:absolute;left:var(--o-nameX);top:var(--o-nameY);width:var(--o-nameW);min-width:0;text-align:var(--o-nameAlign);color:var(--o-nameColor)}
+.t-own .cv-name{font-family:var(--o-nameFont);font-size:var(--o-nameSize);line-height:1.12;font-weight:var(--o-nameWeight);letter-spacing:var(--o-nameSpacing)}
+.t-own.o-caps .cv-name{text-transform:uppercase}
+.t-own .cv-title{font-size:var(--o-titleSize);color:var(--o-titleColor);font-weight:var(--o-titleWeight);font-style:var(--o-titleStyle);line-height:1.2;margin-top:var(--o-titleGap)!important}
+.t-own .cv-photo{position:absolute;left:var(--o-photoX);top:var(--o-photoY);width:calc(var(--o-photoW)*var(--ph));height:calc(var(--o-photoH)*var(--ph));aspect-ratio:auto}
+.t-own .cv-photo:not(.p-circle){border-radius:var(--o-photoRadius)}
+.t-own .cv-contacts{color:var(--o-contact);font-size:calc(1em*var(--o-contactSize));gap:var(--o-contactGap) 1.4em}
+.t-own .cv-contacts li{text-wrap:balance}.t-own .cv-contacts .cv-icon{color:var(--o-icon)}
+.t-own .cv-tags li{--tint:var(--o-chip,color-mix(in srgb,var(--accent) 9%,var(--paper)))}
+.t-own .cv-head>.cv-contacts{position:absolute;left:var(--o-contactX);top:var(--o-contactY);width:var(--o-contactW)}
+.t-own:not(.o-row) .cv-head>.cv-contacts{flex-direction:column}
+.t-own .cv-h{text-align:var(--o-headAlign);font-size:var(--o-headSize);font-weight:var(--o-headWeight);letter-spacing:0;margin-bottom:var(--o-headGap)!important}
+.t-own.k-rule .cv-h{padding-bottom:.1em!important;border-bottom-width:.25mm}
+.t-own .cv-main .cv-date{color:var(--o-dateColor)}.t-own .cv-side .cv-date{color:inherit}.t-own .cv-date{font-style:var(--o-dateStyle);font-size:1em;line-height:inherit}
+.t-own .cv-role,.t-own .cv-org{line-height:inherit}
+.t-own .cv-side .cv-h{color:var(--o-sideHead)}
+.t-own.o-box .cv-side::before{content:'';position:absolute;z-index:-1;left:var(--o-boxX);top:var(--o-boxY);width:var(--o-boxW);height:var(--o-boxH);background:var(--o-box)}
+.t-own .cv-main .cv-org{color:var(--o-orgColor)}.t-own .cv-side .cv-org{color:inherit}
+.t-own .cv-clause{color:var(--o-clause);font-size:calc(1em*var(--o-clauseSize));font-style:var(--o-clauseStyle)}
+.t-own.o-org .s-experience .cv-org{order:-1;font-weight:680}.t-own.o-org .s-experience .cv-role{font-weight:400;font-size:1em}
+.t-own.o-points .cv-tags{gap:.45em}
+.t-own.o-points .cv-tags li{position:relative;padding-left:1.15em}
+.t-own.o-points .cv-tags li::before{content:'';position:absolute;left:.1em;top:calc(.5em*var(--leading) - .16em);width:.32em;height:.32em;border-radius:50%;background:currentColor}
+
 .cv-letter{display:flex;flex-direction:column;gap:1.25em}
 .cv-letter .cl-date{text-align:right}.cv-letter .cl-to{white-space:pre-line}.cv-letter div.cl-date{display:flex;justify-content:flex-end}.cv-letter div.cl-date:has(.ed)>span{white-space:pre}.cv-letter .cl-subject{font-weight:680;font-size:1.1em}.cv-letter .cl-body{white-space:pre-line}.cv-letter .cl-sign{margin-top:.6em;white-space:pre-line}
 .is-letter .ed{border-radius:1px;outline:none;cursor:text;white-space:pre-wrap;min-width:2em}.is-letter .ed:hover{box-shadow:0 0 0 .5mm color-mix(in srgb,var(--accent) 22%,transparent)}.is-letter .ed:focus{background:color-mix(in srgb,var(--accent) 7%,transparent)}.is-letter .ed:empty::before{content:attr(data-hint);color:color-mix(in srgb,var(--text) 55%,transparent);pointer-events:none}
-.cv:is(.t-sidebar,.t-nordic,.t-profile).is-letter{padding:var(--m);background:var(--paper)}
+.cv:is(.t-sidebar,.t-nordic,.t-profile,.t-own).is-letter{padding:var(--m);background:var(--paper)}
 .is-letter .cv-side,.is-letter .cv-photo{display:none}
 
 .sheet{position:relative;transform-origin:0 0;background:#fff;width:210mm;min-height:297mm}

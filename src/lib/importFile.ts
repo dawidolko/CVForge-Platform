@@ -1,11 +1,15 @@
 /* Reads a CV from a PDF, a Word file, LinkedIn's data export, JSON Resume or a CVForge copy. Runs on this device only.
    CLAUSE: The consent to data processing is one paragraph; taken out, so it does not end up in the last job.
    row: Contact data set side by side without separators: what is left of the line is the town.
+   ORDER: Sections stand in the order of the file; what the file does not name goes last.
+   dress: Puts the look read from the page (lib/look.ts) and the photo cut from it on the sheet; when the page tells too
+   little, the sheet keeps the plain template.
    Only the parts that are read are unpacked, so a hostile archive cannot fill the memory. */
-import type { CvDoc, Entry, Kind, Resume, Settings } from './model';
+import type { CvDoc, Entry, Kind, Resume, Section, Settings } from './model';
 import { CONTACT_KEYS, emptyContact, emptyEntry, emptyPhoto, languageLevel, makeSection, normaliseResume, normaliseSettings } from './model';
 import { fromJsonResume, isJsonResume } from './jsonresume';
-import { parseCvText } from './parseCv';
+import { headingOf, parseCvText, type Block } from './parseCv';
+import { readLook } from './look';
 
 export type Imported = { resume: Resume; settings?: Settings; docs?: CvDoc[]; text?: string; scanned?: boolean; from: 'pdf' | 'docx' | 'linkedin' | 'json' };
 export class ImportError extends Error {
@@ -56,6 +60,8 @@ export function docxText(xml: string): string {
 
 const CLAUSE = /(?:Wyrażam zgodę|I (?:hereby )?(?:consent|agree|give (?:my )?consent))[\s\S]{20,900}?(?:\((?:RODO|GDPR)\)|2016\/679(?![\s\S]{0,700}\((?:RODO|GDPR)\))[^\n]*(?:\n(?!- )[^\n]{40,})*|RODO)\.?/i;
 
+const ORDER: Block[] = ['summary', 'experience', 'education', 'projects', 'courses', 'certificates', 'skills', 'languages', 'interests', 'references'];
+
 export function fromText(text: string): Resume {
   const clause = text.match(CLAUSE)?.[0] ?? '';
   const parsed = parseCvText(clause ? text.replace(clause, '') : text);
@@ -78,9 +84,33 @@ export function fromText(text: string): Resume {
     const rest = row.replace(contact.email, '').replace(contact.phone, '').replace(/\S+\.\S+/g, '').replace(/[|•·,]/g, ' ').trim();
     if (/^\p{Lu}[\p{L} -]{2,30}$/u.test(rest)) contact.location = rest;
   }
+  if (!contact.location) {
+    const near = top.findIndex((l) => Boolean(contact.email) && l === contact.email);
+    contact.location = near < 0 ? '' : top.slice(Math.max(0, near - 3), near + 4).find((l) => /^\p{Lu}[\p{Ll}-]+(?:[ -]\p{Lu}[\p{Ll}-]+){0,2}$/u.test(l) && !headingOf(l) && l !== contact.fullName && l !== contact.jobTitle) ?? '';
+  }
+  const street = text.match(/((?:ul|al|os|pl)\. ?[^\n,]{3,60}),?\s+(\d{2}-\d{3} \p{Lu}[\p{L}-]+(?: \p{Lu}[\p{Ll}-]+)?)/u);
+  if (street) contact.location = `${street[1].replace(/ (?=\d)/g, '\u00a0')}, ${street[2].replace(' ', '\u00a0')}`;
   contact.location ||= text.match(/\b\d{2}-\d{3} (\p{Lu}[\p{L}-]+(?: \p{Lu}[\p{L}-]+)?)/u)?.[1] ?? '';
-  const some = (kind: Kind, entries: Entry[]) => (entries.length ? [makeSection(kind, { entries })] : []);
-  return { contact, photo: emptyPhoto(), clause: clause.replace(/\s+/g, ' '), sections: [makeSection('summary', { text: parsed.summary }), ...some('experience', parsed.experience), ...some('education', parsed.education), ...some('skills', parsed.skills), ...some('languages', parsed.languages)] };
+  const { heads, extras } = parsed;
+  const made: Partial<Record<Block, Section>> = {
+    summary: makeSection('summary', { text: parsed.summary }),
+    ...Object.fromEntries(Object.entries({ experience: parsed.experience, education: parsed.education, skills: parsed.skills, languages: parsed.languages, ...extras }).filter(([, entries]) => entries.length).map(([kind, entries]) => [kind, makeSection(kind as Kind, { entries })])),
+  };
+  const place = (b: Block) => { const i = heads.findIndex((h) => h.block === b); return i < 0 ? (b === 'summary' ? -1 : heads.length + ORDER.indexOf(b)) : i; };
+  const sections = [...ORDER].sort((a, b) => place(a) - place(b)).flatMap((b) => (made[b] ? [{ ...made[b], title: heads.find((h) => h.block === b)?.title ?? '' }] : []));
+  return { contact, photo: emptyPhoto(), clause: clause.replace(/\s+/g, ' '), sections };
+}
+
+type Read = Awaited<ReturnType<typeof import('@/components/importPdf')['readPdf']>>;
+export function dress(resume: Resume, read: Read): Settings | undefined {
+  if (!read.page) return undefined;
+  const { fullName: name, jobTitle: title, email, phone } = resume.contact;
+  const { settings, photo, side } = readLook(read.page.pixels, read.page.marks, read.page.measure, { name, title, contacts: [email, phone, ...CONTACT_KEYS.map((k) => resume.contact[k])].filter(Boolean), orgs: resume.sections.flatMap((s) => (s.kind === 'experience' || s.kind === 'education' ? s.entries.map((e) => e.org) : [])).filter(Boolean), skills: resume.sections.filter((s) => s.kind === 'skills').flatMap((s) => s.entries.map((e) => e.title)), companyFirst: parseCvText(read.text).companyFirst, pages: read.pages });
+  if (!settings.own || resume.sections.length < 2) return undefined;
+  const picture = photo && read.page.cut(photo);
+  if (picture) resume.photo = { ...emptyPhoto(), src: picture, original: picture };
+  for (const s of resume.sections) s.col = side.includes(s.kind) ? 'side' : 'main';
+  return settings;
 }
 
 export async function importFile(file: File, onScan?: (done: number) => void): Promise<Imported> {
@@ -116,7 +146,10 @@ export async function importFile(file: File, onScan?: (done: number) => void): P
     const resume = fromText(read.text);
     for (const k of CONTACT_KEYS) resume.contact[k] ||= read.contact[k] ?? '';
     resume.contact.fullName ||= read.contact.fullName ?? '';
-    return { resume, text: read.text, scanned: read.scanned, from: 'pdf' };
+    let settings: Settings | undefined;
+    try { settings = dress(resume, read); } catch { /* A page that cannot be measured still gives its text. */ }
+    read.page?.free();
+    return { resume, settings, text: read.text, scanned: read.scanned, from: 'pdf' };
   }
   throw new ImportError('type');
 }

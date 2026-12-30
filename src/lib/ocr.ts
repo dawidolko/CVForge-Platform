@@ -12,6 +12,7 @@
  * at the top are the name, often set in two rows.
  * bar: A capital I that stands alone comes out as a vertical bar.
  * withMissed: Now and then the second reading skips a line that the first one had.
+ * ocrMark: The place of a line without the icon or bullet in front of it, for lib/look.ts.
  * polish: The Polish model now and then reads "ó" as "é".
  */
 export type Box = { x0: number; y0: number; x1: number; y1: number };
@@ -73,6 +74,16 @@ export function tidyLine(text: string): string {
     .replace(/\s+[-–—|~\\]$/u, '').trim();
 }
 
+export function ocrMark(l: OcrLine): { text: string; x0: number; y0: number; x1: number; y1: number } | null {
+  const text = tidyLine(l.text);
+  const clean = text.replace(/^- /, '');
+  const from = l.words.findIndex((w) => w.text.length > 1 && clean.startsWith(w.text.replace(/_+$/, '').slice(0, 6)));
+  const words = l.words.slice(Math.max(0, from)).filter((w) => w.confidence > 40);
+  if (!READABLE.test(clean) || !words.length) return null;
+  const start = text.startsWith('- ') ? l.words[0] : words[0];
+  return { text, x0: start.bbox.x0, x1: Math.max(...words.map((w) => w.bbox.x1)), y0: Math.min(...words.map((w) => w.bbox.y0)), y1: Math.max(...words.map((w) => w.bbox.y1)) };
+}
+
 const kept = (l: OcrLine) => /\w@\w+[\w-]*\.\w/.test(l.text) || (READABLE.test(l.text) && l.confidence >= (/(?:\p{L}{3,}[\s,.]+){4}/u.test(l.text) ? SURE - 25 : SURE));
 const height = (l: OcrLine) => l.bbox.y1 - l.bbox.y0;
 const nameCase = (s: string) => (s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase()) : s);
@@ -116,7 +127,7 @@ export async function openOcr(onProgress: (share: number) => void) {
     return (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines));
   };
   return {
-    async read(canvas: HTMLCanvasElement): Promise<string> {
+    async read(canvas: HTMLCanvasElement): Promise<{ text: string; lines: OcrLine[] }> {
       base = 0; share = 0.4;
       const whole = await look(canvas);
       const areas = splitPage(whole, canvas.width, canvas.height);
@@ -126,7 +137,8 @@ export async function openOcr(onProgress: (share: number) => void) {
         share = 0.6 / areas.length;
         parts.push(withMissed(await look(canvas, area), whole, area));
       }
-      return pageText(parts.length ? parts : [whole.sort((a, b) => a.bbox.y0 - b.bbox.y0)], canvas.height);
+      if (!parts.length) parts.push(whole.sort((a, b) => a.bbox.y0 - b.bbox.y0));
+      return { text: pageText(parts, canvas.height), lines: parts.flat().filter(kept) };
     },
     close: () => worker.terminate(),
   };

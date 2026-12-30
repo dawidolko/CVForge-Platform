@@ -7,7 +7,7 @@ import type { ContactKey, Resume } from '@/lib/model';
 import { BULLETED, SHAPE } from '@/lib/model';
 import { LABELS, sectionTitle } from '@/lib/labels';
 import { addAfter, duplicate, findEntry, hide, nudge, placeBullet, placeContact, placeEntry, placeSection, remove, type Target } from '@/lib/ops';
-import { templateInfo } from '@/lib/templates';
+import { infoOf } from '@/lib/templates';
 import { Paper } from '../cv/Paper';
 import { Sheet } from '../cv/Sheet';
 import { Icon, type IconName } from '../ui/icons';
@@ -83,7 +83,7 @@ export function Canvas({ zoom, onPages, onScale, marks, readOnly, onType }: { zo
     const page = el.querySelector('.cv');
     const sb = side && boxOf(side);
     const pb = page && boxOf(page);
-    const onLeft = templateInfo(settings.template).layout === 'left';
+    const onLeft = infoOf(settings).layout === 'left';
     const line = sb && pb ? { x: onLeft ? sb.x + sb.w : sb.x, y: sb.y, h: Math.min(sb.h, pb.y + pb.h - sb.y), page: pb.w, sign: (onLeft ? 1 : -1) as 1 | -1 } : null;
     setEdge((old) => (JSON.stringify(old) === JSON.stringify(line) ? old : line));
     const next = { hover: find(hover), selected: find(ed.selected), marks: spots };
@@ -104,7 +104,7 @@ export function Canvas({ zoom, onPages, onScale, marks, readOnly, onType }: { zo
     const line = (b: Box, end: boolean, across: boolean): Box => across ? { x: b.x + (end ? b.w + 2 : -4), y: b.y, w: 3, h: b.h } : { x: b.x, y: b.y + (end ? b.h + 3 : -5), w: b.w, h: 3 };
     if (x.type === 'section') return all('[data-column]').flatMap((column) => {
       const col = column.dataset.column === '1' ? 'side' as const : 'main' as const;
-      const two = templateInfo(settings.template).layout !== 'single';
+      const two = infoOf(settings).layout !== 'single';
       const secs = all('[data-sec]', column);
       const slots = secs.map((s): Slot => ({ box: line(boxOf(s), false, false), drop: (r) => placeSection(r, x.id, s.dataset.sec!, two ? col : undefined) }));
       const last = secs.at(-1);

@@ -1,8 +1,9 @@
 /* The templates: layout, header, type and default colours of each, and the words describing it. cv.css draws them.
    isSafe: True when the sheet is one text column that a parser reads in order.
    templateSettings: A template with its own type and colours; page format, dates and levels of the writer
-   stay. */
-import type { FontId, Locale, Settings, TemplateId } from './model';
+   stay, and so does the look of an imported file, to come back to: `own.base` holds its type and colours.
+   infoOf: The template of a document. For "own" it is put together from the layout read from the file. */
+import type { FontId, Locale, Own, Settings, TemplateId } from './model';
 import { DEFAULT_SETTINGS } from './model';
 
 export const GROUPS = ['classic', 'modern', 'photo', 'columns', 'creative', 'academic', 'ats'] as const;
@@ -14,7 +15,7 @@ export const GROUP_NAMES: Record<Locale, Record<Group, string>> = {
 
 export type TemplateInfo = {
   id: TemplateId; group: Group; layout: 'single' | 'left' | 'right';
-  head: 'left' | 'center' | 'split' | 'band' | 'side' | 'mast' | 'big' | 'mono' | 'card' | 'frame' | 'quarter';
+  head: 'left' | 'center' | 'split' | 'band' | 'side' | 'mast' | 'big' | 'mono' | 'card' | 'frame' | 'quarter' | 'own';
   contacts: 'head' | 'side'; heading: Exclude<Settings['heading'], 'auto'>; entry: 'right' | 'left' | 'under' | 'rail';
   tags: Exclude<Settings['tags'], 'auto'>; photo: { place: 'left' | 'right' | 'side'; shape: 'circle' | 'rounded' | 'square' | 'portrait' };
   look: Partial<Settings>; name: Record<Locale, string>; blurb: Record<Locale, string>; best: Record<Locale, string>;
@@ -110,10 +111,17 @@ export const TEMPLATES: TemplateInfo[] = ROWS.map(([id, group, layout, head, con
 }));
 
 export const templateInfo = (id: TemplateId): TemplateInfo => TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
+const ownInfo = (own: Own): TemplateInfo => ({
+  id: 'own', group: 'modern', layout: own.layout, head: 'own', contacts: own.contacts, heading: 'plain', entry: own.entry, tags: own.layout === 'single' && !own.points ? 'inline' : 'list',
+  photo: { place: 'left', shape: own.photoRound ? 'circle' : 'square' }, look: {},
+  name: { en: 'As in your file', pl: 'Jak w Twoim pliku' }, blurb: { en: '', pl: '' }, best: { en: '', pl: '' },
+});
+export const infoOf = (s: Settings): TemplateInfo => (s.template === 'own' && s.own ? ownInfo(s.own) : templateInfo(s.template));
 export const isSafe = (t: TemplateInfo) => t.layout === 'single';
 
 export function templateSettings(id: TemplateId, base: Settings = DEFAULT_SETTINGS): Settings {
   const d = DEFAULT_SETTINGS;
-  const { format, dates, levels, numbers } = base;
-  return { ...d, format, dates, levels, numbers, ...templateInfo(id).look, template: id };
+  const { format, dates, levels, numbers, own } = base;
+  if (id === 'own' && own) return { ...d, ...own.base, format, dates, levels, numbers, own, template: 'own' };
+  return { ...d, format, dates, levels, numbers, own, ...templateInfo(id).look, template: id };
 }

@@ -1,8 +1,8 @@
 /* Draws one CV as markup. The template picks the parts and classes, cv.css the look; the editor passes its own text component. */
-import type { ContactKey, Locale, Resume, Section, Settings } from '@/lib/model';
+import type { ContactKey, Locale, Own, Resume, Section, Settings } from '@/lib/model';
 import { BULLETED, contactRows, dateRange, entryHasContent, FONTS, href, inSide, SHAPE, visibleSections } from '@/lib/model';
 import { LABELS, levelText, sectionTitle } from '@/lib/labels';
-import { templateInfo } from '@/lib/templates';
+import { infoOf } from '@/lib/templates';
 import { Qr } from './Qr';
 import { StaticText, type TextComponent } from './text';
 
@@ -19,25 +19,36 @@ const Icon = ({ name }: { name: ContactKey }) => (
 export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 export function sheetClass(s: Settings): string {
-  const t = templateInfo(s.template);
-  return `cv t-${t.id} l-${t.layout} h-${t.head} k-${s.heading === 'auto' ? t.heading : s.heading} n-${t.entry} b-${s.bullets} g-${s.tags === 'auto' ? t.tags : s.tags} f-${s.format}`;
+  const t = infoOf(s);
+  return `cv t-${t.id} l-${t.layout} h-${t.head} k-${s.heading === 'auto' ? t.heading : s.heading} n-${t.entry} b-${s.bullets} g-${s.tags === 'auto' ? t.tags : s.tags} f-${s.format}${s.template === 'own' && s.own ? ` ${s.own.orgFirst ? 'o-org' : ''} ${s.own.nameCaps ? 'o-caps' : ''} ${s.own.points ? 'o-points' : ''} ${s.own.contactRow ? 'o-row' : ''} ${s.own.boxFill ? 'o-box' : ''}` : ''}`;
 }
 const family = (id: Settings['font']) => `'${FONTS[id][0]}', ${FONTS[id][1]}`;
 export function onColor(hex: string): string {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#15181e' : '#ffffff';
 }
+const MM = ['sideTop', 'sideLeft', 'sideRight', 'mainTop', 'mainLeft', 'mainRight', 'bandX', 'bandY', 'bandW', 'bandH', 'nameX', 'nameY', 'nameW', 'contactX', 'contactY', 'contactW', 'photoX', 'photoY', 'photoW', 'photoH', 'photoRadius', 'boxX', 'boxY', 'boxW', 'boxH', 'titleGap', 'headGap'] as const;
+function ownStyle(o: Own, s: Settings): Record<string, string | number> {
+  return {
+    ...Object.fromEntries(MM.map((k) => [`--o-${k}`, `${o[k]}mm`])), '--o-side': o.sideFill || s.paper, '--o-sideText': o.sideText, '--o-sideSize': o.sideSize, '--o-spacing': `${o.spacing}em`, '--o-sideSpacing': `${o.sideSpacing}em`, '--o-sideLeading': o.sideLeading, '--o-band': o.bandFill || 'transparent',
+    '--o-nameSize': `${o.nameSize}pt`, '--o-nameSpacing': `${o.nameSpacing}em`, '--o-nameWeight': o.nameWeight, '--o-nameColor': o.nameColor, '--o-nameAlign': o.nameAlign, '--o-titleSize': `${o.titleSize}pt`,
+    '--o-contact': o.contacts === 'side' ? o.sideText : o.contactColor, '--o-headSize': `${o.headSize}pt`, '--o-headWeight': o.headWeight, '--o-headAlign': o.headAlign,
+    '--o-titleColor': o.titleColor, '--o-titleWeight': o.titleWeight, '--o-titleStyle': o.titleItalic ? 'italic' : 'normal', '--o-contactSize': o.contactSize, '--o-box': o.boxFill || 'transparent',
+    '--o-dateColor': o.dateColor, '--o-dateStyle': o.dateItalic ? 'italic' : 'normal', '--o-orgColor': o.orgColor, '--o-sideHead': o.sideHeadColor, '--o-contactGap': `${o.contactGap}em`, '--o-icon': o.iconColor, '--o-clause': o.clauseColor, '--o-clauseSize': o.clauseSize, '--o-clauseStyle': o.clauseItalic ? 'italic' : 'normal', '--o-nameFont': family(o.nameFont), ...(o.chipFill ? { '--o-chip': o.chipFill } : {}),
+  };
+}
 export function sheetStyle(s: Settings): React.CSSProperties {
   return {
     '--accent': s.accent, ...(s.mark ? { '--cv-mark': s.mark } : {}), '--on-accent': onColor(s.accent), '--text': s.text, '--paper': s.paper, '--size': `${s.size}pt`, '--leading': s.leading, '--m': `${s.margin}mm`,
     '--gap': s.gap, '--side': `${s.side}%`, '--side-n': s.side / 100, '--font': family(s.font), '--head-font': family(s.headFont),
+    ...(s.template === 'own' && s.own ? ownStyle(s.own, s) : {}),
   } as React.CSSProperties;
 }
 
 type Props = { resume: Resume; settings: Settings; lang: Locale; T?: TextComponent; edit?: boolean };
 
 export function Sheet({ resume, settings, lang, T = StaticText, edit = false }: Props) {
-  const t = templateInfo(settings.template);
+  const t = infoOf(settings);
   const L = LABELS[lang];
   const { contact, photo } = resume;
   const hint = (en: string, pl: string) => (edit ? (lang === 'pl' ? pl : en) : undefined);
@@ -47,6 +58,7 @@ export function Sheet({ resume, settings, lang, T = StaticText, edit = false }: 
   let place = photo.place === 'auto' ? t.photo.place : photo.place;
   if (single && place === 'side') place = 'right';
   if (t.head === 'side') place = 'side';
+  if (t.head === 'own') place = 'left';
   const hasPhoto = Boolean(photo.src) && !photo.hidden;
   const picture = hasPhoto && (
     <img className={`cv-photo p-${photoShape}`} data-photo="" src={photo.src} alt={`${L.photo}: ${contact.fullName}`} width={350} height={photoShape === 'portrait' ? 450 : 350}
@@ -65,6 +77,7 @@ export function Sheet({ resume, settings, lang, T = StaticText, edit = false }: 
   );
   const header = (
     <div className={`cv-head${hasPhoto && place !== 'side' ? ` has-photo at-${place}` : ''}`} data-head="">
+      {t.head === 'own' && <span className="cv-band" aria-hidden="true" />}
       {place !== 'side' && picture}
       {t.head === 'mono' && !(hasPhoto && place === 'left') && contact.fullName && <span className="cv-mono" aria-hidden="true">{initials(contact.fullName)}</span>}
       <div className="cv-id">
@@ -151,7 +164,7 @@ export function Sheet({ resume, settings, lang, T = StaticText, edit = false }: 
     <div className="cv-side" data-column="1" key="side">
       {place === 'side' && picture && <div className="cv-sidephoto">{picture}</div>}
       {t.head === 'side' && header}
-      {t.contacts === 'side' && contacts && <div className="cv-sec" data-contacts=""><p className="cv-h">{L.contact}</p><div className="cv-body">{contacts}</div></div>}
+      {t.contacts === 'side' && contacts && <div className="cv-sec" data-contacts="">{(t.head !== 'own' || settings.own?.contactHead) && <p className="cv-h">{t.head === 'own' ? settings.own?.contactHead : L.contact}</p>}<div className="cv-body">{contacts}</div></div>}
       {shown.filter(inSide).map(section)}
     </div>
   );

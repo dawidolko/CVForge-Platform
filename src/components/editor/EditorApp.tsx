@@ -18,13 +18,14 @@ import { addDoc, addVersion, deleteDoc, docName, duplicateDoc, loadLibrary, make
 import { runCheck, type CheckResult } from '@/lib/check';
 import { download, fileName, photoBytes, sheetPng } from '@/lib/files';
 import { ImportError, importFile } from '@/lib/importFile';
+import { fitPage } from './fit';
 import { toJsonResume } from '@/lib/jsonresume';
 import { letterLines, letterText, plainText, textLines } from '@/lib/text';
 import { templateInfo, templateSettings } from '@/lib/templates';
 import { otherLang, ROUTES } from '@/lib/routes';
 import { SAMPLE, sampleResume } from '@/content/sample';
 import { Letter } from '../cv/Letter';
-import { pageSize, paginate, Paper } from '../cv/Paper';
+import { pageSize, Paper } from '../cv/Paper';
 import { Sheet } from '../cv/Sheet';
 import { LogoMark } from '../Logo';
 import { Icon, type IconName } from '../ui/icons';
@@ -77,13 +78,13 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const showToast = toast.show;
   const t = useCallback((en: string, pl: string) => (uiLang === 'pl' ? pl : en), [uiLang]);
-  const scanNote = t('Read from a picture. Check every name, date and accent', 'Odczytano z obrazu. Sprawdź nazwiska, daty i polskie litery');
-  const readNote = t('Read. Check dates and headings; layouts differ', 'Wczytano. Sprawdź daty i nagłówki, bo układy bywają różne');
+  const scanNote = t('Read from a picture, look included. Check every name, date and accent', 'Odczytano z obrazu razem z wyglądem. Sprawdź nazwiska, daty i polskie litery');
+  const readNote = t('Read, look included. Check dates and headings; layouts differ', 'Wczytano razem z wyglądem. Sprawdź daty i nagłówki, bo układy bywają różne');
 
   useEffect(() => {
     const query = new URLSearchParams(location.search);
     const wanted = query.get('template') as TemplateId | null;
-    const template = wanted && TEMPLATE_IDS.includes(wanted) ? wanted : null;
+    const template = wanted && (TEMPLATE_IDS as readonly string[]).includes(wanted) ? wanted : null;
     const picked = template ? startChoice() : null;
     const sample = () => makeDoc(docName(uiLang), uiLang, picked?.resume ?? sampleResume(uiLang), { ...templateSettings(template ?? 'passport'), ...(picked ? { accent: picked.accent } : {}) });
     const { library: first, fresh } = loadLibrary(uiLang, sample);
@@ -127,6 +128,18 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
 
   const change = useCallback((fn: (l: Library) => Library, merge = false) => setState((h) => h && push(h, fn(h.present), Date.now(), merge)), []);
   const edit = useCallback((fn: (d: CvDoc) => CvDoc, merge = true) => change((l) => updateDoc(l, l.activeId, fn), merge), [change]);
+  const unfitted = doc?.settings.template === 'own' && doc.settings.own?.fit ? doc.settings : null;
+  useEffect(() => {
+    if (!unfitted) return;
+    let alive = true;
+    void document.fonts.ready.then(() => requestAnimationFrame(() => {
+      const root = document.getElementById('live-sheet');
+      if (!alive || !root) return;
+      const { change: fitted } = fitPage(root, unfitted);
+      edit((d) => ({ ...d, settings: { ...d.settings, ...fitted } }));
+    }));
+    return () => { alive = false; };
+  }, [unfitted, edit]);
   const doUndo = useCallback(() => { setState((h) => h && undo(h)); setRev((n) => n + 1); }, []);
   const doRedo = useCallback(() => { setState((h) => h && redo(h)); setRev((n) => n + 1); }, []);
 
@@ -200,21 +213,10 @@ export function EditorApp({ lang: uiLang }: { lang: Locale }) {
   };
   const fit = () => {
     const root = document.getElementById('live-sheet');
-    const cv = root?.querySelector<HTMLElement>('.cv');
-    if (!root || !cv) return;
-    let s = doc.settings;
-    let n = paginate(root, s.format, s.margin);
-    if (n === 1) return toast.show({ text: t('It already fits on one page', 'Już mieści się na jednej stronie') });
-    for (let i = 0; i < 40 && n > 1; i++) {
-      if (s.gap > 0.6) s = { ...s, gap: s.gap - 0.06 };
-      if (s.margin > 11) s = { ...s, margin: s.margin - 0.5 };
-      if (s.leading > 1.27) s = { ...s, leading: s.leading - 0.02 };
-      if (i > 4 && s.size > 8.6) s = { ...s, size: s.size - 0.15 };
-      for (const [k, v] of [['--gap', s.gap], ['--m', `${s.margin}mm`], ['--leading', s.leading], ['--size', `${s.size}pt`]] as const) cv.style.setProperty(k, String(v));
-      n = paginate(root, s.format, s.margin);
-    }
-    const round = (x: number) => Math.round(x * 100) / 100;
-    set({ gap: round(s.gap), margin: round(s.margin), leading: round(s.leading), size: round(s.size) });
+    if (!root) return;
+    const { pages: n, before, change: fitted } = fitPage(root, doc.settings);
+    if (before === 1) return toast.show({ text: t('It already fits on one page', 'Już mieści się na jednej stronie') });
+    set(fitted);
     toast.show(n > 1 ? { text: t('Still too long at 8.6 pt. Shorten the oldest jobs', 'Nadal za długie przy 8,6 pt. Skróć najstarsze stanowiska') } : { text: t('Fits on one page', 'Mieści się na jednej stronie'), action: t('Undo', 'Cofnij'), run: doUndo });
   };
   const inLetter = mode === 'letter';
