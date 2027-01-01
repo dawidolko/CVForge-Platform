@@ -74,7 +74,7 @@ The result is a count of rules met per area, never one score: no tool knows how 
 | Tailwind CSS 4 | Reset and tokens; controls, site, editor and sheet have their own stylesheets |
 | pdf.js, fflate, uqr | PDF import, DOCX and ZIP, QR codes; each loaded only when used |
 | Tesseract.js | Text of a CV saved as a picture, in Polish and English; about 7 MB from the site itself, loaded only for such a file |
-| GitHub Actions and Pages | Type check, lint, tests, build and export check before publishing |
+| GitHub Actions and Pages | Type check, lint, tests, build, export check and browser check before publishing |
 
 ## Design
 
@@ -112,8 +112,9 @@ Node 22.15 or newer.
 
 ```bash
 npm ci
-npm run dev        # http://localhost:3000
-npm run verify     # types, lint, unit tests, build, export check
+npm run dev          # http://localhost:3000
+npm run verify       # types, lint, unit tests, build, export check
+npm run test:browser # headless Chrome walk-through and axe-core checks on out/
 ```
 
 Pictures of templates, share pictures, screenshots and icons are committed. After changing a template or the editor, redraw them from a build (`npm run images shots` redraws only the screens):
@@ -122,7 +123,7 @@ Pictures of templates, share pictures, screenshots and icons are committed. Afte
 npm run build && PLAYWRIGHT_CORE=/path/to/playwright-core/index.mjs CHROME_PATH=/path/to/headless-chromium npm run images && npm run build
 ```
 
-The browser walk-through needs a server on `out/`: `BASE=http://localhost:3000 AXE=/path/to/axe.min.js node tests/browser-check.mjs`.
+`npm run test:browser` serves `out/` itself, runs the walk-through and axe-core checks in system Chrome, and runs before every deploy (`CHROME_PATH`, `BASE`, `AXE` and `PLAYWRIGHT_CORE` override the defaults).
 
 Fonts are under the SIL Open Font License; the texts are in `public/fonts/OFL.txt`. The photographs in the example CVs are CC0, by Martin Miranda, Warren Wong, Gabriel Silvério and Foto Sushi; the source of each one is in `public/portraits/CREDITS.txt`. The people in them have nothing to do with the made-up names beside them.
 

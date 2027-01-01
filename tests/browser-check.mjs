@@ -1,14 +1,82 @@
-/* Walks through the exported site in a headless browser. Not part of CI: run with PLAYWRIGHT_CORE, CHROME_PATH and a server on BASE.
+/* Walks through the exported site in a headless browser, including axe-core checks and loading metrics.
+   Serves out/ on a free local port and uses installed playwright-core, axe-core and Chrome by default;
+   BASE, PLAYWRIGHT_CORE, AXE and CHROME_PATH override them.
    toEnd: The End key only scrolls on a Mac. */
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_CORE);
-const base = process.env.BASE ?? 'http://localhost:3000';
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.wasm': 'application/wasm',
+  '.gz': 'application/gzip',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+async function serveOut() {
+  const root = resolve('out');
+  if (!existsSync(root)) throw new Error('Missing out/ directory; run npm run build first.');
+  const notFound = join(root, '404.html');
+  const server = createServer((req, res) => {
+    let pathname;
+    try {
+      pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://127.0.0.1').pathname);
+    } catch {
+      res.writeHead(400).end();
+      return;
+    }
+    if (pathname.includes('\0')) {
+      res.writeHead(400).end();
+      return;
+    }
+    let file = resolve(root, `.${pathname}`);
+    if (file !== root && !file.startsWith(root + sep)) {
+      res.writeHead(403).end();
+      return;
+    }
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (existsSync(file) && statSync(file).isFile()) {
+      const body = readFileSync(file);
+      res.writeHead(200, { 'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream', 'content-length': body.length });
+      res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
+    if (existsSync(notFound) && statSync(notFound).isFile()) {
+      const body = readFileSync(notFound);
+      res.writeHead(404, { 'content-type': 'text/html; charset=utf-8', 'content-length': body.length });
+      res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
+    res.writeHead(404).end();
+  });
+  await new Promise((ok, fail) => {
+    server.once('error', fail);
+    server.listen(0, '127.0.0.1', ok);
+  });
+  return { server, base: `http://127.0.0.1:${server.address().port}` };
+}
+
+const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const started = process.env.BASE ? null : await serveOut();
+const base = (process.env.BASE || started.base).replace(/\/$/, '');
 const dir = mkdtempSync(join(tmpdir(), 'cvforge-'));
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+let browser;
 const problems = [];
 let failed = 0;
 const step = async (name, run) => { try { await run(); console.log('ok  ', name); } catch (e) { failed++; console.log('FAIL', name, '\n    ', String(e.message).split('\n').slice(0, 7).join(' ')); } };
@@ -36,6 +104,8 @@ async function dragTo(p, from, to, dy = -3) {
   await p.mouse.up();
 }
 
+try {
+browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 const p = await open('/pl/kreator/');
 await p.locator('.starts button').nth(2).click();
 await step('typing on the sheet reaches the form', async () => { await at(p, 'c:jobTitle').click(); await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.type('Kierowniczka transportu'); await p.locator('.ed-left .row.first').nth(1).click(); assert.equal(await p.getByLabel('Stanowisko', { exact: true }).first().inputValue(), 'Kierowniczka transportu'); });
@@ -193,10 +263,10 @@ await step('phone: open accessibility panel hides the support button', async () 
 await step('phone: menu lists examples by field', async () => { await n.locator('.navtoggle').tap(); await n.locator('.navsheet summary').nth(1).tap(); assert.equal(await n.locator('.navsheet details').nth(1).locator('div').count(), 5); });
 await n.context().close();
 
-const axe = process.env.AXE && readFileSync(process.env.AXE, 'utf8');
+const axe = readFileSync(process.env.AXE || 'node_modules/axe-core/axe.min.js', 'utf8');
 const pages = ['/', '/pl/', '/pl/szablony/', '/templates/passport/', '/pl/przyklady-cv/kucharz/', '/pl/poradniki/cv-ze-zdjeciem/', '/pl/sprawdz-cv/', '/pl/kreator/'];
 for (const width of [320, 360, 390, 768, 1024, 1440]) await step(`no sideways scroll at ${width}`, async () => { for (const path of pages) { const q = await open(path, width, 800); const over = await q.evaluate(() => document.documentElement.scrollWidth - innerWidth); await q.context().close(); assert.ok(over <= 0, `${path} ${over}`); } });
-if (axe) for (const theme of ['light', 'dark']) for (const path of pages) await step(`axe ${theme} ${path}`, async () => {
+for (const theme of ['light', 'dark']) for (const path of pages) await step(`axe ${theme} ${path}`, async () => {
   const q = await open(path, path.length % 2 ? 1280 : 390, 900, theme);
   if (path.includes('kreator')) { await q.locator('.starts button').nth(2).click(); await q.waitForTimeout(300); }
   if (path === '/pl/kreator/' && theme === 'dark') { await q.locator('.ed-bar button').nth(3).click(); await q.waitForTimeout(300); }
@@ -224,6 +294,12 @@ await step('content pages stay light and quick', async () => {
     assert.ok(cls < 0.02, `CLS ${cls}`);
   }
 });
-await browser.close();
+} finally {
+  if (browser) await browser.close();
+  if (started) {
+    started.server.closeAllConnections?.();
+    await new Promise((ok) => started.server.close(ok));
+  }
+}
 console.log(problems.length ? `console:\n${[...new Set(problems)].slice(0, 8).join('\n')}` : 'no console errors', '\nfailed', failed);
 process.exit(failed ? 1 : 0);
