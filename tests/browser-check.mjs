@@ -1,7 +1,9 @@
 /* Walks through the exported site in a headless browser, including axe-core checks and loading metrics.
    Serves out/ on a free local port and uses installed playwright-core, axe-core and Chrome by default;
    BASE, PLAYWRIGHT_CORE, AXE and CHROME_PATH override them.
-   toEnd: The End key only scrolls on a Mac. */
+   toEnd: The End key only scrolls on a Mac.
+   The picture of a CV is drawn with a font of this site, because system fonts differ and change what the
+   text reader sees. */
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -168,7 +170,9 @@ await step('a CV saved as a picture is read into sections', async () => {
   const c = await open('/pl/sprawdz-cv/', 390, 844);
   const desk = await browser.newContext({ viewport: { width: 794, height: 1122 }, deviceScaleFactor: 2 });
   const image = await desk.newPage();
-  await image.setContent(`<style>*{margin:0;box-sizing:border-box}body{width:794px;height:1122px;font:15px/24px Arial;display:grid;grid-template-columns:300px 1fr;background:#fff}aside{background:#d8d2bd;padding:40px 24px}main{padding:40px 30px}h1{font-size:40px;line-height:48px}h2{font-size:20px;margin:18px 0 8px}ul{padding-left:18px}</style><aside><p>alicja@example.com</p><p>+48 600 100 200</p><p>35-001 Rzeszów</p><h2>WYKSZTAŁCENIE</h2><p>POLITECHNIKA PRZYKŁADOWA</p><ul><li>Logistyka, licencjat<br>(10.2019-07.2022)</li></ul><h2>UMIEJĘTNOŚCI</h2><ul><li>planowanie tras</li><li>obsługa kasy</li><li>praca w zespole</li></ul></aside><main><h1>Alicja Wrzosek</h1><h2>O MNIE</h2><p>Planuję trasy dostaw i lubię porządek w papierach.</p><h2>DOŚWIADCZENIE ZAWODOWE</h2><p>Dyspozytorka transportu</p><p>Zielona Dolina, Rzeszów</p><p>(11.2023 - nadal)</p><br><p>Recepcjonistka</p><p>Klub Sosna, Tarnobrzeg</p><p>(05.2021 - 09.2023)</p></main>`);
+  const font = readFileSync('public/fonts/inter.woff2').toString('base64');
+  await image.setContent(`<style>@font-face{font-family:Sheet;font-weight:100 900;src:url(data:font/woff2;base64,${font})}*{margin:0;box-sizing:border-box}body{width:794px;height:1122px;font:15px/24px Sheet;display:grid;grid-template-columns:300px 1fr;background:#fff}aside{background:#d8d2bd;padding:40px 24px}main{padding:40px 30px}h1{font-size:40px;line-height:48px}h2{font-size:20px;margin:18px 0 8px}ul{padding-left:18px}</style><aside><p>alicja@example.com</p><p>+48 600 100 200</p><p>35-001 Rzeszów</p><h2>WYKSZTAŁCENIE</h2><p>POLITECHNIKA PRZYKŁADOWA</p><ul><li>Logistyka, licencjat<br>(10.2019-07.2022)</li></ul><h2>UMIEJĘTNOŚCI</h2><ul><li>planowanie tras</li><li>obsługa kasy</li><li>praca w zespole</li></ul></aside><main><h1>Alicja Wrzosek</h1><h2>O MNIE</h2><p>Planuję trasy dostaw i lubię porządek w papierach.</p><h2>DOŚWIADCZENIE ZAWODOWE</h2><p>Dyspozytorka transportu</p><p>Zielona Dolina, Rzeszów</p><p>(11.2023 - nadal)</p><br><p>Recepcjonistka</p><p>Klub Sosna, Tarnobrzeg</p><p>(05.2021 - 09.2023)</p></main>`);
+  await image.evaluate(() => document.fonts.ready);
   const shot = (await image.screenshot({ type: 'jpeg', quality: 92 })).toString('base64');
   await image.setContent(`<style>@page{size:A4;margin:0}*{margin:0}img{display:block;width:210mm;height:296mm}</style><img src="data:image/jpeg;base64,${shot}">`);
   const file = join(dir, 'picture.pdf');
