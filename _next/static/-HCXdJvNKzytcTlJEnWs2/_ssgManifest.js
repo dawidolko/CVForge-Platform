@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fexamples\u002F[slug]","\u002Fguides\u002F[slug]","\u002Fpl\u002Fporadniki\u002F[slug]","\u002Fpl\u002Fprzyklady-cv\u002F[slug]","\u002Fpl\u002Fszablony\u002F[slug]","\u002Ftemplates\u002F[slug]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()

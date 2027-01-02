@@ -1,0 +1,18 @@
+# CVForge
+
+> Free CV builder that lets you write on the finished page, in English and Polish. It runs in the browser: no account, no upload, no server that receives data.
+
+Facts: 25 templates (one-column ones suit online forms), photo with crop, drag and drop of every part, a CV check of over 80 written-down rules without a single score, match with a job advert, export to PDF, DOCX, TXT, PNG and JSON, import from PDF, DOCX, LinkedIn data export and JSON Resume. MIT licence, author Dawid Olko.
+
+## Tools
+- [CV builder](https://cvforge.dawidolko.pl/builder/): the editor
+- [CV checker](https://cvforge.dawidolko.pl/cv-checker/): reads a PDF or DOCX on the device and lists what to correct
+- [Kreator CV](https://cvforge.dawidolko.pl/pl/kreator/) and [Sprawdź CV](https://cvforge.dawidolko.pl/pl/sprawdz-cv/): the same in Polish
+
+## Content
+- [CV templates](https://cvforge.dawidolko.pl/templates/) and [Szablony CV](https://cvforge.dawidolko.pl/pl/szablony/)
+- [CV examples by job](https://cvforge.dawidolko.pl/examples/) and [Wzory CV](https://cvforge.dawidolko.pl/pl/przyklady-cv/): 24 jobs, made-up people
+- [Guides](https://cvforge.dawidolko.pl/guides/) and [Poradniki](https://cvforge.dawidolko.pl/pl/poradniki/): writing, ATS, cover letter, no experience, photo, CV in English, one page, skills, gaps, Polish consent clause
+
+## Source
+- [Code](https://github.com/dawidolko/CVForge-Platform)
