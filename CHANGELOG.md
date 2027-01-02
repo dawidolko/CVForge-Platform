@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Browser check before every deploy: `npm run test:browser` serves `out/` itself, runs the walk-through and axe-core checks in headless Chrome, and stops publishing if anything fails.
+
 ## 3.4.0 (2026-12-30)
 
 More to choose from, and an editor that uses the whole phone.

@@ -51,6 +51,10 @@ jobs:
           test -f out/sitemap.xml || { echo "missing sitemap"; exit 1; }
           echo "Export contains $(find out -name '*.html' | wc -l) pages."
 
+      - name: Browser check
+        timeout-minutes: 15
+        run: npm run test:browser
+
       # The site is published in two ways, because the Pages source is decided by a
       # repository setting that the workflow cannot see:
       #
